@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>寶島城堡：翰林版國小五年級社會冒險島</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fef9c3 85%, #fde68a 100%);
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        /* 雲朵飄動動畫 */
+        @keyframes floatCloud {
+            0% { transform: translateX(-20vw); }
+            100% { transform: translateX(115vw); }
+        }
+        .cloud-drift-1 { animation: floatCloud 52s linear infinite; }
+        .cloud-drift-2 { animation: floatCloud 68s linear infinite; animation-delay: -24s; }
+        .cloud-drift-3 { animation: floatCloud 58s linear infinite; animation-delay: -38s; }
+
+        /* 浮空島嶼緩慢上下懸浮 */
+        @keyframes islandHover {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .island-float {
+            animation: islandHover 4.6s ease-in-out infinite;
+        }
+        .island-float-delay {
+            animation: islandHover 5.4s ease-in-out infinite;
+            animation-delay: -2.2s;
+        }
+
+        /* 小探險家公仔跳動 */
+        @keyframes bounceExplorer {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            40% { transform: translateY(-14px) scale(0.94, 1.06); }
+            60% { transform: translateY(-14px) scale(1.03, 0.97); }
+            85% { transform: translateY(2px) scale(1.07, 0.91); }
+        }
+        .avatar-bounce {
+            animation: bounceExplorer 1.25s ease-in-out infinite;
+        }
+
+        /* 當前可挑戰關卡發光脈衝環 */
+        @keyframes pulseGoldRing {
+            0% { transform: scale(0.95); opacity: 0.95; }
+            75% { transform: scale(1.42); opacity: 0; }
+            100% { transform: scale(1.42); opacity: 0; }
+        }
+        .node-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            border: 4px solid #f59e0b;
+            animation: pulseGoldRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+            pointer-events: none;
+        }
+
+        /* BOSS 呼吸與受傷震動 */
+        @keyframes bossIdle {
+            0%, 100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.06) translateY(-3px); }
+        }
+        .boss-idle {
+            animation: bossIdle 2.5s ease-in-out infinite;
+        }
+        @keyframes shakeHit {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px) rotate(-3deg); }
+            40% { transform: translateX(10px) rotate(3deg); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .shake-anim {
+            animation: shakeHit 0.45s ease-in-out;
+        }
+
+        /* 扭蛋搖晃 */
+        @keyframes gachaShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-16deg) scale(1.08); }
+            40% { transform: rotate(16deg) scale(1.08); }
+            60% { transform: rotate(-12deg) scale(1.05); }
+            80% { transform: rotate(12deg) scale(1.05); }
+        }
+        .gacha-shaking {
+            animation: gachaShake 0.65s ease-in-out;
+        }
+
+        /* 3D 遊戲立體按鈕 */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* 滾動條美化 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(180, 140, 90, 0.45); border-radius: 10px; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between select-none">
+
+    <!-- ==================== 背景天空與飄動雲海 ==================== -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- 暖陽柔光 -->
+        <div class="absolute -top-12 right-8 w-52 h-52 bg-amber-200/50 rounded-full blur-3xl"></div>
+        <div class="absolute top-16 left-1/2 -translate-x-1/2 w-[92vw] h-[45vh] bg-white/45 rounded-full blur-3xl"></div>
+
+        <!-- 飄動雲朵 SVG -->
+        <svg class="absolute top-[11%] left-0 w-44 h-24 opacity-85 cloud-drift-1" viewBox="0 0 200 100">
+            <path d="M35,80 Q15,80 15,62 Q15,45 33,43 Q40,20 68,20 Q92,20 102,38 Q112,30 128,32 Q148,35 150,55 Q172,56 172,70 Q172,82 152,82 Z" fill="#ffffff"/>
+            <path d="M25,80 Q152,82 165,74 Q155,86 35,85 Z" fill="#fef3c7"/>
+        </svg>
+        <svg class="absolute top-[29%] left-0 w-56 h-28 opacity-80 cloud-drift-2" viewBox="0 0 200 100">
+            <path d="M30,82 Q12,82 12,65 Q12,48 30,46 Q38,22 66,22 Q90,22 100,40 Q112,32 130,34 Q150,37 152,57 Q175,58 175,72 Q175,84 155,84 Z" fill="#ffffff"/>
+        </svg>
+        <svg class="absolute bottom-[25%] left-0 w-64 h-32 opacity-90 cloud-drift-3" viewBox="0 0 220 110">
+            <path d="M35,90 Q14,90 14,70 Q14,50 35,48 Q45,22 76,22 Q104,22 115,42 Q128,33 148,36 Q170,39 172,62 Q198,63 198,78 Q198,92 175,92 Z" fill="#ffffff"/>
+        </svg>
+
+        <!-- 底部雲層裝飾 -->
+        <div class="absolute -bottom-8 -left-10 w-64 h-32 bg-white/90 rounded-full blur-sm"></div>
+        <div class="absolute -bottom-10 left-1/4 w-80 h-36 bg-white/95 rounded-full"></div>
+        <div class="absolute -bottom-8 right-1/4 w-72 h-32 bg-white/90 rounded-full"></div>
+        <div class="absolute -bottom-10 -right-10 w-64 h-36 bg-white/95 rounded-full"></div>
+    </div>
+
+    <!-- ==================== 頂部 HUD 狀態欄 ==================== -->
+    <header class="relative z-20 px-3 pt-2.5 sm:px-6 sm:pt-3.5 flex flex-col gap-2 pointer-events-none">
+        <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
+            <!-- 左側：探險家頭像、暱稱、等級徽章與經驗條 -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-amber-200 hover:bg-amber-50 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
+                    <span>🏝️</span>
+                    <span class="hidden sm:inline">返回群島總大廳</span>
+                    <span class="sm:hidden">總大廳</span>
+                </a>
+                <button onclick="openRankModal()" class="flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-amber-200 hover:scale-[1.02] transition text-left">
+                <div id="hudAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow-inner border-2 border-white shrink-0">
+                    🧭
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-black text-slate-800 text-sm sm:text-base truncate">台灣小探險家</span>
+                        <span id="hudBadgeIcon" class="text-sm" title="目前裝備徽章">🏺</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="hudLevelText" class="text-[11px] sm:text-xs font-black text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">Lv.1 史前新手</span>
+                        <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="hudExpBar" class="h-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all duration-500" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </button>
+            </div>
+
+            <!-- 右側：累積星星積分、寶島金幣與音效開關 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- 星星積分 -->
+                <div class="flex items-center gap-1.5 bg-slate-800/90 text-white px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border border-slate-600/60" title="累積歷史積分">
+                    <span class="text-xs sm:text-sm">⚔️</span>
+                    <span id="hudScore" class="font-black text-xs sm:text-base tracking-wide">0</span>
+                </div>
+
+                <!-- 寶島金幣 -->
+                <div class="flex items-center gap-1.5 bg-white/95 text-slate-800 px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border-2 border-amber-300" title="寶島金幣（可抽扭蛋）">
+                    <span class="text-xs sm:text-sm">🪙</span>
+                    <span id="hudCoins" class="font-black text-xs sm:text-base text-amber-600">0</span>
+                </div>
+
+                <!-- 音效開關按鈕 -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 shadow-md border-2 border-amber-200 flex items-center justify-center text-base sm:text-lg hover:bg-amber-50 active:scale-95 transition" title="切換音效與背景音樂">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 第二排：課程範圍與全島征服進度 -->
+        <div class="max-w-5xl w-full mx-auto flex items-center justify-center gap-2 pointer-events-auto">
+            <div class="bg-amber-900/90 text-amber-50 text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
+                <span>🏯 翰林五上社會・歷史冒險</span>
+                <span class="text-amber-300 hidden sm:inline">（史前時代 ➔ 清領前期）</span>
+            </div>
+            <div class="bg-white/90 text-amber-800 border border-amber-300 text-xs font-black px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+                <span>🚩 征服進度</span>
+                <span id="hudProgressCount">0/10</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 中央浮空島嶼冒險地圖：「寶島城堡（社會）」 ==================== -->
+    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto flex flex-col items-center justify-center px-2 overflow-hidden">
+        
+        <!-- 島嶼標題招牌 (仿參考圖「寶島城堡」金色雙層圓框白底招牌) -->
+        <div class="relative z-20 -mb-3 sm:-mb-5 pointer-events-none flex flex-col items-center">
+            <div class="bg-white/95 border-4 border-amber-400 px-6 py-1.5 sm:px-8 sm:py-2 rounded-full shadow-lg">
+                <h1 class="text-xl sm:text-3xl font-black text-slate-800 tracking-wider flex items-center gap-2">
+                    <span>🏰 寶島城堡</span>
+                </h1>
+            </div>
+            <span class="text-xs sm:text-sm font-black text-amber-700 bg-white/90 px-3 py-0.5 rounded-full mt-1 shadow-sm border border-amber-200">
+                社會冒險島
+            </span>
+        </div>
+
+        <!-- 浮空島嶼互動舞台 -->
+        <div class="relative w-full h-full max-h-[540px] flex items-center justify-center">
+            
+            <!-- 遠景左側小浮空島：綠意小島與風車 -->
+            <svg class="hidden md:block absolute left-2 top-1/4 w-44 h-44 island-float-delay pointer-events-none opacity-95" viewBox="0 0 200 200">
+                <polygon points="35,95 165,95 140,155 95,180 55,145" fill="#92400e"/>
+                <polygon points="35,95 95,95 95,180 55,145" fill="#78350f"/>
+                <ellipse cx="100" cy="95" rx="68" ry="26" fill="#a3e635"/>
+                <ellipse cx="100" cy="92" rx="64" ry="22" fill="#4ade80"/>
+                <!-- 小涼亭與綠樹 -->
+                <rect x="64" y="65" width="6" height="22" fill="#78350f"/>
+                <polygon points="67,30 47,70 87,70" fill="#16a34a"/>
+                <rect x="115" y="66" width="22" height="20" fill="#fef3c7"/>
+                <polygon points="110,66 126,50 142,66" fill="#dc2626"/>
+            </svg>
+
+            <!-- 遠景右側小浮空島：大帆船補給島 -->
+            <svg class="hidden md:block absolute right-2 bottom-16 w-44 h-44 island-float pointer-events-none opacity-95" viewBox="0 0 200 200">
+                <polygon points="40,95 160,95 135,155 98,175 60,145" fill="#92400e"/>
+                <ellipse cx="100" cy="95" rx="64" ry="24" fill="#6ee7b7"/>
+                <!-- 迷你帆船 -->
+                <path d="M75,82 L125,82 L115,94 L85,94 Z" fill="#9a3412"/>
+                <rect x="98" y="45" width="4" height="37" fill="#78350f"/>
+                <polygon points="102,48 126,65 102,76" fill="#ffffff"/>
+                <polygon points="98,52 78,68 98,76" fill="#fef08a"/>
+            </svg>
+
+            <!-- 中央主島：3D等距風格寶島城堡、紅磚三合院、熱蘭遮城紅毛城塔樓、大帆船港口 -->
+            <div id="islandStage" class="relative w-full max-w-[700px] aspect-[16/11] sm:aspect-[16/10] island-float">
+                
+                <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="cliffLeft" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#a16207"/>
+                            <stop offset="100%" stop-color="#713f12"/>
+                        </linearGradient>
+                        <linearGradient id="cliffRight" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#b45309"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </linearGradient>
+                        <linearGradient id="islandMeadow" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#bef264"/>
+                            <stop offset="45%" stop-color="#86efac"/>
+                            <stop offset="100%" stop-color="#34d399"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 島嶼下方立體懸浮岩壁 (低多邊形刻面) -->
+                    <polygon points="75,275 245,275 215,400 135,360" fill="#78350f"/>
+                    <polygon points="245,275 400,275 400,468 215,400" fill="url(#cliffLeft)"/>
+                    <polygon points="400,275 585,275 595,395 400,468" fill="url(#cliffRight)"/>
+                    <polygon points="585,275 725,275 660,368 595,395" fill="#92400e"/>
+                    <!-- 懸浮小碎石 -->
+                    <polygon points="175,418 198,412 188,435" fill="#92400e"/>
+                    <polygon points="585,422 610,418 598,442" fill="#78350f"/>
+                    <polygon points="392,474 414,472 404,494" fill="#713f12"/>
+
+                    <!-- 島嶼草地厚度邊緣 -->
+                    <ellipse cx="400" cy="278" rx="332" ry="125" fill="#059669"/>
+                    <!-- 島嶼主草地表面 -->
+                    <ellipse cx="400" cy="266" rx="330" ry="120" fill="url(#islandMeadow)"/>
+                    <!-- 草地內層暖綠高光 -->
+                    <ellipse cx="400" cy="268" rx="288" ry="98" fill="#a7f3d0" opacity="0.55"/>
+
+                    <!-- 右下角大帆船港口海灣 (第3關大航海時代) -->
+                    <path d="M510,335 Q585,305 665,332 Q620,375 510,335 Z" fill="#38bdf8" opacity="0.9"/>
+                    <!-- 木頭棧橋碼頭 -->
+                    <rect x="545" y="325" width="38" height="10" rx="2" fill="#92400e" transform="rotate(-12 545 325)"/>
+                    <!-- 港口大帆船 -->
+                    <g transform="translate(585, 295)">
+                        <path d="M8,36 L68,36 L58,50 L18,50 Z" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+                        <rect x="35" y="6" width="4" height="30" fill="#78350f"/>
+                        <polygon points="39,8 64,24 39,32" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                        <polygon points="35,12 14,26 35,32" fill="#fef08a"/>
+                        <polygon points="35,4 48,8 35,12" fill="#ef4444"/>
+                    </g>
+
+                    <!-- 左後方：紅瓦白牆「寶島城堡」(仿參考圖經典紅頂雙塔城堡) -->
+                    <g transform="translate(155, 72)">
+                        <!-- 城牆主體 -->
+                        <rect x="35" y="65" width="95" height="58" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+                        <!-- 城垛 -->
+                        <rect x="35" y="57" width="14" height="10" fill="#fef3c7"/>
+                        <rect x="58" y="57" width="14" height="10" fill="#fef3c7"/>
+                        <rect x="82" y="57" width="14" height="10" fill="#fef3c7"/>
+                        <rect x="106" y="57" width="14" height="10" fill="#fef3c7"/>
+                        <!-- 拱形城堡大門 -->
+                        <path d="M70,123 L70,96 Q82,82 94,96 L94,123 Z" fill="#92400e"/>
+                        <!-- 左塔樓 -->
+                        <rect x="14" y="45" width="30" height="78" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                        <polygon points="8,45 29,12 50,45" fill="#ef4444"/>
+                        <polygon points="29,12 50,45 29,45" fill="#dc2626"/>
+                        <!-- 右塔樓 -->
+                        <rect x="120" y="45" width="30" height="78" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                        <polygon points="114,45 135,12 156,45" fill="#ef4444"/>
+                        <polygon points="135,12 156,45 135,45" fill="#dc2626"/>
+                        <!-- 城堡黃色小旗幟 -->
+                        <line x1="82" y1="57" x2="82" y2="30" stroke="#78350f" stroke-width="3"/>
+                        <polygon points="82,30 106,37 82,44" fill="#f59e0b"/>
+                    </g>
+
+                    <!-- 中後方：熱蘭遮城紅毛城磚紅瞭望塔樓 -->
+                    <g transform="translate(345, 78)">
+                        <rect x="18" y="34" width="44" height="68" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+                        <!-- 紅磚城垛 -->
+                        <rect x="15" y="26" width="10" height="10" fill="#b91c1c"/>
+                        <rect x="35" y="26" width="10" height="10" fill="#b91c1c"/>
+                        <rect x="55" y="26" width="10" height="10" fill="#b91c1c"/>
+                        <rect x="33" y="46" width="14" height="18" rx="7" fill="#fef3c7"/>
+                    </g>
+
+                    <!-- 右後方：古早台灣紅磚三合院 (清領開墾與族群融合) -->
+                    <g transform="translate(505, 95)">
+                        <!-- 正身 -->
+                        <rect x="25" y="35" width="76" height="36" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+                        <!-- 燕尾屋脊 -->
+                        <path d="M18,35 Q63,16 108,35 L100,42 L26,42 Z" fill="#7c2d12"/>
+                        <!-- 左護龍 -->
+                        <rect x="14" y="54" width="22" height="34" fill="#f97316" stroke="#9a3412" stroke-width="1.5"/>
+                        <!-- 右護龍 -->
+                        <rect x="90" y="54" width="22" height="34" fill="#f97316" stroke="#9a3412" stroke-width="1.5"/>
+                        <!-- 稻埕廣場 -->
+                        <rect x="36" y="71" width="54" height="18" fill="#fde68a" opacity="0.8"/>
+                    </g>
+
+                    <!-- 島上綠樹點綴 -->
+                    <g transform="translate(95, 220)">
+                        <rect x="14" y="32" width="7" height="16" fill="#78350f"/>
+                        <polygon points="17,2 0,34 34,34" fill="#16a34a"/>
+                    </g>
+                    <g transform="translate(295, 145)">
+                        <rect x="12" y="28" width="6" height="14" fill="#78350f"/>
+                        <polygon points="15,2 0,30 30,30" fill="#22c55e"/>
+                    </g>
+                    <g transform="translate(650, 195)">
+                        <rect x="14" y="32" width="7" height="16" fill="#78350f"/>
+                        <polygon points="17,2 0,34 34,34" fill="#15803d"/>
+                    </g>
+                    <g transform="translate(445, 145)">
+                        <rect x="12" y="26" width="6" height="13" fill="#78350f"/>
+                        <polygon points="15,2 0,28 30,28" fill="#4ade80"/>
+                    </g>
+
+                    <!-- 蜿蜒石板冒險路徑 (連接 10 個關卡台座) -->
+                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
+                          fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
+                          fill="none" stroke="#d97706" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
+                </svg>
+
+                <!-- 10 個立體圓形關卡台座按鈕容器 -->
+                <div id="nodesContainer" class="absolute inset-0"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 底部關卡資訊卡片 & 5大功能導覽列 ==================== -->
+    <footer class="relative z-20 px-3 pb-3 sm:px-6 sm:pb-4 flex flex-col gap-2.5 max-w-2xl w-full mx-auto">
+        
+        <!-- 關卡資訊白色圓角卡片 (仿參考圖底部白底卡片 + 醒目進入按鈕) -->
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 sm:p-4 shadow-xl border-2 border-amber-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="cardStageIcon" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
+                    🗺️
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="cardStageBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">第 1 關</span>
+                        <span id="cardStageStars" class="text-xs text-amber-400 tracking-tighter">☆☆☆</span>
+                    </div>
+                    <h2 id="cardStageTitle" class="font-black text-slate-800 text-base sm:text-lg truncate mt-0.5">台灣在哪裡？自然環境與位置</h2>
+                    <p id="cardStageDesc" class="text-xs text-slate-500 truncate">寶島城堡｜5年級社會・上學期（史前到清領時代）</p>
+                </div>
+            </div>
+
+            <!-- 進入闖關按鈕 -->
+            <button onclick="startSelectedStage()" class="btn-3d shrink-0 bg-gradient-to-b from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-sm sm:text-base px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-[0_4px_0_#9f1239] flex items-center gap-1.5">
+                <span>進入闖關</span>
+                <span>▶</span>
+            </button>
+        </div>
+
+        <!-- 底部導覽列：5個圖示按鈕 (每日任務、錯題本、歷史年表小抄、寶島扭蛋機、榮譽榜) -->
+        <nav class="bg-white/95 backdrop-blur-md rounded-2xl px-1.5 py-2 shadow-lg border border-amber-200 grid grid-cols-5 gap-1 text-center">
+            <button onclick="openQuestModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-amber-50 active:scale-95 transition">
+                <span class="text-xl">📋</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">每日任務</span>
+                <span id="questDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-rose-500 rounded-full animate-ping"></span>
+            </button>
+
+            <button onclick="openWrongBookModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-amber-50 active:scale-95 transition">
+                <span class="text-xl">📕</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">錯題本</span>
+                <span id="wrongCountBadge" class="hidden absolute top-0.5 right-3 sm:right-5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">0</span>
+            </button>
+
+            <button onclick="openTimelineModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-amber-50 active:scale-95 transition">
+                <span class="text-xl">📜</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">年表小抄</span>
+            </button>
+
+            <button onclick="openGachaModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-amber-50 active:scale-95 transition">
+                <span class="text-xl">🥚</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">寶島扭蛋</span>
+                <span id="gachaDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
+            </button>
+
+            <button onclick="openRankModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-amber-50 active:scale-95 transition">
+                <span class="text-xl">🏆</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">榮譽榜</span>
+            </button>
+        </nav>
+    </footer>
+
+    <!-- ==================== 闖關答題全螢幕互動視窗 ==================== -->
+    <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+        <div id="quizCard" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-amber-300 overflow-hidden flex flex-col max-h-[94dvh]">
+            
+            <!-- 答題頂部進度列 -->
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-3 flex items-center justify-between gap-2">
+                <button onclick="exitQuiz()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold transition">
+                    ✕ 返回地圖
+                </button>
+
+                <div class="flex flex-col items-center flex-1 max-w-xs">
+                    <div class="flex items-center gap-2 text-xs font-bold mb-1">
+                        <span id="quizStageName" class="truncate max-w-[140px]">第1關</span>
+                        <span>•</span>
+                        <span id="quizQuestionCounter">第 1 / 5 題</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
+                        <div id="quizProgressBar" class="h-full bg-yellow-200 transition-all duration-300 rounded-full" style="width: 20%"></div>
+                    </div>
+                </div>
+
+                <!-- 連勝與愛心生命值 -->
+                <div class="flex items-center gap-2">
+                    <div id="quizComboBadge" class="hidden bg-yellow-300 text-amber-950 text-xs font-black px-2 py-0.5 rounded-full animate-bounce">
+                        🔥 2連勝!
+                    </div>
+                    <div id="quizHearts" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️</div>
+                </div>
+            </div>
+
+            <!-- 第10關 BOSS 戰專屬血條橫幅 -->
+            <div id="bossBanner" class="hidden bg-gradient-to-r from-stone-900 via-amber-950 to-red-950 text-white px-4 py-2.5 flex items-center justify-between gap-3 border-b-2 border-amber-400">
+                <div class="flex items-center gap-2.5">
+                    <div id="bossSprite" class="text-3xl sm:text-4xl boss-idle">🗿</div>
+                    <div>
+                        <div class="text-[11px] font-black text-amber-300">FINAL BOSS｜寶島歷史守護者</div>
+                        <div class="text-sm font-black">時光守護巨像</div>
+                    </div>
+                </div>
+                <div class="flex-1 max-w-[200px]">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span>巨像 HP</span>
+                        <span id="bossHpText">500 / 500</span>
+                    </div>
+                    <div class="w-full h-3 bg-black/40 rounded-full overflow-hidden border border-amber-400/50">
+                        <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 題目捲動區 -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
+                
+                <!-- 題目卡片 -->
+                <div class="bg-amber-50/60 rounded-2xl p-4 sm:p-5 border-2 border-amber-200/80">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="questionTopicTag" class="text-xs font-black bg-amber-200/80 text-amber-900 px-2.5 py-0.5 rounded-full">
+                            單元重點
+                        </span>
+                        <button onclick="toggleHintBox()" class="text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 px-3 py-1 rounded-full flex items-center gap-1 transition">
+                            <span>🧚‍♀️ 歷史小精靈提示</span>
+                        </button>
+                    </div>
+
+                    <!-- 題目文字 -->
+                    <div id="questionText" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        題目載入中...
+                    </div>
+
+                    <!-- 輔助圖示框 (地圖/建築/文物 SVG) -->
+                    <div id="questionSvgBox" class="hidden mt-3 flex justify-center items-center bg-white rounded-xl p-3 border border-amber-200">
+                    </div>
+
+                    <!-- 小精靈提示展開區 -->
+                    <div id="hintBox" class="hidden mt-3 bg-sky-50 border-l-4 border-sky-400 p-3 rounded-r-xl text-xs sm:text-sm text-sky-900 flex items-start gap-2">
+                        <span class="text-lg">🧚‍♀️</span>
+                        <div id="hintText" class="leading-relaxed font-medium"></div>
+                    </div>
+                </div>
+
+                <!-- 4 個選項網格 -->
+                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                </div>
+
+                <!-- 答題回饋與詳細解析 -->
+                <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div id="feedbackTitle" class="font-black text-base sm:text-lg flex items-center gap-1.5"></div>
+                        <span id="feedbackPoints" class="text-xs font-black px-2.5 py-1 rounded-full"></span>
+                    </div>
+                    <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
+                    <div class="mt-3 flex justify-end">
+                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-3d bg-amber-600 hover:bg-amber-500 text-white font-black text-sm px-5 py-2.5 rounded-xl shadow-[0_3px_0_#92400e]">
+                            下一題 ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 過關結算 & 小博士證書視窗 ==================== -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 relative overflow-hidden">
+            <div id="resultEmoji" class="text-6xl mb-2 animate-bounce">🎉</div>
+            <h3 id="resultTitle" class="text-2xl font-black text-slate-800">關卡挑戰成功！</h3>
+            <p id="resultSubtitle" class="text-sm text-slate-500 font-bold mt-1">你成功解開了台灣歷史的奧秘！</p>
+
+            <!-- 星星評級 -->
+            <div id="resultStars" class="text-4xl my-3 tracking-widest text-amber-400">⭐⭐⭐</div>
+
+            <!-- 第10關專屬：五年級社會小博士榮譽證書 -->
+            <div id="doctorCertificate" class="hidden my-3 bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-400 rounded-2xl p-3.5 shadow-inner">
+                <div class="text-xs font-black text-amber-700 tracking-widest">🏅 寶島城堡最高榮譽證書 🏅</div>
+                <div class="text-lg font-black text-rose-600 my-1">五年級社會小博士</div>
+                <div class="text-xs text-slate-600 font-bold">特頒此證，表揚「台灣小探險家」精通史前文化至清領時期歷史！</div>
+            </div>
+
+            <!-- 積分與金幣統計 -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 grid grid-cols-2 gap-3 my-3">
+                <div class="bg-white p-2.5 rounded-xl shadow-sm">
+                    <div class="text-xs text-slate-400 font-bold">獲得積分</div>
+                    <div id="resultScoreEarned" class="text-xl font-black text-indigo-600 mt-0.5">+150</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl shadow-sm">
+                    <div class="text-xs text-slate-400 font-bold">獲得金幣</div>
+                    <div id="resultCoinsEarned" class="text-xl font-black text-amber-500 mt-0.5">+30</div>
+                </div>
+            </div>
+
+            <div id="resultUnlockMsg" class="hidden mb-3 bg-emerald-50 text-emerald-700 text-xs font-black py-2 px-3 rounded-xl border border-emerald-200">
+                🔓 已解鎖下一座歷史關卡！
+            </div>
+
+            <div class="flex gap-2.5">
+                <button onclick="closeResultModal()" class="flex-1 btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 rounded-2xl">
+                    返回地圖
+                </button>
+                <button id="resultNextStageBtn" onclick="playNextStageFromResult()" class="flex-1 btn-3d bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#be123c]">
+                    挑戰下一關 ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 📋 每日任務視窗 ==================== -->
+    <div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[85dvh] overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📋</span>
+                    <h3 class="font-black text-lg">每日探險任務</h3>
+                </div>
+                <button onclick="closeModal('questModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="questList" class="p-4 overflow-y-auto space-y-3">
+                <!-- 由 JS 動態生成任務 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 📕 錯題本視窗 ==================== -->
+    <div id="wrongBookModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-rose-200 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-rose-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📕</span>
+                    <h3 class="font-black text-lg">社會錯題筆記本</h3>
+                </div>
+                <button onclick="closeModal('wrongBookModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="wrongBookList" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+            <div class="p-3 bg-slate-50 border-t flex justify-between items-center">
+                <span class="text-xs text-slate-500 font-bold">答錯的題目會自動收錄，點「我學會了」可消除喔！</span>
+                <button onclick="clearWrongBook()" class="text-xs font-bold text-rose-600 hover:underline px-2 py-1">清空紀錄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 📜 歷史年表小抄視窗 ==================== -->
+    <div id="timelineModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-emerald-200 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-emerald-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📜</span>
+                    <h3 class="font-black text-lg">台灣歷史年表時間軸小抄</h3>
+                </div>
+                <button onclick="closeModal('timelineModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- 時間軸卡片 -->
+                <div class="relative pl-6 border-l-4 border-amber-400 space-y-4">
+                    <div class="relative bg-stone-50 p-3.5 rounded-2xl border border-stone-200">
+                        <span class="absolute -left-[33px] top-3 w-4 h-4 rounded-full bg-amber-500 border-2 border-white"></span>
+                        <div class="text-xs font-black text-amber-700">1️⃣ 史前時代（無文字紀錄）</div>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 mt-1 space-y-1">
+                            <li><b>舊石器（長濱文化）</b>：台東長濱八仙洞，已知用火、打製石器、採集漁獵。</li>
+                            <li><b>新石器（大坌坑、圓山、卑南）</b>：磨製石器、燒製陶器、開始農耕；卑南文化有石板棺與玉器。</li>
+                            <li><b>金屬器（十三行文化）</b>：新北八里，開始煉鐵、瑪瑙與玻璃珠交易。</li>
+                        </ul>
+                    </div>
+
+                    <div class="relative bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
+                        <span class="absolute -left-[33px] top-3 w-4 h-4 rounded-full bg-sky-500 border-2 border-white"></span>
+                        <div class="text-xs font-black text-sky-700">2️⃣ 大航海與荷西時期（1624～1662年）</div>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 mt-1 space-y-1">
+                            <li><b>荷蘭占領南部</b>：建熱蘭遮城（安平古堡）、普羅民遮城（赤崁樓）；引進黃牛、種甘蔗、出口鹿皮；傳教士創「新港文字」拼寫西拉雅語；漢人因重稅引發「郭懷一事件」。</li>
+                            <li><b>西班牙占領北部</b>：建基隆聖薩爾瓦多城、淡水紅毛城（聖多明哥城），後被荷蘭人趕走。</li>
+                        </ul>
+                    </div>
+
+                    <div class="relative bg-rose-50 p-3.5 rounded-2xl border border-rose-200">
+                        <span class="absolute -left-[33px] top-3 w-4 h-4 rounded-full bg-rose-500 border-2 border-white"></span>
+                        <div class="text-xs font-black text-rose-700">3️⃣ 鄭氏時期（1661～1683年）</div>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 mt-1 space-y-1">
+                            <li><b>鄭成功</b>：1661年從鹿耳門登陸，擊敗荷蘭長官揆一，建立漢人政權。</li>
+                            <li><b>鄭經與陳永華</b>：實施「軍屯」解決糧食問題；建「全台首學」台南孔廟推廣教育；與日本、英國貿易。</li>
+                        </ul>
+                    </div>
+
+                    <div class="relative bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                        <span class="absolute -left-[33px] top-3 w-4 h-4 rounded-full bg-emerald-600 border-2 border-white"></span>
+                        <div class="text-xs font-black text-emerald-800">4️⃣ 清領時代前期（1683～1850年代）</div>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 mt-1 space-y-1">
+                            <li><b>渡台禁令</b>：限制單身男子渡台，形成「羅漢腳」與偷渡黑水溝現象。</li>
+                            <li><b>三大水圳</b>：台北瑠公圳、彰化八堡圳、高雄曹公圳。</li>
+                            <li><b>族群與動盪</b>：立「土牛溝（番界）」隔離原漢；發生「朱一貴、林爽文、戴潮春」三大民變與泉漳、閩粵分類械鬥。</li>
+                            <li><b>港口貿易</b>：「一府（台南）二鹿（鹿港）三艋舺（萬華）」，郊商組織維護兩岸米糖與布匹貿易。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 🥚 寶島扭蛋機視窗 ==================== -->
+    <div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[90dvh] overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🥚</span>
+                    <h3 class="font-black text-lg">寶島歷史徽章扭蛋機</h3>
+                </div>
+                <button onclick="closeModal('gachaModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 flex flex-col items-center text-center">
+                <div class="text-xs font-bold text-slate-500 mb-3">
+                    目前擁有寶島金幣：<span id="gachaCoinDisplay" class="text-amber-600 font-black text-base">0</span> 枚（每次抽獎需 50 金幣）
+                </div>
+
+                <!-- 扭蛋機圖示 -->
+                <div id="gachaMachine" class="w-32 h-32 rounded-full bg-gradient-to-b from-amber-100 to-orange-100 border-4 border-amber-400 flex items-center justify-center text-6xl shadow-inner mb-3">
+                    🎁
+                </div>
+
+                <div id="gachaResultText" class="min-h-[44px] flex items-center justify-center text-sm font-black text-amber-800 bg-amber-50 px-4 py-2 rounded-xl w-full mb-3 border border-amber-200">
+                    轉動扭蛋，收集台灣歷史文化Q版徽章！
+                </div>
+
+                <button id="spinGachaBtn" onclick="spinGacha()" class="btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#c2410c] text-base mb-4">
+                    🎲 花費 50 金幣抽寶島扭蛋！
+                </button>
+
+                <!-- 徽章圖鑑牆 -->
+                <div class="w-full text-left">
+                    <div class="text-xs font-black text-slate-600 mb-2 flex justify-between">
+                        <span>寶島徽章圖鑑（點擊可佩戴在頭像旁）</span>
+                        <span id="badgeCollectionCount">0/8</span>
+                    </div>
+                    <div id="badgeGrid" class="grid grid-cols-4 gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 🏆 榮譽榜與探險家檔案視窗 ==================== -->
+    <div id="rankModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 p-5 text-center max-h-[90dvh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-black text-lg text-slate-800">🏆 寶島探險家榮譽榜</h3>
+                <button onclick="closeModal('rankModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+            </div>
+
+            <!-- 切換探險家頭像造型 -->
+            <div class="text-xs font-bold text-slate-500 mb-2">點擊切換你的探險家造型</div>
+            <div class="flex justify-center gap-3 mb-4">
+                <button onclick="setPlayerAvatar('🧭')" class="w-12 h-12 rounded-2xl bg-amber-100 hover:bg-amber-200 text-2xl border-2 border-amber-300">🧭</button>
+                <button onclick="setPlayerAvatar('🧒')" class="w-12 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 text-2xl border-2 border-sky-300">🧒</button>
+                <button onclick="setPlayerAvatar('👧')" class="w-12 h-12 rounded-2xl bg-pink-100 hover:bg-pink-200 text-2xl border-2 border-pink-300">👧</button>
+                <button onclick="setPlayerAvatar('🐻')" class="w-12 h-12 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-2xl border-2 border-emerald-300">🐻</button>
+            </div>
+
+            <!-- 成績統計卡 -->
+            <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200 space-y-2 text-sm mb-4">
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">目前榮譽稱號</span>
+                    <span id="rankTitleDisplay" class="font-black text-amber-800">Lv.1 史前新手</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">累積總積分</span>
+                    <span id="rankScoreDisplay" class="font-black text-slate-800">0 分</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">星星收集進度</span>
+                    <span id="rankStarsDisplay" class="font-black text-amber-500">0 / 30 顆 ⭐</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">已征服關卡數</span>
+                    <span id="rankClearedDisplay" class="font-black text-emerald-600">0 / 10 關</span>
+                </div>
+            </div>
+
+            <!-- 稱號進階表 -->
+            <div class="text-left bg-slate-50 p-3 rounded-2xl border border-slate-200 mb-4 text-xs space-y-1">
+                <div class="font-black text-slate-700 mb-1">🎖️ 稱號晉升階梯：</div>
+                <div class="flex justify-between text-slate-600"><span>Lv.1 史前新手</span><span>0 分</span></div>
+                <div class="flex justify-between text-slate-600"><span>Lv.2 航海小水手</span><span>250 分</span></div>
+                <div class="flex justify-between text-slate-600"><span>Lv.3 寶島大將軍</span><span>700 分</span></div>
+                <div class="flex justify-between text-amber-700 font-bold"><span>Lv.4 歷史大博士</span><span>1300 分</span></div>
+            </div>
+
+            <!-- 重置進度安全按鈕 -->
+            <div class="pt-2 border-t border-slate-100">
+                <button id="showResetBtn" onclick="document.getElementById('resetRealBtn').classList.remove('hidden'); this.classList.add('hidden');" class="text-xs text-slate-400 hover:text-rose-500 font-bold underline">
+                    重置所有冒險進度
+                </button>
+                <button id="resetRealBtn" onclick="resetAllProgress()" class="hidden bg-rose-500 text-white text-xs font-black px-4 py-2 rounded-xl">
+                    ⚠️ 確定要清空所有積分與關卡紀錄嗎？（點此確認）
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 漂浮提示訊息 Toast -->
+    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-300">
+        提示訊息
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. Web Audio API 音效合成器 + 可開關背景音樂
+        // ==========================================
+        const SoundFX = {
+            ctx: null,
+            muted: false,
+            bgmTimer: null,
+            bgmStep: 0,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type, duration, delay = 0, vol = 0.14) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            },
+            click() {
+                this.startBgmIfNeeded();
+                this.playTone(640, 'sine', 0.08, 0, 0.11);
+            },
+            correct() {
+                this.playTone(523.25, 'triangle', 0.12, 0, 0.18);    // C5
+                this.playTone(659.25, 'triangle', 0.12, 0.09, 0.18); // E5
+                this.playTone(783.99, 'triangle', 0.22, 0.18, 0.2);  // G5
+            },
+            wrong() {
+                this.playTone(250, 'sawtooth', 0.16, 0, 0.12);
+                this.playTone(190, 'sawtooth', 0.24, 0.14, 0.12);
+            },
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const times = [0, 0.11, 0.22, 0.34, 0.5, 0.64];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, times[i], 0.2));
+            },
+            gacha() {
+                for (let i = 0; i < 6; i++) {
+                    this.playTone(420 + i * 85, 'sine', 0.08, i * 0.08, 0.14);
+                }
+            },
+            // 輕快五聲音階冒險背景音樂
+            startBgmIfNeeded() {
+                if (this.muted || this.bgmTimer) return;
+                const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392.00];
+                this.bgmTimer = setInterval(() => {
+                    if (this.muted) return;
+                    const freq = melody[this.bgmStep % melody.length];
+                    this.playTone(freq, 'sine', 0.28, 0, 0.025);
+                    this.bgmStep++;
+                }, 650);
+            },
+            stopBgm() {
+                if (this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
+        };
+
+        function toggleSound() {
+            SoundFX.muted = !SoundFX.muted;
+            document.getElementById('soundToggleBtn').textContent = SoundFX.muted ? '🔇' : '🔊';
+            if (SoundFX.muted) {
+                SoundFX.stopBgm();
+            } else {
+                SoundFX.click();
+                showToast('🎵 已開啟音效與輕快背景音樂');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        // ==========================================
+        // 2. 翰林版國小五年級社會（上學期）10關共50題完整題庫
+        // ==========================================
+        const STAGES = [
+            {
+                id: 1,
+                title: "台灣在哪裡？自然環境與位置",
+                unit: "第1單元｜台灣的地理位置、北回歸線、地形與氣候",
+                icon: "🗺️",
+                color: "from-sky-400 to-blue-600",
+                x: 18.75, y: 63.0,
+                questions: [
+                    {
+                        topic: "台灣四面環海的位置",
+                        text: "台灣位處東亞島弧中央，四面環海。請問台灣「東邊」緊鄰哪一片大洋？",
+                        svg: `<svg width="200" height="125" viewBox="0 0 200 125">
+                                <rect x="10" y="10" width="180" height="105" rx="12" fill="#e0f2fe"/>
+                                <path d="M98,25 Q115,45 108,85 Q98,105 92,98 Q82,75 88,42 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+                                <text x="125" y="65" fill="#0369a1" font-size="13" font-weight="bold">東邊：？洋</text>
+                                <text x="20" y="65" fill="#0284c7" font-size="12" font-weight="bold">台灣海峽</text>
+                              </svg>`,
+                        options: ["太平洋", "印度洋", "大西洋", "北極海"],
+                        answer: 0,
+                        hint: "面對地圖時「上北下南、左西右東」，台灣右邊（東邊）是世界上最大的海洋！",
+                        explanation: "台灣東臨太平洋，西隔台灣海峽與中國大陸相望，南臨巴士海峽，北濱東海。"
+                    },
+                    {
+                        topic: "北回歸線經過台灣",
+                        text: "北回歸線（北緯 23.5 度）橫貫台灣中南部，在下列哪兩個縣市設有北回歸線標誌？",
+                        options: ["台北市、基隆市", "嘉義縣、花蓮縣", "台中市、宜蘭縣", "屏東縣、台東縣"],
+                        answer: 1,
+                        hint: "北回歸線經過嘉義水上鄉、花蓮瑞穗鄉與豐濱鄉，將台灣分為熱帶與副熱帶氣候！",
+                        explanation: "北回歸線經過嘉義縣（水上）與花蓮縣（瑞穗、豐濱），使得台灣同時擁有熱帶與副熱帶氣候。"
+                    },
+                    {
+                        topic: "台灣的地形特色",
+                        text: "下列關於台灣本島地形的敘述，哪一項是正確的？",
+                        options: ["平原面積占全台一半以上", "山地與丘陵多，平原主要分布在西部沿海", "地勢西高東低，最高峰是阿里山", "島上完全沒有火山地形"],
+                        answer: 1,
+                        hint: "中央山脈等五大山脈貫穿台灣，人口與農田大多集中在較寬廣的西部平原喔！",
+                        explanation: "台灣山地和丘陵約占三分之二，平原少且主要分布在西部沿海；最高峰為玉山（3952公尺）。"
+                    },
+                    {
+                        topic: "台灣河川的特性",
+                        text: "台灣河川大多發源於中央山脈，因為山高坡陡、島嶼東西狹窄，形成什麼河川特色？",
+                        options: ["河道長、水流平緩適合航運", "河川短促、水流湍急、含沙量大", "終年結冰無法流動", "河水全部往北流向東海"],
+                        answer: 1,
+                        hint: "想像溜滑梯又短又陡，水流下來會是什麼樣子呢？",
+                        explanation: "台灣河川受地形影響，普遍具有「流程短、坡度陡、水流急、雨季與旱季水量差異大」的特色。"
+                    },
+                    {
+                        topic: "季風氣候對台灣的影響",
+                        text: "每年冬季吹起「東北季風」時，台灣哪一個地區最容易出現陰雨綿綿的天氣？",
+                        options: ["基隆、宜蘭（東北部）", "台南、高雄（西南部）", "屏東墾丁", "澎湖群島"],
+                        answer: 0,
+                        hint: "東北季風從海上帶來水氣，遇到迎風面的山脈就會下雨！",
+                        explanation: "冬季東北季風受山脈阻擋，迎風面的基隆、宜蘭（東北部）多雨；西南部則處於背風面，氣候乾燥少雨。"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "遠古足跡：台灣史前文化",
+                unit: "第2單元｜舊石器、新石器與金屬器時代",
+                icon: "🏺",
+                color: "from-amber-500 to-yellow-600",
+                x: 31.25, y: 63.0,
+                questions: [
+                    {
+                        topic: "舊石器時代：長濱文化",
+                        text: "目前台灣發現最早的史前文化是台東的「長濱文化」，當時人們的生活方式為何？",
+                        options: ["已經會煉製鐵器並與外國貿易", "會燒製彩繪陶器與種植稻米", "使用敲打而成的石器，已知用火、採集漁獵", "建造大型石板棺與佩戴玉器"],
+                        answer: 2,
+                        hint: "長濱文化屬於「舊石器時代」，還不會種田也不會做陶器喔！",
+                        explanation: "長濱文化（舊石器時代）主要住在海邊洞穴，以敲打石器、採集與漁獵維生，且已知用火。"
+                    },
+                    {
+                        topic: "新石器時代的重大突破",
+                        text: "台灣史前人類進入「新石器時代」（如大坌坑文化）後，生活出現了哪兩項重大改變？",
+                        options: ["發明文字與使用銅錢", "燒製陶器與開始農耕", "煉製鐵器與駕駛大帆船", "蓋紅磚三合院與興修水圳"],
+                        answer: 1,
+                        hint: "因為開始種田定居，人們需要容器來裝食物，於是學會了捏陶燒製！",
+                        explanation: "新石器時代除了改用「磨製石器」，更學會「燒製陶器」與「農耕畜牧」，過著定居生活。"
+                    },
+                    {
+                        topic: "新石器晚期：卑南文化",
+                        text: "在台東火車站附近發現的「卑南文化」遺址，最著名的考古特色是什麼？",
+                        options: ["出土大量石板棺與精緻的玉器（如人獸形玉玦）", "出土大量中國唐宋銅錢與煉鐵爐", "發現荷蘭人留下的紅毛城磚塊", "只有打製石器沒有任何陶器"],
+                        answer: 0,
+                        hint: "卑南文化屬於新石器時代晚期，工藝技術非常精湛，特別擅長製作玉器！",
+                        explanation: "卑南文化以成排的「石板棺」墓葬群及高超的玉器加工技術聞名全台。"
+                    },
+                    {
+                        topic: "金屬器時代：十三行文化",
+                        text: "位於新北市八里的「十三行文化」，出土了煉鐵作坊、瑪瑙珠與中國銅錢，它屬於哪一個時代？",
+                        svg: `<svg width="160" height="110" viewBox="0 0 160 110">
+                                <ellipse cx="80" cy="62" rx="34" ry="36" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+                                <ellipse cx="80" cy="28" rx="22" ry="7" fill="#92400e"/>
+                                <circle cx="70" cy="56" r="4" fill="#fef3c7"/>
+                                <circle cx="90" cy="56" r="4" fill="#fef3c7"/>
+                                <path d="M72,72 Q80,78 88,72" fill="none" stroke="#fef3c7" stroke-width="2.5"/>
+                                <text x="48" y="106" fill="#78350f" font-size="11" font-weight="bold">鎮館之寶：人面陶罐</text>
+                              </svg>`,
+                        options: ["舊石器時代", "新石器時代早期", "金屬器時代", "清領時代"],
+                        answer: 2,
+                        hint: "已經會「煉鐵」並與海外進行貿易交易，代表進入了史前晚期的哪個時代？",
+                        explanation: "十三行文化是台灣北部金屬器時代的代表，居民已知煉鐵，並透過貿易取得玻璃珠、瑪瑙與銅錢。"
+                    },
+                    {
+                        topic: "史前時代的定義",
+                        text: "歷史學家把長濱文化、卑南文化、十三行文化都歸類為「史前時代」，最主要的判斷標準是什麼？",
+                        options: ["當時還沒有出現文字紀錄", "當時的人類都住在山洞裡", "當時台灣還沒有人類居住", "當時已經有報紙與書本"],
+                        answer: 0,
+                        hint: "「史前」就是還沒有發明或使用「文字」留下歷史紀錄的時代！",
+                        explanation: "史前時代是指人類尚未使用文字記載歷史的時期，只能靠考古發掘遺址與器物來推論當時生活。"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "海上的相遇：原住民族與大航海",
+                unit: "第3單元｜原住民族分布與荷西來到台灣",
+                icon: "⛵",
+                color: "from-teal-500 to-cyan-600",
+                x: 43.1, y: 55.0,
+                questions: [
+                    {
+                        topic: "台灣原住民族與南島語族",
+                        text: "台灣原住民族在語言與文化上屬於「南島語族」，早期漢人依居住地區將他們大略分為哪兩大類？",
+                        options: ["平埔族群與高山族群", "客家族群與閩南族群", "荷蘭族群與西班牙族群", "北郊與南郊"],
+                        answer: 0,
+                        hint: "住在西部平原地帶的稱為「平埔族群」，住在山區與東部縱谷的稱為「高山族群」。",
+                        explanation: "早期依居住地理環境分為平埔族群（如西拉雅族、凱達格蘭族）與高山族群（如阿美族、泰雅族、排灣族等）。"
+                    },
+                    {
+                        topic: "大航海時代的背景",
+                        text: "16～17世紀「大航海時代」，歐洲人（葡萄牙、荷蘭、西班牙）紛紛航向亞洲，他們最主要的目的是什麼？",
+                        options: ["尋找東方香料、絲綢與建立貿易據點", "來台灣學習種植水稻技術", "為了逃避歐洲的火山爆發", "來台灣參加科舉考試"],
+                        answer: 0,
+                        hint: "當時歐洲人非常渴望亞洲的胡椒、肉桂等香料與瓷器，因此開啟遠洋航海！",
+                        explanation: "歐洲國家為了尋找香料、瓷器、絲綢並與中國、日本貿易，看中台灣位居東亞航線樞紐而來到台灣。"
+                    },
+                    {
+                        topic: "荷蘭占領台灣南部",
+                        text: "1624年荷蘭人來到台灣南部（今台南安平），興建了哪兩座城堡作為統治與貿易中心？",
+                        options: ["熱蘭遮城（安平古堡）與普羅民遮城（赤崁樓）", "聖薩爾瓦多城與紅毛城", "台北府城與鳳山縣城", "億載金城與總統府"],
+                        answer: 0,
+                        hint: "這兩座古蹟現在都位於「台南市」，是去台南旅遊必訪的歷史建築！",
+                        explanation: "荷蘭人在台南興建熱蘭遮城（今安平古堡）與普羅民遮城（今赤崁樓）統治台灣。"
+                    },
+                    {
+                        topic: "西班牙占領台灣北部",
+                        text: "為了對抗荷蘭人並與中國、日本貿易，西班牙人於1626年占領台灣北部，先後在哪些地方築城？",
+                        svg: `<svg width="160" height="115" viewBox="0 0 160 115">
+                                <rect x="45" y="25" width="70" height="65" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+                                <rect x="42" y="17" width="12" height="10" fill="#991b1b"/>
+                                <rect x="74" y="17" width="12" height="10" fill="#991b1b"/>
+                                <rect x="106" y="17" width="12" height="10" fill="#991b1b"/>
+                                <rect x="68" y="42" width="24" height="22" rx="12" fill="#fef3c7"/>
+                                <text x="38" y="106" fill="#991b1b" font-size="11" font-weight="bold">淡水紅毛城（聖多明哥城）</text>
+                              </svg>`,
+                        options: ["基隆（雞籠）與淡水（滬尾）", "高雄與屏東", "彰化鹿港與雲林北港", "花蓮與台東"],
+                        answer: 0,
+                        hint: "淡水著名的古蹟「紅毛城」，最初就是西班牙人興建的聖多明哥城喔！",
+                        explanation: "西班牙人占領北部，在基隆建聖薩爾瓦多城、在淡水建聖多明哥城（紅毛城），1642年被荷蘭人驅逐。"
+                    },
+                    {
+                        topic: "「福爾摩沙」的由來",
+                        text: "16世紀葡萄牙水手航經台灣海域時，讚嘆台灣山川秀麗而高喊「Ilha Formosa！」，這句話的意思是什麼？",
+                        options: ["美麗之島", "黃金之島", "香料王國", "火山之島"],
+                        answer: 0,
+                        hint: "Formosa 在葡萄牙文中就是「美麗」的意思！",
+                        explanation: "葡萄牙人稱台灣為「Ilha Formosa」，意即「美麗之島」，成為西方世界對台灣的稱呼。"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "荷西統治下的台灣",
+                unit: "第3單元｜荷蘭東印度公司的經濟與文化措施",
+                icon: "🦌",
+                color: "from-orange-400 to-amber-600",
+                x: 34.4, y: 43.0,
+                questions: [
+                    {
+                        topic: "荷蘭東印度公司的經濟措施",
+                        text: "荷蘭統治台灣期間，為了增加農產與貿易收入，招募漢人來台開墾，並引進哪一種動物協助耕田？",
+                        options: ["黃牛", "駱駝", "大象", "羊駝"],
+                        answer: 0,
+                        hint: "現在台南善化還保有牛墟文化，就是荷蘭時期引進耕牛的歷史見證！",
+                        explanation: "荷蘭東印度公司招募漢人開墾，引進黃牛耕田，並鼓勵種植稻米與甘蔗製糖外銷。"
+                    },
+                    {
+                        topic: "台灣重要的出口商品",
+                        text: "荷蘭時期，台灣大量獵捕哪一種動物，將牠的皮毛外銷到日本製作武士盔甲與服飾？",
+                        options: ["台灣梅花鹿", "台灣黑熊", "櫻花鉤吻鮭", "藍腹鷴"],
+                        answer: 0,
+                        hint: "當時台灣西部平原滿山遍野都是這種身上有白色斑點的鹿！",
+                        explanation: "荷蘭人獎勵獵捕台灣梅花鹿，大量出口鹿皮到日本、鹿肉到中國，導致野生梅花鹿數量銳減。"
+                    },
+                    {
+                        topic: "新港文字與新港文書",
+                        text: "荷蘭傳教士為了向原住民傳教，用羅馬字母拼寫西拉雅族語言，創造了什麼文字？",
+                        options: ["新港文字", "甲骨文", "注音符號", "日文平假名"],
+                        answer: 0,
+                        hint: "這種文字後來被原住民用來與漢人簽訂土地契約，稱為「新港文書（番仔契）」！",
+                        explanation: "傳教士在台南新港社用羅馬拼音拼寫西拉雅語，稱為「新港文字」，是台灣原住民族最早的書寫文字。"
+                    },
+                    {
+                        topic: "郭懷一抗荷事件",
+                        text: "1652年漢人領袖「郭懷一」率領農民起兵反抗荷蘭統治，最主要的原因是什麼？",
+                        options: ["荷蘭人徵收重稅且經常欺壓漢人", "荷蘭人不准漢人吃米飯", "荷蘭人強迫漢人搬到高山上", "荷蘭人禁止使用新港文字"],
+                        answer: 0,
+                        hint: "荷蘭人對漢人課徵人頭稅、狩獵稅等各種苛捐雜稅，引發強烈不滿！",
+                        explanation: "荷蘭人對漢人課徵繁重稅賦並嚴格管制，引發郭懷一事件，最終遭荷蘭軍隊聯合原住民鎮壓。"
+                    },
+                    {
+                        topic: "荷西時期對台灣的影響",
+                        text: "荷蘭與西班牙統治台灣雖然只有短短數十年，但對台灣歷史帶來了什麼重要轉變？",
+                        options: ["台灣開始進入世界貿易體系，並留下文字紀錄", "台灣從此完全與外國斷絕往來", "台灣開始興建高鐵與捷運", "台灣全部改說西班牙語"],
+                        answer: 0,
+                        hint: "台灣的蔗糖、鹿皮銷往日本、中國與歐洲，台灣躍上國際貿易舞台！",
+                        explanation: "荷西時期使台灣成為東亞轉口貿易據點，進入國際貿易體系，並開始有系統的文字史料紀錄。"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "東寧王國：鄭氏時期的經營",
+                unit: "第4單元｜鄭成功攻台與鄭經、陳永華的建設",
+                icon: "🏯",
+                color: "from-rose-500 to-red-600",
+                x: 46.25, y: 37.0,
+                questions: [
+                    {
+                        topic: "鄭成功登陸驅逐荷蘭人",
+                        text: "1661年，鄭成功為了尋找「反清復明」的基地，趁著海水漲潮從哪裡登陸攻打荷蘭人？",
+                        options: ["台南鹿耳門", "基隆和平島", "淡水八里", "花蓮七星潭"],
+                        answer: 0,
+                        hint: "位於台南安平北側的港口水道，漲潮時大船才能順利通過淺灘！",
+                        explanation: "1661年鄭成功率軍經鹿耳門進入台江內海，包圍熱蘭遮城，迫使荷蘭長官揆一於1662年投降退出台灣。"
+                    },
+                    {
+                        topic: "軍屯制度解決糧食問題",
+                        text: "鄭氏時期為了養活大量軍隊與移民，實施「軍屯」政策，請問「軍屯」的做法是什麼？",
+                        options: ["寓兵於農，軍隊平時開墾種田、戰時打仗", "把所有農田改建成軍營", "向荷蘭人購買全部的稻米", "禁止軍人從事任何耕作"],
+                        answer: 0,
+                        hint: "現在高雄的「左營、前鎮、後勁」等地名，就是當年軍隊駐紮開墾留下的痕跡！",
+                        explanation: "軍屯（寓兵於農）讓軍隊在沒有打仗時開墾荒地種植糧食，不僅解決軍糧問題，也加速南部開發。"
+                    },
+                    {
+                        topic: "全台首學：台南孔廟",
+                        text: "鄭經在位時，哪一位重要大臣輔佐他興建「台南孔廟」、設立學校推廣儒學教育，被譽為「鄭氏諸葛」？",
+                        options: ["陳永華", "沈葆楨", "劉銘傳", "施琅"],
+                        answer: 0,
+                        hint: "台南孔廟大門匾額寫著「全臺首學」，就是陳永華建議興建的！",
+                        explanation: "參軍陳永華建議鄭經在承天府（台南）興建孔廟、設立學校並實施科舉，奠定台灣漢人文化教育基礎。"
+                    },
+                    {
+                        topic: "鄭氏時期的海上貿易",
+                        text: "清朝為了封鎖鄭氏政權，實施嚴厲的「海禁政策」，鄭經如何突破經濟封鎖？",
+                        options: ["積極與日本、英國及東南亞進行海上貿易", "完全放棄海上航行改走陸路", "向清朝投降求饒", "關閉所有台灣港口"],
+                        answer: 0,
+                        hint: "鄭氏政權將台灣的蔗糖、鹿皮賣到日本與英國，換取武器與日用品！",
+                        explanation: "鄭氏政權積極發展海外貿易，與日本、英國東印度公司及東南亞各國通商，突破清朝海禁封鎖。"
+                    },
+                    {
+                        topic: "鄭氏時期政權結束",
+                        text: "1683年，清朝派哪一位將領率領水師攻打澎湖，促使鄭克塽投降，台灣正式納入清朝版圖？",
+                        options: ["施琅", "鄭成功", "郭懷一", "林爽文"],
+                        answer: 0,
+                        hint: "這位將領原本是鄭成功的部下，後來降清並率軍攻克澎湖！",
+                        explanation: "1683年清廷派施琅攻下澎湖，鄭克塽投降，結束鄭氏三代（鄭成功、鄭經、鄭克塽）共22年的統治。"
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "渡海來台：清領移民與開墾",
+                unit: "第5單元｜渡台禁令、羅漢腳與三大水圳",
+                icon: "🌊",
+                color: "from-emerald-500 to-teal-600",
+                x: 58.75, y: 45.0,
+                questions: [
+                    {
+                        topic: "清初渡台禁令與羅漢腳",
+                        text: "清領初期頒布「渡台禁令」，規定渡海來台必須申請許可證，且「不准攜帶家眷」，這造成台灣出現許多無妻無子的單身男子，當時稱為什麼？",
+                        options: ["羅漢腳", "郊商", "通事", "總兵"],
+                        answer: 0,
+                        hint: "這群人沒有家室與固定田產，四處打零工維生，常成為社會動盪的不安定因素。",
+                        explanation: "渡台禁令禁止攜眷，造成男女比例嚴重失衡，產生許多無家室、無固定職業的單身男子，稱為「羅漢腳」。"
+                    },
+                    {
+                        topic: "黑水溝的危險航程",
+                        text: "俗諺說「十去，六死，三留，一回頭」，形容早期漢人冒險偷渡橫越哪裡時充滿生命危險？",
+                        options: ["台灣海峽（黑水溝）", "日月潭", "濁水溪", "淡水河"],
+                        answer: 0,
+                        hint: "台灣海峽澎湖水道海流湍急、海水深藍近黑，先民稱之為「黑水溝」！",
+                        explanation: "黑水溝（台灣海峽）風浪險惡、暗流多，加上偷渡船隻簡陋，許多先民在渡海過程中不幸喪生。"
+                    },
+                    {
+                        topic: "清領時期三大水圳配對",
+                        text: "先民為了把「看天田」變成能穩定灌溉的良田，集資興建水圳。請問位於「彰化平原」由施世榜興建的水圳是哪一條？",
+                        options: ["八堡圳", "瑠公圳", "曹公圳", "嘉南大圳"],
+                        answer: 0,
+                        hint: "這條水圳引濁水溪水灌溉彰化八個堡的農田，還流傳著林先生教導「籠仔篙」引水的故事！",
+                        explanation: "清領三大水圳：台北盆地的「瑠公圳」（郭錫瑠）、彰化平原的「八堡圳」（施世榜）、高雄鳳山的「曹公圳」（曹謹）。"
+                    },
+                    {
+                        topic: "台北盆地的生命線：瑠公圳",
+                        text: "清代移民郭錫瑠父子費盡心血開鑿水圳，引新店溪水灌溉台北盆地農田，後人為了紀念他將這條水圳命名為什麼？",
+                        options: ["瑠公圳", "八堡圳", "曹公圳", "知本圳"],
+                        answer: 0,
+                        hint: "看看興建者的名字「郭錫瑠」，水圳就取他的名字來命名！",
+                        explanation: "郭錫瑠父子興建的「瑠公圳」使台北盆地旱田變良田，促進台北地區的農業與人口發展。"
+                    },
+                    {
+                        topic: "合資開墾制度",
+                        text: "早期來台開墾需要龐大資金與人力，沒有錢的農民（佃農）與出資申請開墾執照的富商（墾首）合作，這說明了什麼開墾特色？",
+                        options: ["先民透過分工合作、共同集資克服開墾困難", "每人都能免費獲得官府贈送的黃金", "開墾完全不需要任何水利設施", "只有原住民可以申請開墾執照"],
+                        answer: 0,
+                        hint: "俗話說「一個好漢三個幫」，面對荒野與缺水，合作才能成功！",
+                        explanation: "漢人移民透過合資開墾（墾首出資、佃農出力）與集資修築水圳，一步步將荒地開闢為良田。"
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "族群衝突與融合",
+                unit: "第5單元｜土牛溝番界、民間信仰與在地認同",
+                icon: "🏮",
+                color: "from-amber-600 to-orange-700",
+                x: 53.1, y: 59.0,
+                questions: [
+                    {
+                        topic: "土牛溝（番界）的設立",
+                        text: "清領時期，為了防止漢人不斷越界開墾侵占原住民土地而引發衝突，清廷挖掘深溝並堆土成丘作為界線，這條界線稱為什麼？",
+                        options: ["土牛溝（番界）", "萬里長城", "北回歸線", "黑水溝"],
+                        answer: 0,
+                        hint: "堆起的土堆遠看像臥倒的牛，加上挖出的深溝，因此得名！",
+                        explanation: "清廷立石碑、挖深溝堆土丘（土牛溝）劃定「番界」，禁止漢人越界侵墾，但仍有許多漢人偷越界線。"
+                    },
+                    {
+                        topic: "熟番與生番的區分",
+                        text: "清朝官府依照原住民歸順納稅與漢化程度來分類，請問「願意納稅服勞役、與漢人接觸較多」的原住民被稱為什麼？",
+                        options: ["熟番", "生番", "羅漢腳", "郊商"],
+                        answer: 0,
+                        hint: "大多是居住在西部平原的平埔族群喔！",
+                        explanation: "清廷將歸順納稅的平埔族群稱為「熟番」，未歸順且居住在山區或東部的原住民稱為「生番」。"
+                    },
+                    {
+                        topic: "移民心靈的守護神",
+                        text: "早期先民橫渡黑水溝來台，常供奉哪一位海神祈求航行平安，成為台灣最普遍的民間信仰之一？",
+                        options: ["媽祖（天上聖母）", "孔子", "鄭成功", "施琅"],
+                        answer: 0,
+                        hint: "每年農曆三月台灣各地都會舉辦盛大的遶境進香活動！",
+                        explanation: "媽祖是航海守護神，保佑先民平安渡過黑水溝，成為台灣最重要的民間信仰之一。"
+                    },
+                    {
+                        topic: "保生大帝與水土不服",
+                        text: "早期台灣氣候濕熱、傳染病流行，先民常祭拜「保生大帝」與「王爺」祈求健康，這反映了移民生活中的什麼需求？",
+                        options: ["祈求醫療平安、克服水土不服與瘟疫", "祈求航海風浪變大", "祈求科舉考中狀元", "學習西洋天文曆法"],
+                        answer: 0,
+                        hint: "保生大帝被尊為「醫神」，保佑大家身體健康不生病！",
+                        explanation: "早期醫療缺乏，先民藉由祭拜醫神保生大帝、王爺等神明，尋求心靈慰藉與健康平安。"
+                    },
+                    {
+                        topic: "從「唐山祖」到「開台祖」",
+                        text: "移民在台灣定居數代後，祭祀祖先的方式逐漸從集資祭拜大陸原鄉的「唐山祖」，轉變為祭拜來台第一代祖先的「開台祖」，這代表什麼意義？",
+                        options: ["移民對台灣產生強烈的落地生根與在地認同感", "移民準備全部搬回中國大陸", "移民忘記了所有祖先的姓氏", "官府禁止祭拜開台祖"],
+                        answer: 0,
+                        hint: "把台灣當成自己真正的故鄉，才會紀念第一位來台灣打拚的祖先！",
+                        explanation: "從祭祀「唐山祖」轉變為「開台祖」，象徵漢人移民已落地生根，建立對台灣這塊土地的認同。"
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "分類械鬥與三大民變",
+                unit: "第5單元｜社會動盪與從衝突走向合作",
+                icon: "⚔️",
+                color: "from-purple-500 to-indigo-600",
+                x: 66.8, y: 64.0,
+                questions: [
+                    {
+                        topic: "清領前期的社會動盪俗諺",
+                        text: "清領前期官員貪污腐敗、社會治安不佳，民間流傳哪一句俗諺來形容當時民變與械鬥頻繁？",
+                        options: ["三年一小反，五年一大亂", "一府二鹿三艋舺", "唐山過台灣，心肝結歸丸", "吃果子拜樹頭"],
+                        answer: 0,
+                        hint: "每過幾年就發生一次反抗官府的民變或地方械鬥，治安非常不穩定！",
+                        explanation: "「三年一小反，五年一大亂」生動描繪了清領前期台灣民變與分類械鬥頻傳的動盪景象。"
+                    },
+                    {
+                        topic: "台灣三大民變",
+                        text: "清領時期台灣發生許多反抗官府的「民變」，下列哪三位領袖領導的事件並稱為「台灣三大民變」？",
+                        options: ["朱一貴、林爽文、戴潮春", "鄭成功、鄭經、鄭克塽", "郭錫瑠、施世榜、曹謹", "沈葆楨、劉銘傳、唐景崧"],
+                        answer: 0,
+                        hint: "其中的「林爽文事件」規模最大，乾隆皇帝還派大將軍福康安率軍來台平定！",
+                        explanation: "朱一貴事件、林爽文事件、戴潮春事件是清領時期規模最大的「台灣三大民變」。"
+                    },
+                    {
+                        topic: "分類械鬥的原因",
+                        text: "清代移民常因為原鄉祖籍不同（如泉州人與漳州人、閩南人與客家人）爭奪水源、土地或商業利益而發生大規模打鬥，這稱為什麼？",
+                        options: ["分類械鬥", "軍屯制度", "大航海時代", "郊商貿易"],
+                        answer: 0,
+                        hint: "按照「祖籍、姓氏或職業」分成不同派別拿武器打鬥，就叫做……",
+                        explanation: "移民因爭奪田地、水源與利益，依祖籍（泉漳械鬥、閩粵械鬥）或姓氏發生武力衝突，稱為「分類械鬥」。"
+                    },
+                    {
+                        topic: "械鬥後的族群融合與合作",
+                        text: "分類械鬥造成兩敗俱傷後，地方士紳與居民逐漸覺悟，後來常透過什麼方式化解仇恨、促進合作？",
+                        options: ["共同興建廟宇、合資開鑿水圳或組成聯庄保衛家園", "永遠不准不同祖籍的人說話", "把所有水圳全部填平", "各自搬回大陸不再來往"],
+                        answer: 0,
+                        hint: "一起拜同一間廟、一起分享水圳灌溉，大家就變成緊密合作的鄰居了！",
+                        explanation: "後來不同族群透過合建廟宇、共同管理水圳與聯庄自衛，逐漸打破隔閡，建立緊密的在地情感。"
+                    },
+                    {
+                        topic: "義民信仰的由來",
+                        text: "在林爽文事件與分類械鬥期間，客家族群為了保衛家園鄉里而犧牲的先烈，後人建廟祭祀並尊稱他們為什麼？",
+                        options: ["義民爺（褒忠義民廟）", "羅漢腳", "紅毛番", "荷蘭長官"],
+                        answer: 0,
+                        hint: "新竹新埔的「褒忠義民廟」就是客家族群最重要的精神信仰中心！",
+                        explanation: "客家族群祭祀保衛家園犧牲的「義民爺」，展現客家人團結護鄉的精神。"
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: "清領前期的貿易與港口",
+                unit: "第5單元｜一府二鹿三艋舺與郊商組織",
+                icon: "🚢",
+                color: "from-indigo-500 to-blue-700",
+                x: 78.1, y: 55.0,
+                questions: [
+                    {
+                        topic: "一府二鹿三艋舺",
+                        text: "清領前期台灣商業貿易繁盛，流傳「一府二鹿三艋舺」的俗諺，分別代表台灣由南到北三大繁華港口城市，請問「二鹿」與「三艋舺」各是指現在哪裡？",
+                        options: ["彰化鹿港、台北萬華", "嘉義鹿草、基隆暖暖", "台南安平、新北淡水", "高雄旗津、宜蘭頭城"],
+                        answer: 0,
+                        hint: "「一府」是台南府城，「二鹿」在彰化，「三艋舺」在台北市！",
+                        explanation: "一府（台南府城）、二鹿（彰化鹿港）、三艋舺（台北萬華），見證台灣開發重心由南向北推進。"
+                    },
+                    {
+                        topic: "「郊」商組織的功能",
+                        text: "清代港口城市出現許多稱為「郊」的商業組織（如北郊、南郊、糖郊），請問「郊」主要是什麼樣的組織？",
+                        options: ["類似現代的商業同業公會，負責協調價格與維護貿易秩序", "專門訓練軍隊打仗的軍營", "清朝官府徵收田賦的衙門", "專門教導原住民新港文字的學校"],
+                        answer: 0,
+                        hint: "把商品運往大陸北方的商人組成「北郊」，運往南方的組成「南郊」，互助合作！",
+                        explanation: "「郊」是清代同業或同貿易地區商人組成的商業公會，能避免惡性競爭、排解糾紛並捐錢參與地方公益。"
+                    },
+                    {
+                        topic: "清領前期的兩岸貿易商品",
+                        text: "清領前期台灣與中國大陸之間的貿易非常頻繁，當時台灣最主要「出口」到大陸的商品是什麼？",
+                        options: ["稻米與蔗糖", "汽車與電腦", "布匹與陶瓷", "中藥材與紙張"],
+                        answer: 0,
+                        hint: "台灣氣候溫暖、水圳灌溉發達，盛產兩種最重要的農產品！",
+                        explanation: "台灣盛產稻米與蔗糖，大量銷往大陸；再從大陸進口布匹、藥材、陶瓷等日常手工業品。"
+                    },
+                    {
+                        topic: "港口沒落的原因",
+                        text: "後來鹿港與艋舺的港口功能逐漸沒落，船隻無法再直接駛入，最主要的自然原因是什么？",
+                        options: ["河川帶來的泥沙淤積，使港口水深變淺", "海水全部蒸發消失", "火山爆發掩埋了整個城市", "政府下令拆掉所有港口"],
+                        answer: 0,
+                        hint: "台灣河川含沙量大，長年累月下來河口堆積了大量泥沙！",
+                        explanation: "因河川泥沙嚴重淤積，大船無法靠岸，使鹿港、艋舺等河港逐漸沒落。"
+                    },
+                    {
+                        topic: "鹿港龍山寺與郊商文化",
+                        text: "走訪彰化鹿港老街時，可以看到許多精美的古蹟（如龍山寺、天后宮），當年捐建這些廟宇的主要資金來源是誰？",
+                        options: ["當地富有的郊商（如泉郊、廈郊）", "荷蘭東印度公司", "西班牙傳教士", "長濱文化人"],
+                        answer: 0,
+                        hint: "商人賺了錢後，常捐資建廟祈求航海與生意興隆，同時作為開會聯誼的場所！",
+                        explanation: "鹿港郊商不僅帶動商業繁榮，更熱心捐建廟宇、修橋鋪路，留下豐富的文化古蹟。"
+                    }
+                ]
+            },
+            {
+                id: 10,
+                title: "👑 終極決戰：時光守護巨像",
+                unit: "最終 BOSS 戰｜史前到清領全面大考驗",
+                icon: "🗿",
+                color: "from-rose-600 to-amber-600",
+                isBoss: true,
+                x: 75.0, y: 39.0,
+                questions: [
+                    {
+                        topic: "BOSS 第一關卡｜史前文化配對",
+                        text: "時光巨像啟動考驗！下列哪一組「史前文化與時代」的配對是完全正確的？",
+                        options: ["長濱文化 ── 金屬器時代", "十三行文化 ── 舊石器時代", "卑南文化 ── 新石器時代（石板棺與玉器）", "大坌坑文化 ── 清領時代"],
+                        answer: 2,
+                        hint: "長濱（舊石器）、大坌坑與卑南（新石器）、十三行（金屬器）！",
+                        explanation: "卑南文化屬於新石器時代晚期，以石板棺與玉器聞名；長濱為舊石器，十三行為金屬器時代。"
+                    },
+                    {
+                        topic: "BOSS 第二關卡｜建築古蹟辨識",
+                        text: "小探險家在古蹟導覽中看到這座紅磚城堡，它最初由西班牙人興建，後來荷蘭人與英國人都曾使用過，它是哪一座古蹟？",
+                        svg: `<svg width="170" height="110" viewBox="0 0 170 110">
+                                <rect x="50" y="22" width="70" height="62" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2.5"/>
+                                <rect x="47" y="14" width="12" height="10" fill="#991b1b"/>
+                                <rect x="79" y="14" width="12" height="10" fill="#991b1b"/>
+                                <rect x="111" y="14" width="12" height="10" fill="#991b1b"/>
+                                <rect x="73" y="38" width="24" height="22" rx="12" fill="#fef3c7"/>
+                                <text x="36" y="102" fill="#7f1d1d" font-size="11" font-weight="bold">新北市淡水區著名紅磚古蹟</text>
+                              </svg>`,
+                        options: ["淡水紅毛城", "台南億載金城", "高雄打狗英國領事館", "基隆二沙灣砲台"],
+                        answer: 0,
+                        hint: "位於新北市淡水河口，紅磚外牆非常醒目！",
+                        explanation: "淡水紅毛城（原聖多明哥城）由西班牙人興建，後荷蘭人重建，見證台灣大航海時代的歷史。"
+                    },
+                    {
+                        topic: "BOSS 第三關卡｜歷史年代順序",
+                        text: "請依照歷史發生的「先後順序」，排列下列台灣歷史事件：①鄭成功攻台 ②荷蘭人占領台南 ③清廷頒布渡台禁令 ④長濱文化出現",
+                        options: ["④ ➔ ② ➔ ① ➔ ③", "② ➔ ④ ➔ ① ➔ ③", "④ ➔ ① ➔ ② ➔ ③", "① ➔ ② ➔ ③ ➔ ④"],
+                        answer: 0,
+                        hint: "史前時代最早 ➔ 荷蘭人先來 ➔ 鄭成功趕走荷蘭人 ➔ 清朝最後統治台灣！",
+                        explanation: "正確順序為：④長濱文化（史前）➔ ②荷蘭占台（1624）➔ ①鄭成功攻台（1661）➔ ③清領渡台禁令（1684）。"
+                    },
+                    {
+                        topic: "BOSS 第四關卡｜水圳與開墾對照",
+                        text: "下列關於清領時期「三大水圳與所在地區」的配對，哪一個是「錯誤」的？",
+                        options: ["瑠公圳 ── 台北盆地", "八堡圳 ── 彰化平原", "曹公圳 ── 高雄鳳山", "嘉南大圳 ── 花蓮縱谷"],
+                        answer: 3,
+                        hint: "清領三大水圳分別在台北（瑠公）、彰化（八堡）、高雄（曹公），嘉南大圳是日治時期建在嘉南平原的喔！",
+                        explanation: "嘉南大圳是日治時期八田與一在嘉南平原興建的，並非清領時期在花蓮。"
+                    },
+                    {
+                        topic: "BOSS 最終必殺｜跨單元綜合理解",
+                        text: "給予時光巨像最後一擊！下列哪一項敘述最能展現清領前期台灣社會的「正面發展」？",
+                        options: ["郊商組織維護貿易秩序，並捐資建廟與修橋造福鄉里", "羅漢腳四處滋事引發分類械鬥", "渡台禁令讓偷渡黑水溝死傷慘重", "貪官污吏橫行導致三大民變爆發"],
+                        answer: 0,
+                        hint: "找找看哪一個選項是「促進繁榮、團結合作」的正向事蹟！",
+                        explanation: "郊商組織不僅活絡兩岸米糖貿易，還熱心地方公益與文化建設，帶動台灣城鎮繁榮！恭喜榮獲「五年級社會小博士」！"
+                    }
+                ]
+            }
+        ];
+
+        // 寶島歷史主題 Q 版扭蛋徽章
+        const GACHA_BADGES = [
+            { id: 'b1', icon: '🏺', name: '人面陶罐', rarity: '普通' },
+            { id: 'b2', icon: '🐦', name: '黑面琵鷺', rarity: '普通' },
+            { id: 'b3', icon: '🏰', name: '淡水紅毛城', rarity: '普通' },
+            { id: 'b4', icon: '⛵', name: '鄭成功戰船', rarity: '稀有' },
+            { id: 'b5', icon: '🎡', name: '八堡圳水車', rarity: '稀有' },
+            { id: 'b6', icon: '🦌', name: '台灣梅花鹿', rarity: '史詩' },
+            { id: 'b7', icon: '🐻', name: '台灣黑熊', rarity: '史詩' },
+            { id: 'b8', icon: '🎓', name: '社會小博士', rarity: '傳說' }
+        ];
+
+        // 每日任務定義
+        const DAILY_QUESTS = [
+            { id: 'q1', title: '初試啼聲：累積答對 5 題社會題目', target: 5, getProgress: s => s.correctTotal, rewardCoins: 30, rewardScore: 50 },
+            { id: 'q2', title: '歷史小達人：累積答對 15 題社會題目', target: 15, getProgress: s => s.correctTotal, rewardCoins: 50, rewardScore: 100 },
+            { id: 'q3', title: '步步高升：通過至少 3 座冒險關卡', target: 3, getProgress: s => Object.keys(s.stageStars).length, rewardCoins: 60, rewardScore: 120 },
+            { id: 'q4', title: '扭蛋收藏家：收集 3 個以上寶島徽章', target: 3, getProgress: s => s.ownedBadges.length, rewardCoins: 50, rewardScore: 100 }
+        ];
+
+        // ==========================================
+        // 3. 遊戲狀態管理與 LocalStorage 自動存檔
+        // ==========================================
+        const DEFAULT_STATE = {
+            avatar: '🧭',
+            score: 0,
+            coins: 60, // 初始贈送 60 金幣體驗扭蛋
+            unlockedStage: 1,
+            selectedStage: 1,
+            stageStars: {},
+            correctTotal: 0,
+            wrongQuestions: [],
+            ownedBadges: ['b1'],
+            equippedBadge: '🏺',
+            claimedQuests: []
+        };
+
+        let gameState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('formosa_castle_g5_v1');
+                if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+            } catch (e) {
+                console.warn('讀取進度失敗', e);
+            }
+            return { ...DEFAULT_STATE };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('formosa_castle_g5_v1', JSON.stringify(gameState));
+            } catch (e) {
+                console.warn('儲存進度失敗', e);
+            }
+        }
+
+        // 等級與稱號系統：Lv.1 史前新手 -> 航海小水手 -> 寶島大將軍 -> 歷史大博士
+        function getPlayerRank(score) {
+            if (score >= 1300) return { lv: 4, title: 'Lv.4 歷史大博士', pct: 100 };
+            if (score >= 700)  return { lv: 3, title: 'Lv.3 寶島大將軍', pct: ((score - 700) / 600) * 100 };
+            if (score >= 250)  return { lv: 2, title: 'Lv.2 航海小水手', pct: ((score - 250) / 450) * 100 };
+            return { lv: 1, title: 'Lv.1 史前新手', pct: Math.max(12, (score / 250) * 100) };
+        }
+
+        // ==========================================
+        // 4. 畫面渲染 (HUD、浮空島關卡台座、底部資訊卡)
+        // ==========================================
+        function renderAll() {
+            renderHUD();
+            renderMapNodes();
+            renderBottomCard();
+        }
+
+        function renderHUD() {
+            const rank = getPlayerRank(gameState.score);
+            document.getElementById('hudAvatar').textContent = gameState.avatar;
+            document.getElementById('hudBadgeIcon').textContent = gameState.equippedBadge || '🏺';
+            document.getElementById('hudLevelText').textContent = rank.title;
+            document.getElementById('hudExpBar').style.width = `${Math.min(100, rank.pct)}%`;
+            document.getElementById('hudScore').textContent = gameState.score;
+            document.getElementById('hudCoins').textContent = gameState.coins;
+
+            const clearedCount = Object.keys(gameState.stageStars).length;
+            document.getElementById('hudProgressCount').textContent = `${clearedCount}/10`;
+
+            // 錯題本紅點提示
+            const wrongBadge = document.getElementById('wrongCountBadge');
+            if (gameState.wrongQuestions.length > 0) {
+                wrongBadge.textContent = gameState.wrongQuestions.length;
+                wrongBadge.classList.remove('hidden');
+            } else {
+                wrongBadge.classList.add('hidden');
+            }
+
+            // 扭蛋金幣充足提示點
+            const gachaDot = document.getElementById('gachaDot');
+            if (gameState.coins >= 50) {
+                gachaDot.classList.remove('hidden');
+            } else {
+                gachaDot.classList.add('hidden');
+            }
+
+            // 每日任務可領取提示點
+            const hasClaimableQuest = DAILY_QUESTS.some(q => !gameState.claimedQuests.includes(q.id) && q.getProgress(gameState) >= q.target);
+            const questDot = document.getElementById('questDot');
+            if (hasClaimableQuest) {
+                questDot.classList.remove('hidden');
+            } else {
+                questDot.classList.add('hidden');
+            }
+        }
+
+        function renderMapNodes() {
+            const container = document.getElementById('nodesContainer');
+            container.innerHTML = '';
+
+            STAGES.forEach(stage => {
+                const isUnlocked = stage.id <= gameState.unlockedStage;
+                const stars = gameState.stageStars[stage.id] || 0;
+                const isCleared = stars > 0;
+                const isSelected = stage.id === gameState.selectedStage;
+                const isCurrentFrontier = stage.id === gameState.unlockedStage;
+
+                const nodeBtn = document.createElement('button');
+                nodeBtn.style.left = `${stage.x}%`;
+                nodeBtn.style.top = `${stage.y}%`;
+                nodeBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none transition-transform duration-200 ${isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'}`;
+
+                nodeBtn.onclick = () => {
+                    SoundFX.click();
+                    if (!isUnlocked) {
+                        showToast(`🔒 請先完成第 ${stage.id - 1} 關「${STAGES[stage.id - 2].title}」才能解鎖喔！`);
+                        return;
+                    }
+                    gameState.selectedStage = stage.id;
+                    saveState();
+                    renderMapNodes();
+                    renderBottomCard();
+                };
+
+                // Q版探險家小人偶站在當前選中關卡上方上下彈跳
+                let explorerHTML = '';
+                if (isSelected) {
+                    explorerHTML = `
+                        <div class="avatar-bounce -mb-1.5 z-20 flex flex-col items-center pointer-events-none">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-amber-500 shadow-md flex items-center justify-center text-lg sm:text-xl">
+                                ${gameState.avatar}
+                            </div>
+                            <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-amber-500 -mt-0.5"></div>
+                        </div>
+                    `;
+                }
+
+                // 立體圓形關卡台座樣式
+                let discClass = '';
+                let innerContent = '';
+
+                if (!isUnlocked) {
+                    discClass = 'bg-slate-300 border-slate-400 shadow-[0_4px_0_#94a3b8] text-slate-500';
+                    innerContent = `<span class="text-xs sm:text-sm">🔒</span>`;
+                } else if (stage.isBoss) {
+                    discClass = `bg-gradient-to-b from-rose-500 to-amber-600 border-amber-200 shadow-[0_5px_0_#7f1d1d] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
+                    innerContent = `<span class="text-base sm:text-lg">🗿</span>`;
+                } else if (isCleared) {
+                    discClass = 'bg-gradient-to-b from-amber-300 to-amber-500 border-white shadow-[0_4px_0_#b45309] text-white';
+                    innerContent = `<span class="font-black text-xs sm:text-sm drop-shadow">${stage.id}</span>`;
+                } else {
+                    discClass = `bg-gradient-to-b from-emerald-400 to-teal-600 border-white shadow-[0_4px_0_#0f766e] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
+                    innerContent = `<span class="font-black text-xs sm:text-sm">${stage.id}</span>`;
+                }
+
+                const starLabel = isCleared
+                    ? `<div class="mt-0.5 bg-slate-800/85 text-amber-300 text-[9px] sm:text-[10px] px-1.5 rounded-full leading-tight">${'★'.repeat(stars)}</div>`
+                    : '';
+
+                nodeBtn.innerHTML = `
+                    ${explorerHTML}
+                    <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full border-[3px] flex items-center justify-center ${discClass}">
+                        ${innerContent}
+                    </div>
+                    ${starLabel}
+                `;
+
+                container.appendChild(nodeBtn);
+            });
+        }
+
+        function renderBottomCard() {
+            const stage = STAGES.find(s => s.id === gameState.selectedStage) || STAGES[0];
+            const stars = gameState.stageStars[stage.id] || 0;
+
+            const iconEl = document.getElementById('cardStageIcon');
+            iconEl.className = `w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${stage.color} text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0`;
+            iconEl.textContent = stage.icon;
+
+            document.getElementById('cardStageBadge').textContent = stage.isBoss ? '最終 BOSS 決戰' : `第 ${stage.id} 關`;
+            document.getElementById('cardStageStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('cardStageTitle').textContent = stage.title;
+            document.getElementById('cardStageDesc').textContent = stage.unit;
+        }
+
+        // ==========================================
+        // 5. 闖關答題互動邏輯
+        // ==========================================
+        let currentQuiz = {
+            stage: null,
+            qIndex: 0,
+            hearts: 3,
+            combo: 0,
+            correctCount: 0,
+            scoreEarned: 0,
+            coinsEarned: 0,
+            answered: false
+        };
+
+        function startSelectedStage() {
+            SoundFX.click();
+            const stage = STAGES.find(s => s.id === gameState.selectedStage);
+            if (!stage) return;
+
+            currentQuiz = {
+                stage: stage,
+                qIndex: 0,
+                hearts: 3,
+                combo: 0,
+                correctCount: 0,
+                scoreEarned: 0,
+                coinsEarned: 0,
+                answered: false
+            };
+
+            document.getElementById('quizStageName').textContent = stage.title;
+            const bossBanner = document.getElementById('bossBanner');
+            if (stage.isBoss) {
+                bossBanner.classList.remove('hidden');
+                updateBossHP();
+            } else {
+                bossBanner.classList.add('hidden');
+            }
+
+            document.getElementById('quizModal').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function updateBossHP() {
+            const totalQ = currentQuiz.stage.questions.length;
+            const remaining = Math.max(0, totalQ - currentQuiz.correctCount);
+            const hp = remaining * 100;
+            const maxHp = totalQ * 100;
+            document.getElementById('bossHpText').textContent = `${hp} / ${maxHp}`;
+            document.getElementById('bossHpBar').style.width = `${(hp / maxHp) * 100}%`;
+        }
+
+        function renderQuestion() {
+            const { stage, qIndex, hearts, combo } = currentQuiz;
+            const q = stage.questions[qIndex];
+            const total = stage.questions.length;
+            currentQuiz.answered = false;
+
+            document.getElementById('quizQuestionCounter').textContent = `第 ${qIndex + 1} / ${total} 題`;
+            document.getElementById('quizProgressBar').style.width = `${((qIndex + 1) / total) * 100}%`;
+            document.getElementById('quizHearts').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(3 - hearts);
+
+            const comboBadge = document.getElementById('quizComboBadge');
+            if (combo >= 2) {
+                comboBadge.textContent = `🔥 ${combo}連勝!`;
+                comboBadge.classList.remove('hidden');
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+
+            document.getElementById('questionTopicTag').textContent = q.topic;
+            document.getElementById('questionText').innerHTML = q.text;
+            document.getElementById('hintText').innerHTML = q.hint;
+            document.getElementById('hintBox').classList.add('hidden');
+            document.getElementById('feedbackBox').classList.add('hidden');
+
+            const svgBox = document.getElementById('questionSvgBox');
+            if (q.svg) {
+                svgBox.innerHTML = q.svg;
+                svgBox.classList.remove('hidden');
+            } else {
+                svgBox.classList.add('hidden');
+                svgBox.innerHTML = '';
+            }
+
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn btn-3d bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 rounded-2xl p-3.5 text-left flex items-center gap-3 shadow-sm transition';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-black flex items-center justify-center shrink-0 text-sm">${labels[idx]}</span>
+                    <span class="font-bold text-slate-800 text-sm sm:text-base">${optText}</span>
+                `;
+                btn.onclick = () => handleAnswer(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleHintBox() {
+            SoundFX.click();
+            document.getElementById('hintBox').classList.toggle('hidden');
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (currentQuiz.answered) return;
+            currentQuiz.answered = true;
+
+            const q = currentQuiz.stage.questions[currentQuiz.qIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-300');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            });
+
+            const fbBox = document.getElementById('feedbackBox');
+            const fbTitle = document.getElementById('feedbackTitle');
+            const fbPoints = document.getElementById('feedbackPoints');
+            const fbExp = document.getElementById('feedbackExplanation');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                SoundFX.correct();
+                currentQuiz.combo++;
+                currentQuiz.correctCount++;
+                gameState.correctTotal++;
+
+                const bonus = currentQuiz.combo >= 2 ? 15 : 0;
+                const pts = 30 + bonus;
+                const coins = 8 + (currentQuiz.stage.isBoss ? 7 : 0);
+
+                currentQuiz.scoreEarned += pts;
+                currentQuiz.coinsEarned += coins;
+                gameState.score += pts;
+                gameState.coins += coins;
+
+                if (currentQuiz.stage.isBoss) {
+                    updateBossHP();
+                    const bossSprite = document.getElementById('bossSprite');
+                    bossSprite.classList.add('shake-anim');
+                    setTimeout(() => bossSprite.classList.remove('shake-anim'), 500);
+                }
+
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                fbTitle.innerHTML = `<span class="text-emerald-700">${currentQuiz.stage.isBoss ? '💥 暴擊命中時光巨像！' : '🎉 答對了！真聰明！'}</span>`;
+                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
+                fbPoints.textContent = `+${pts} 積分  +${coins} 金幣`;
+            } else {
+                SoundFX.wrong();
+                currentQuiz.combo = 0;
+                currentQuiz.hearts = Math.max(0, currentQuiz.hearts - 1);
+                document.getElementById('quizHearts').textContent = '❤️'.repeat(currentQuiz.hearts) + '🖤'.repeat(3 - currentQuiz.hearts);
+
+                const quizCard = document.getElementById('quizCard');
+                quizCard.classList.add('shake-anim');
+                setTimeout(() => quizCard.classList.remove('shake-anim'), 500);
+
+                // 自動收錄進錯題本
+                const exists = gameState.wrongQuestions.some(w => w.text === q.text);
+                if (!exists) {
+                    gameState.wrongQuestions.unshift({
+                        stageTitle: currentQuiz.stage.title,
+                        topic: q.topic,
+                        text: q.text,
+                        explanation: q.explanation
+                    });
+                }
+
+                fbBox.classList.add('bg-rose-50', 'border-rose-300');
+                fbTitle.innerHTML = `<span class="text-rose-700">💡 再接再厲！已收錄至錯題本</span>`;
+                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-200 text-rose-900';
+                fbPoints.textContent = `生命 -1`;
+            }
+
+            fbExp.innerHTML = `<b>【詳細解析】</b>${q.explanation}`;
+
+            const nextBtn = document.getElementById('nextQuestionBtn');
+            const isLast = currentQuiz.qIndex >= currentQuiz.stage.questions.length - 1;
+            if (currentQuiz.hearts <= 0) {
+                nextBtn.textContent = '查看挑戰結果 ➔';
+            } else {
+                nextBtn.textContent = isLast ? '完成闖關結算 🏆' : '下一題 ➔';
+            }
+
+            saveState();
+            renderHUD();
+        }
+
+        function nextQuestion() {
+            SoundFX.click();
+            const isLast = currentQuiz.qIndex >= currentQuiz.stage.questions.length - 1;
+            if (currentQuiz.hearts <= 0 || isLast) {
+                finishStage();
+            } else {
+                currentQuiz.qIndex++;
+                renderQuestion();
+            }
+        }
+
+        function exitQuiz() {
+            SoundFX.click();
+            document.getElementById('quizModal').classList.add('hidden');
+            renderAll();
+        }
+
+        function finishStage() {
+            document.getElementById('quizModal').classList.add('hidden');
+            const { stage, hearts, correctCount, scoreEarned, coinsEarned } = currentQuiz;
+            const passed = hearts > 0 && correctCount >= 3;
+
+            const resultModal = document.getElementById('resultModal');
+            const unlockMsg = document.getElementById('resultUnlockMsg');
+            const nextStageBtn = document.getElementById('resultNextStageBtn');
+            const certBox = document.getElementById('doctorCertificate');
+
+            if (passed) {
+                SoundFX.victory();
+                const earnedStars = hearts === 3 ? 3 : (hearts === 2 ? 2 : 1);
+                const prevStars = gameState.stageStars[stage.id] || 0;
+                if (earnedStars > prevStars) {
+                    gameState.stageStars[stage.id] = earnedStars;
+                }
+
+                const clearBonusCoins = stage.isBoss ? 100 : 25;
+                gameState.coins += clearBonusCoins;
+
+                let unlockedNew = false;
+                if (stage.id === gameState.unlockedStage && stage.id < STAGES.length) {
+                    gameState.unlockedStage = stage.id + 1;
+                    gameState.selectedStage = stage.id + 1;
+                    unlockedNew = true;
+                }
+
+                // 擊敗最終 BOSS 頒發「五年級社會小博士」徽章與證書
+                if (stage.isBoss) {
+                    certBox.classList.remove('hidden');
+                    if (!gameState.ownedBadges.includes('b8')) {
+                        gameState.ownedBadges.push('b8');
+                        gameState.equippedBadge = '🎓';
+                    }
+                } else {
+                    certBox.classList.add('hidden');
+                }
+
+                document.getElementById('resultEmoji').textContent = stage.isBoss ? '👑' : '🎉';
+                document.getElementById('resultTitle').textContent = stage.isBoss ? '恭喜擊敗時光守護巨像！' : '關卡挑戰成功！';
+                document.getElementById('resultSubtitle').textContent = `答對 ${correctCount} / ${stage.questions.length} 題，表現太優秀了！`;
+                document.getElementById('resultStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
+                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned + clearBonusCoins}`;
+
+                if (unlockedNew) {
+                    unlockMsg.classList.remove('hidden');
+                } else {
+                    unlockMsg.classList.add('hidden');
+                }
+
+                if (stage.id < STAGES.length) {
+                    nextStageBtn.classList.remove('hidden');
+                } else {
+                    nextStageBtn.classList.add('hidden');
+                }
+            } else {
+                SoundFX.wrong();
+                certBox.classList.add('hidden');
+                document.getElementById('resultEmoji').textContent = '💪';
+                document.getElementById('resultTitle').textContent = '差一點就過關了！';
+                document.getElementById('resultSubtitle').textContent = '先去看看「年表小抄」或「錯題本」複習一下再來挑戰吧！';
+                document.getElementById('resultStars').textContent = '☆☆☆';
+                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
+                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned}`;
+                unlockMsg.classList.add('hidden');
+                nextStageBtn.classList.add('hidden');
+            }
+
+            saveState();
+            renderAll();
+            resultModal.classList.remove('hidden');
+        }
+
+        function closeResultModal() {
+            SoundFX.click();
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+        function playNextStageFromResult() {
+            document.getElementById('resultModal').classList.add('hidden');
+            startSelectedStage();
+        }
+
+        // ==========================================
+        // 6. 五大底部功能視窗邏輯
+        // ==========================================
+        function closeModal(id) {
+            SoundFX.click();
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // 1. 每日任務
+        function openQuestModal() {
+            SoundFX.click();
+            const list = document.getElementById('questList');
+            list.innerHTML = DAILY_QUESTS.map(q => {
+                const current = Math.min(q.target, q.getProgress(gameState));
+                const isDone = current >= q.target;
+                const isClaimed = gameState.claimedQuests.includes(q.id);
+                const pct = Math.round((current / q.target) * 100);
+
+                let btnHTML = '';
+                if (isClaimed) {
+                    btnHTML = `<span class="text-xs font-black text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">已領取 ✓</span>`;
+                } else if (isDone) {
+                    btnHTML = `<button onclick="claimQuest('${q.id}')" class="btn-3d text-xs font-black bg-amber-500 hover:bg-amber-400 text-white px-3.5 py-2 rounded-xl shadow-[0_3px_0_#b45309] animate-pulse">領取獎勵</button>`;
+                } else {
+                    btnHTML = `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">進行中</span>`;
+                }
+
+                return `
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-black text-slate-800 text-sm">${q.title}</div>
+                            <div class="text-xs text-amber-700 font-bold mt-0.5">獎勵：🪙 +${q.rewardCoins} 金幣 ｜ ⚔️ +${q.rewardScore} 積分</div>
+                            <div class="mt-2 flex items-center gap-2">
+                                <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                                </div>
+                                <span class="text-[11px] font-black text-slate-600">${current}/${q.target}</span>
+                            </div>
+                        </div>
+                        <div class="shrink-0">${btnHTML}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('questModal').classList.remove('hidden');
+        }
+
+        function claimQuest(questId) {
+            const q = DAILY_QUESTS.find(item => item.id === questId);
+            if (!q || gameState.claimedQuests.includes(questId)) return;
+            SoundFX.victory();
+            gameState.claimedQuests.push(questId);
+            gameState.coins += q.rewardCoins;
+            gameState.score += q.rewardScore;
+            saveState();
+            renderHUD();
+            openQuestModal();
+            showToast(`🎉 領取任務獎勵：+${q.rewardCoins} 金幣、+${q.rewardScore} 積分！`);
+        }
+
+        // 2. 錯題本
+        function openWrongBookModal() {
+            SoundFX.click();
+            const list = document.getElementById('wrongBookList');
+            if (gameState.wrongQuestions.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <div class="text-5xl mb-2">✨</div>
+                        <div class="font-black text-base text-slate-600">太厲害了！目前沒有錯題紀錄</div>
+                        <div class="text-xs mt-1">繼續保持全對的完美紀錄吧！</div>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = gameState.wrongQuestions.map((item, idx) => `
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[11px] font-black bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full">${item.stageTitle}｜${item.topic}</span>
+                            <button onclick="removeWrongItem(${idx})" class="text-xs text-emerald-600 font-bold hover:underline">✓ 我學會了</button>
+                        </div>
+                        <div class="font-bold text-slate-800 text-sm my-1.5">${item.text}</div>
+                        <div class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-rose-100 leading-relaxed">
+                            <b>解析：</b>${item.explanation}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('wrongBookModal').classList.remove('hidden');
+        }
+
+        function removeWrongItem(idx) {
+            SoundFX.correct();
+            gameState.wrongQuestions.splice(idx, 1);
+            saveState();
+            renderHUD();
+            openWrongBookModal();
+        }
+
+        function clearWrongBook() {
+            SoundFX.click();
+            gameState.wrongQuestions = [];
+            saveState();
+            renderHUD();
+            openWrongBookModal();
+        }
+
+        // 3. 歷史年表小抄
+        function openTimelineModal() {
+            SoundFX.click();
+            document.getElementById('timelineModal').classList.remove('hidden');
+        }
+
+        // 4. 寶島扭蛋機
+        function openGachaModal() {
+            SoundFX.click();
+            renderGachaUI();
+            document.getElementById('gachaModal').classList.remove('hidden');
+        }
+
+        function renderGachaUI() {
+            document.getElementById('gachaCoinDisplay').textContent = gameState.coins;
+            document.getElementById('badgeCollectionCount').textContent = `${gameState.ownedBadges.length}/${GACHA_BADGES.length}`;
+
+            const grid = document.getElementById('badgeGrid');
+            grid.innerHTML = GACHA_BADGES.map(b => {
+                const owned = gameState.ownedBadges.includes(b.id);
+                const equipped = gameState.equippedBadge === b.icon;
+                return `
+                    <button onclick="equipBadge('${b.id}')" class="p-2 rounded-2xl border-2 flex flex-col items-center justify-center transition ${
+                        owned
+                            ? (equipped ? 'bg-amber-100 border-amber-500 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-amber-300')
+                            : 'bg-slate-100 border-slate-200 opacity-45 cursor-not-allowed'
+                    }">
+                        <span class="text-2xl">${owned ? b.icon : '❓'}</span>
+                        <span class="text-[10px] font-black text-slate-700 mt-1 truncate w-full">${owned ? b.name : '未解鎖'}</span>
+                        ${equipped ? '<span class="text-[9px] text-amber-600 font-black">佩戴中</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function equipBadge(badgeId) {
+            const badge = GACHA_BADGES.find(b => b.id === badgeId);
+            if (!badge || !gameState.ownedBadges.includes(badgeId)) return;
+            SoundFX.click();
+            gameState.equippedBadge = badge.icon;
+            saveState();
+            renderHUD();
+            renderGachaUI();
+            showToast(`已佩戴徽章：${badge.icon} ${badge.name}`);
+        }
+
+        function spinGacha() {
+            if (gameState.coins < 50) {
+                SoundFX.wrong();
+                showToast('🪙 金幣不足 50 枚，快去闖關或領任務獎勵吧！');
+                return;
+            }
+
+            SoundFX.gacha();
+            gameState.coins -= 50;
+            saveState();
+            renderHUD();
+            renderGachaUI();
+
+            const machine = document.getElementById('gachaMachine');
+            const resText = document.getElementById('gachaResultText');
+            const spinBtn = document.getElementById('spinGachaBtn');
+
+            spinBtn.disabled = true;
+            machine.classList.add('gacha-shaking');
+            resText.textContent = '✨ 扭蛋轉動中...會開出哪個台灣歷史寶物呢？';
+
+            setTimeout(() => {
+                machine.classList.remove('gacha-shaking');
+                spinBtn.disabled = false;
+
+                const unowned = GACHA_BADGES.filter(b => !gameState.ownedBadges.includes(b.id));
+                const pool = unowned.length > 0 ? unowned : GACHA_BADGES;
+                const won = pool[Math.floor(Math.random() * pool.length)];
+
+                machine.textContent = won.icon;
+                if (!gameState.ownedBadges.includes(won.id)) {
+                    gameState.ownedBadges.push(won.id);
+                    gameState.equippedBadge = won.icon;
+                    SoundFX.victory();
+                    resText.innerHTML = `🎉 獲得新徽章【${won.rarity}】<b>${won.icon} ${won.name}</b>！`;
+                } else {
+                    gameState.coins += 20;
+                    SoundFX.correct();
+                    resText.innerHTML = `抽到重複的 <b>${won.icon} ${won.name}</b>，自動兌換 20 枚金幣！`;
+                }
+
+                saveState();
+                renderHUD();
+                renderGachaUI();
+            }, 680);
+        }
+
+        // 5. 榮譽榜與探險家檔案
+        function openRankModal() {
+            SoundFX.click();
+            const rank = getPlayerRank(gameState.score);
+            const totalStars = Object.values(gameState.stageStars).reduce((a, b) => a + b, 0);
+
+            document.getElementById('rankTitleDisplay').textContent = rank.title;
+            document.getElementById('rankScoreDisplay').textContent = `${gameState.score} 分`;
+            document.getElementById('rankStarsDisplay').textContent = `${totalStars} / 30 顆 ⭐`;
+            document.getElementById('rankClearedDisplay').textContent = `${Object.keys(gameState.stageStars).length} / 10 關`;
+
+            document.getElementById('showResetBtn').classList.remove('hidden');
+            document.getElementById('resetRealBtn').classList.add('hidden');
+            document.getElementById('rankModal').classList.remove('hidden');
+        }
+
+        function setPlayerAvatar(emoji) {
+            SoundFX.click();
+            gameState.avatar = emoji;
+            saveState();
+            renderAll();
+            showToast(`已更換探險家造型為 ${emoji}`);
+        }
+
+        function resetAllProgress() {
+            SoundFX.wrong();
+            localStorage.removeItem('formosa_castle_g5_v1');
+            gameState = {
+                ...DEFAULT_STATE,
+                stageStars: {},
+                wrongQuestions: [],
+                ownedBadges: ['b1'],
+                claimedQuests: []
+            };
+            saveState();
+            renderAll();
+            closeModal('rankModal');
+            showToast('🔄 已重置所有冒險進度！');
+        }
+
+        // 初始化渲染
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>

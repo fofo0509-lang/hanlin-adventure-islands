@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>探險叢林・四年級自然冒險島（翰林版國小四年級自然科學）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #dcfce7 85%, #bbf7d0 100%);
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        /* 雲朵飄動動畫 */
+        @keyframes floatCloud {
+            0% { transform: translateX(-20vw); }
+            100% { transform: translateX(115vw); }
+        }
+        .cloud-drift-1 { animation: floatCloud 50s linear infinite; }
+        .cloud-drift-2 { animation: floatCloud 66s linear infinite; animation-delay: -22s; }
+        .cloud-drift-3 { animation: floatCloud 56s linear infinite; animation-delay: -36s; }
+
+        /* 浮空島嶼緩慢上下懸浮 */
+        @keyframes islandHover {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .island-float {
+            animation: islandHover 4.6s ease-in-out infinite;
+        }
+        .island-float-delay {
+            animation: islandHover 5.3s ease-in-out infinite;
+            animation-delay: -2.1s;
+        }
+
+        /* 小探險家公仔跳動 */
+        @keyframes bounceExplorer {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            40% { transform: translateY(-14px) scale(0.94, 1.06); }
+            60% { transform: translateY(-14px) scale(1.03, 0.97); }
+            85% { transform: translateY(2px) scale(1.07, 0.91); }
+        }
+        .avatar-bounce {
+            animation: bounceExplorer 1.25s ease-in-out infinite;
+        }
+
+        /* 當前可挑戰關卡發光脈衝環 */
+        @keyframes pulseGreenRing {
+            0% { transform: scale(0.95); opacity: 0.95; }
+            75% { transform: scale(1.42); opacity: 0; }
+            100% { transform: scale(1.42); opacity: 0; }
+        }
+        .node-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            border: 4px solid #22c55e;
+            animation: pulseGreenRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+            pointer-events: none;
+        }
+
+        /* BOSS 呼吸與受傷震動 */
+        @keyframes bossIdle {
+            0%, 100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.06) translateY(-3px); }
+        }
+        .boss-idle {
+            animation: bossIdle 2.5s ease-in-out infinite;
+        }
+        @keyframes shakeHit {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px) rotate(-3deg); }
+            40% { transform: translateX(10px) rotate(3deg); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .shake-anim {
+            animation: shakeHit 0.45s ease-in-out;
+        }
+
+        /* 漂浮加分動畫 */
+        @keyframes floatScorePop {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+            50% { opacity: 1; transform: translate(-50%, -26px) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
+        }
+        .score-pop-anim {
+            animation: floatScorePop 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 彩帶慶祝飄落 */
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(340px) rotate(540deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: 0;
+            width: 9px;
+            height: 14px;
+            border-radius: 2px;
+            animation: confettiFall 2.2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* 扭蛋搖晃 */
+        @keyframes gachaShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-16deg) scale(1.08); }
+            40% { transform: rotate(16deg) scale(1.08); }
+            60% { transform: rotate(-12deg) scale(1.05); }
+            80% { transform: rotate(12deg) scale(1.05); }
+        }
+        .gacha-shaking {
+            animation: gachaShake 0.65s ease-in-out;
+        }
+
+        /* 3D 遊戲立體按鈕 */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* 滾動條美化 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(34, 197, 94, 0.45); border-radius: 10px; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between select-none">
+
+    <!-- ==================== 背景天空與飄動雲海 ==================== -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- 晴空暖陽柔光 -->
+        <div class="absolute -top-12 right-8 w-56 h-56 bg-amber-200/50 rounded-full blur-3xl"></div>
+        <div class="absolute top-16 left-1/2 -translate-x-1/2 w-[92vw] h-[45vh] bg-white/45 rounded-full blur-3xl"></div>
+
+        <!-- 飄動雲朵 SVG -->
+        <svg class="absolute top-[11%] left-0 w-44 h-24 opacity-85 cloud-drift-1" viewBox="0 0 200 100">
+            <path d="M35,80 Q15,80 15,62 Q15,45 33,43 Q40,20 68,20 Q92,20 102,38 Q112,30 128,32 Q148,35 150,55 Q172,56 172,70 Q172,82 152,82 Z" fill="#ffffff"/>
+            <path d="M25,80 Q152,82 165,74 Q155,86 35,85 Z" fill="#dcfce7"/>
+        </svg>
+        <svg class="absolute top-[29%] left-0 w-56 h-28 opacity-80 cloud-drift-2" viewBox="0 0 200 100">
+            <path d="M30,82 Q12,82 12,65 Q12,48 30,46 Q38,22 66,22 Q90,22 100,40 Q112,32 130,34 Q150,37 152,57 Q175,58 175,72 Q175,84 155,84 Z" fill="#ffffff"/>
+        </svg>
+        <svg class="absolute bottom-[25%] left-0 w-64 h-32 opacity-90 cloud-drift-3" viewBox="0 0 220 110">
+            <path d="M35,90 Q14,90 14,70 Q14,50 35,48 Q45,22 76,22 Q104,22 115,42 Q128,33 148,36 Q170,39 172,62 Q198,63 198,78 Q198,92 175,92 Z" fill="#ffffff"/>
+        </svg>
+
+        <!-- 底部雲層裝飾 -->
+        <div class="absolute -bottom-8 -left-10 w-64 h-32 bg-white/90 rounded-full blur-sm"></div>
+        <div class="absolute -bottom-10 left-1/4 w-80 h-36 bg-white/95 rounded-full"></div>
+        <div class="absolute -bottom-8 right-1/4 w-72 h-32 bg-white/90 rounded-full"></div>
+        <div class="absolute -bottom-10 -right-10 w-64 h-36 bg-white/95 rounded-full"></div>
+    </div>
+
+    <!-- ==================== 頂部 HUD 狀態欄 ==================== -->
+    <header class="relative z-20 px-3 pt-2.5 sm:px-6 sm:pt-3.5 flex flex-col gap-2 pointer-events-none">
+        <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
+            <!-- 左側：勇者頭像、稱號「四年級自然小博士候選人」、等級與經驗條 -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-green-300 hover:bg-green-50 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
+                    <span>🏝️</span>
+                    <span class="hidden sm:inline">返回群島總大廳</span>
+                    <span class="sm:hidden">總大廳</span>
+                </a>
+                <button onclick="openRankModal()" class="flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-green-300 hover:scale-[1.02] transition text-left">
+                <div id="hudAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-2xl shadow-inner border-2 border-white shrink-0">
+                    🔬
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-black text-slate-800 text-xs sm:text-sm truncate">四年級自然小博士候選人</span>
+                        <span id="hudBadgeIcon" class="text-sm" title="目前裝備徽章">🍄</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="hudLevelText" class="text-[11px] font-black text-green-800 bg-green-100 px-1.5 py-0.5 rounded-md">Lv.1 叢林見習生</span>
+                        <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="hudExpBar" class="h-full bg-gradient-to-r from-green-500 to-lime-400 transition-all duration-500" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </button>
+            </div>
+
+            <!-- 右側：累積積分（⭐）、叢林金幣（🪙）與音效/BGM開關 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- 累積積分 -->
+                <div class="flex items-center gap-1.5 bg-slate-800/90 text-white px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border border-slate-600/60" title="累積冒險積分">
+                    <span class="text-xs sm:text-sm">⭐</span>
+                    <span id="hudScore" class="font-black text-xs sm:text-base tracking-wide">0</span>
+                </div>
+
+                <!-- 叢林金幣 -->
+                <div class="flex items-center gap-1.5 bg-white/95 text-slate-800 px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border-2 border-amber-300" title="叢林金幣（可抽扭蛋）">
+                    <span class="text-xs sm:text-sm">🪙</span>
+                    <span id="hudCoins" class="font-black text-xs sm:text-base text-amber-600">0</span>
+                </div>
+
+                <!-- 音效與BGM開關按鈕 -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 shadow-md border-2 border-green-300 flex items-center justify-center text-base sm:text-lg hover:bg-green-50 active:scale-95 transition" title="切換音效與背景音樂">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 第二排：課程範圍標籤與探索進度 -->
+        <div class="max-w-5xl w-full mx-auto flex items-center justify-center gap-2 pointer-events-auto">
+            <div class="bg-green-900/90 text-green-50 text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
+                <span>🌿 四年級自然科學・翰林版</span>
+                <span class="text-amber-300 hidden sm:inline">（第3單元物質變化 ➔ 第4單元聲光世界）</span>
+            </div>
+            <div class="bg-white/90 text-green-800 border border-green-300 text-xs font-black px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+                <span>🚩 探索進度</span>
+                <span id="hudProgressCount">0/10</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 中央浮空島嶼冒險地圖：「探險叢林・四年級自然冒險島」 ==================== -->
+    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto flex flex-col items-center justify-center px-2 overflow-hidden">
+        
+        <!-- 島嶼標題招牌 (仿探險叢林綠框白底雙層圓形大招牌) -->
+        <div class="relative z-20 -mb-3 sm:-mb-5 pointer-events-none flex flex-col items-center">
+            <div class="bg-white/95 border-4 border-green-500 px-5 py-1.5 sm:px-8 sm:py-2 rounded-full shadow-lg">
+                <h1 class="text-lg sm:text-2xl md:text-3xl font-black text-slate-800 tracking-wider flex items-center gap-2">
+                    <span>🍄 探險叢林・四年級自然冒險島</span>
+                </h1>
+            </div>
+            <span class="text-xs sm:text-sm font-black text-green-700 bg-white/90 px-3 py-0.5 rounded-full mt-1 shadow-sm border border-green-200">
+                物質變化與聲光探索島
+            </span>
+        </div>
+
+        <!-- 浮空島嶼互動舞台 -->
+        <div class="relative w-full h-full max-h-[540px] flex items-center justify-center">
+            
+            <!-- 遠景左側小浮空島：三稜鏡與陽光實驗台 -->
+            <svg class="hidden md:block absolute left-2 top-1/4 w-44 h-44 island-float-delay pointer-events-none opacity-95" viewBox="0 0 200 200">
+                <polygon points="35,95 165,95 140,155 95,180 55,145" fill="#78350f"/>
+                <polygon points="35,95 95,95 95,180 55,145" fill="#5c280a"/>
+                <ellipse cx="100" cy="95" rx="68" ry="26" fill="#bef264"/>
+                <ellipse cx="100" cy="92" rx="64" ry="22" fill="#4ade80"/>
+                <!-- 透明三稜鏡與七彩光束 -->
+                <polygon points="100,48 75,88 125,88" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+                <line x1="45" y1="62" x2="88" y2="68" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
+                <line x1="112" y1="68" x2="155" y2="60" stroke="#ef4444" stroke-width="2.5"/>
+                <line x1="114" y1="73" x2="156" y2="73" stroke="#22c55e" stroke-width="2.5"/>
+                <line x1="116" y1="78" x2="155" y2="86" stroke="#3b82f6" stroke-width="2.5"/>
+            </svg>
+
+            <!-- 遠景右側小浮空島：燒杯結晶與音叉小島 -->
+            <svg class="hidden md:block absolute right-2 bottom-16 w-44 h-44 island-float pointer-events-none opacity-95" viewBox="0 0 200 200">
+                <polygon points="40,95 160,95 135,155 98,175 60,145" fill="#78350f"/>
+                <ellipse cx="100" cy="95" rx="64" ry="24" fill="#86efac"/>
+                <!-- 實驗燒杯 -->
+                <rect x="72" y="55" width="26" height="34" rx="3" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>
+                <rect x="74" y="70" width="22" height="17" fill="#38bdf8"/>
+                <!-- 音叉 -->
+                <path d="M118,48 L118,68 Q125,74 132,68 L132,48 M125,72 L125,90" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+
+            <!-- 中央主島：3D等距風格巨大紅底白點蘑菇、熱帶叢林樹冠、森林實驗樹屋、彩虹瀑布與放大鏡地標 -->
+            <div id="islandStage" class="relative w-full max-w-[700px] aspect-[16/11] sm:aspect-[16/10] island-float">
+                
+                <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="soilLeft" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#92400e"/>
+                            <stop offset="100%" stop-color="#5c280a"/>
+                        </linearGradient>
+                        <linearGradient id="soilRight" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#b45309"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </linearGradient>
+                        <linearGradient id="jungleGrass" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#a3e635"/>
+                            <stop offset="45%" stop-color="#4ade80"/>
+                            <stop offset="100%" stop-color="#16a34a"/>
+                        </linearGradient>
+                        <linearGradient id="rainbowGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="25%" stop-color="#f59e0b"/>
+                            <stop offset="50%" stop-color="#22c55e"/>
+                            <stop offset="75%" stop-color="#3b82f6"/>
+                            <stop offset="100%" stop-color="#a855f7"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 島嶼下方立體懸浮泥土岩壁 -->
+                    <polygon points="75,275 245,275 215,400 135,360" fill="#78350f"/>
+                    <polygon points="245,275 400,275 400,468 215,400" fill="url(#soilLeft)"/>
+                    <polygon points="400,275 585,275 595,395 400,468" fill="url(#soilRight)"/>
+                    <polygon points="585,275 725,275 660,368 595,395" fill="#92400e"/>
+                    <!-- 懸浮小土塊 -->
+                    <polygon points="175,418 198,412 188,435" fill="#92400e"/>
+                    <polygon points="585,422 610,418 598,442" fill="#78350f"/>
+                    <polygon points="392,474 414,472 404,494" fill="#5c280a"/>
+
+                    <!-- 島嶼草地厚度邊緣 -->
+                    <ellipse cx="400" cy="278" rx="332" ry="125" fill="#15803d"/>
+                    <!-- 島嶼主草地表面 -->
+                    <ellipse cx="400" cy="266" rx="330" ry="120" fill="url(#jungleGrass)"/>
+                    <!-- 草地內層高光 -->
+                    <ellipse cx="400" cy="268" rx="288" ry="98" fill="#bbf7d0" opacity="0.45"/>
+
+                    <!-- 左下方：森林實驗樹屋（木造高架觀察屋與望遠鏡） -->
+                    <g transform="translate(88, 155)">
+                        <!-- 樹幹支柱 -->
+                        <rect x="34" y="62" width="16" height="48" fill="#78350f"/>
+                        <!-- 樹冠葉團 -->
+                        <circle cx="24" cy="48" r="24" fill="#15803d"/>
+                        <circle cx="62" cy="48" r="24" fill="#16a34a"/>
+                        <circle cx="42" cy="30" r="26" fill="#22c55e"/>
+                        <!-- 木頭實驗樹屋 -->
+                        <rect x="20" y="54" width="46" height="32" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+                        <polygon points="14,54 43,36 72,54" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+                        <rect x="36" y="64" width="14" height="14" rx="2" fill="#38bdf8"/>
+                    </g>
+
+                    <!-- 右後方：巨大紅底白點蘑菇群（仿探險叢林經典地標） -->
+                    <g transform="translate(495, 38)">
+                        <!-- 黃色小蘑菇 -->
+                        <rect x="115" y="102" width="16" height="34" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                        <path d="M96,105 Q123,72 150,105 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+                        <circle cx="114" cy="94" r="4" fill="#ffffff"/>
+                        <circle cx="132" cy="92" r="4" fill="#ffffff"/>
+
+                        <!-- 巨大紅底白點主蘑菇 -->
+                        <rect x="52" y="84" width="32" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+                        <path d="M12,88 Q68,14 124,88 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+                        <!-- 蘑菇傘蓋白點 -->
+                        <circle cx="44" cy="66" r="8" fill="#ffffff"/>
+                        <circle cx="70" cy="46" r="10" fill="#ffffff"/>
+                        <circle cx="96" cy="68" r="8" fill="#ffffff"/>
+                        <circle cx="68" cy="74" r="6" fill="#ffffff"/>
+                    </g>
+
+                    <!-- 中後方：巨大科學放大鏡地標 -->
+                    <g transform="translate(345, 58)">
+                        <!-- 放大鏡握把 -->
+                        <rect x="56" y="62" width="12" height="38" rx="4" fill="#78350f" transform="rotate(-35 56 62)"/>
+                        <!-- 放大鏡金屬外框與鏡片 -->
+                        <circle cx="42" cy="42" r="28" fill="#e0f2fe" fill-opacity="0.8" stroke="#f59e0b" stroke-width="6"/>
+                        <path d="M28,32 Q38,24 48,30" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- 右下角：彩虹瀑布與清澈水潭（第9關光的折射與彩虹地標） -->
+                    <g transform="translate(520, 295)">
+                        <ellipse cx="68" cy="52" rx="58" ry="22" fill="#38bdf8" opacity="0.9"/>
+                        <!-- 瀑布水流 -->
+                        <path d="M46,16 L76,16 L84,52 L38,52 Z" fill="#7dd3fc" opacity="0.85"/>
+                        <!-- 橫跨瀑布的七彩彩虹弧線 -->
+                        <path d="M18,46 Q62,2 108,46" fill="none" stroke="url(#rainbowGrad)" stroke-width="7" stroke-linecap="round" opacity="0.92"/>
+                    </g>
+
+                    <!-- 茂密熱帶叢林樹冠群 -->
+                    <g transform="translate(215, 118)">
+                        <rect x="22" y="42" width="10" height="22" fill="#78350f"/>
+                        <polygon points="27,4 2,46 52,46" fill="#15803d"/>
+                        <polygon points="27,18 6,52 48,52" fill="#22c55e"/>
+                    </g>
+                    <g transform="translate(262, 105)">
+                        <rect x="18" y="36" width="8" height="18" fill="#78350f"/>
+                        <circle cx="22" cy="26" r="22" fill="#16a34a"/>
+                        <circle cx="15" cy="20" r="14" fill="#4ade80"/>
+                    </g>
+                    <g transform="translate(432, 125)">
+                        <rect x="14" y="30" width="7" height="16" fill="#78350f"/>
+                        <polygon points="17,2 0,32 34,32" fill="#15803d"/>
+                    </g>
+                    <g transform="translate(658, 195)">
+                        <rect x="14" y="32" width="7" height="16" fill="#78350f"/>
+                        <circle cx="17" cy="22" r="20" fill="#16a34a"/>
+                        <circle cx="23" cy="17" r="12" fill="#4ade80"/>
+                    </g>
+
+                    <!-- 蜿蜒石板冒險小徑 (連接 10 個關卡台座) -->
+                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
+                          fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
+                          fill="none" stroke="#16a34a" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
+                </svg>
+
+                <!-- 10 個立體圓形關卡台座按鈕容器 -->
+                <div id="nodesContainer" class="absolute inset-0"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 底部關卡資訊卡片 & 5大功能導覽列 ==================== -->
+    <footer class="relative z-20 px-3 pb-3 sm:px-6 sm:pb-4 flex flex-col gap-2.5 max-w-2xl w-full mx-auto">
+        
+        <!-- 關卡資訊白色圓角卡片 -->
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 sm:p-4 shadow-xl border-2 border-green-300 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="cardStageIcon" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
+                    🧪
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="cardStageBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-green-100 text-green-800">第 1 關</span>
+                        <span id="cardStageStars" class="text-xs text-amber-400 tracking-tighter">☆☆☆</span>
+                    </div>
+                    <h2 id="cardStageTitle" class="font-black text-slate-800 text-base sm:text-lg truncate mt-0.5">物質變變變</h2>
+                    <p id="cardStageDesc" class="text-xs text-slate-500 truncate">第3單元｜受熱、冷卻、加水、空氣接觸造成的形態與性質變化</p>
+                </div>
+            </div>
+
+            <!-- 進入探索按鈕 -->
+            <button onclick="startSelectedStage()" class="btn-3d shrink-0 bg-gradient-to-b from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-sm sm:text-base px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-[0_4px_0_#9f1239] flex items-center gap-1.5">
+                <span>進入探索</span>
+                <span>▶</span>
+            </button>
+        </div>
+
+        <!-- 底部導覽列：5個圖示按鈕 (任務、錯題本、實驗小抄、扭蛋、排行) -->
+        <nav class="bg-white/95 backdrop-blur-md rounded-2xl px-1.5 py-2 shadow-lg border border-green-300 grid grid-cols-5 gap-1 text-center">
+            <button onclick="openQuestModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-green-50 active:scale-95 transition">
+                <span class="text-xl">📋</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">任務</span>
+                <span id="questDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-rose-500 rounded-full animate-ping"></span>
+            </button>
+
+            <button onclick="openWrongBookModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-green-50 active:scale-95 transition">
+                <span class="text-xl">📕</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">錯題本</span>
+                <span id="wrongCountBadge" class="hidden absolute top-0.5 right-3 sm:right-5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">0</span>
+            </button>
+
+            <button onclick="openCheatSheetModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-green-50 active:scale-95 transition">
+                <span class="text-xl">📜</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">實驗小抄</span>
+            </button>
+
+            <button onclick="openGachaModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-green-50 active:scale-95 transition">
+                <span class="text-xl">🥚</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">扭蛋</span>
+                <span id="gachaDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
+            </button>
+
+            <button onclick="openRankModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-green-50 active:scale-95 transition">
+                <span class="text-xl">🏆</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">排行</span>
+            </button>
+        </nav>
+    </footer>
+
+    <!-- ==================== 闖關答題全螢幕互動視窗 ==================== -->
+    <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+        <div id="quizCard" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-green-300 overflow-hidden flex flex-col max-h-[94dvh] relative">
+            
+            <!-- 漂浮加分特效容器 -->
+            <div id="floatingScoreLayer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
+
+            <!-- 答題頂部進度列 -->
+            <div class="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-4 py-3 flex items-center justify-between gap-2">
+                <button onclick="exitQuiz()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold transition">
+                    ✕ 返回叢林
+                </button>
+
+                <div class="flex flex-col items-center flex-1 max-w-xs">
+                    <div class="flex items-center gap-2 text-xs font-bold mb-1">
+                        <span id="quizStageName" class="truncate max-w-[140px]">第1關</span>
+                        <span>•</span>
+                        <span id="quizQuestionCounter">第 1 / 5 題</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
+                        <div id="quizProgressBar" class="h-full bg-amber-300 transition-all duration-300 rounded-full" style="width: 20%"></div>
+                    </div>
+                </div>
+
+                <!-- 連勝與愛心生命值 -->
+                <div class="flex items-center gap-2">
+                    <div id="quizComboBadge" class="hidden bg-amber-300 text-green-950 text-xs font-black px-2 py-0.5 rounded-full animate-bounce">
+                        🔥 2連勝!
+                    </div>
+                    <div id="quizHearts" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️</div>
+                </div>
+            </div>
+
+            <!-- 第10關 BOSS 戰專屬血條橫幅 -->
+            <div id="bossBanner" class="hidden bg-gradient-to-r from-red-950 via-rose-900 to-amber-950 text-white px-4 py-2.5 flex items-center justify-between gap-3 border-b-2 border-amber-400">
+                <div class="flex items-center gap-2.5">
+                    <div id="bossSprite" class="text-3xl sm:text-4xl boss-idle">🍄</div>
+                    <div>
+                        <div class="text-[11px] font-black text-amber-300">FINAL BOSS｜探險叢林終極實驗</div>
+                        <div class="text-sm font-black">叢林智慧蘑菇王</div>
+                    </div>
+                </div>
+                <div class="flex-1 max-w-[200px]">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span>蘑菇王 HP</span>
+                        <span id="bossHpText">500 / 500</span>
+                    </div>
+                    <div class="w-full h-3 bg-black/40 rounded-full overflow-hidden border border-amber-400/50">
+                        <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 題目捲動區 -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
+                
+                <!-- 題目卡片 -->
+                <div class="bg-green-50/60 rounded-2xl p-4 sm:p-5 border-2 border-green-200/80">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="questionTopicTag" class="text-xs font-black bg-green-200/80 text-green-900 px-2.5 py-0.5 rounded-full">
+                            實驗觀念
+                        </span>
+                        <button onclick="toggleHintBox()" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1 rounded-full flex items-center gap-1 transition">
+                            <span>🧚‍♀️ 叢林精靈提示</span>
+                        </button>
+                    </div>
+
+                    <!-- 題目文字 -->
+                    <div id="questionText" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        題目載入中...
+                    </div>
+
+                    <!-- 輔助圖示框 (樂器實驗圖/光線與影子圖/反射角示意圖 SVG) -->
+                    <div id="questionSvgBox" class="hidden mt-3 flex justify-center items-center bg-white rounded-xl p-3 border border-green-200">
+                    </div>
+
+                    <!-- 叢林精靈提示展開區 -->
+                    <div id="hintBox" class="hidden mt-3 bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl text-xs sm:text-sm text-amber-950 flex items-start gap-2">
+                        <span class="text-lg">🧚‍♀️</span>
+                        <div id="hintText" class="leading-relaxed font-medium"></div>
+                    </div>
+                </div>
+
+                <!-- 4 個選項網格 -->
+                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                </div>
+
+                <!-- 答題回饋與詳細解析 -->
+                <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div id="feedbackTitle" class="font-black text-base sm:text-lg flex items-center gap-1.5"></div>
+                        <span id="feedbackPoints" class="text-xs font-black px-2.5 py-1 rounded-full"></span>
+                    </div>
+                    <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
+                    <div class="mt-3 flex justify-end">
+                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-3d bg-green-600 hover:bg-green-500 text-white font-black text-sm px-5 py-2.5 rounded-xl shadow-[0_3px_0_#14532d]">
+                            下一題 ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 過關結算 & 四年級自然小博士證書視窗 ==================== -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="resultCard" class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-green-400 relative overflow-hidden">
+            <!-- 彩帶慶祝特效容器 -->
+            <div id="confettiLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+            <div id="resultEmoji" class="text-6xl mb-2 animate-bounce">🎉</div>
+            <h3 id="resultTitle" class="text-2xl font-black text-slate-800">關卡探索成功！</h3>
+            <p id="resultSubtitle" class="text-sm text-slate-500 font-bold mt-1">你成功解開了物質與聲光的科學奧秘！</p>
+
+            <!-- 星星評級 -->
+            <div id="resultStars" class="text-4xl my-3 tracking-widest text-amber-400">⭐⭐⭐</div>
+
+            <!-- 第10關專屬：四年級自然小博士榮譽證書 -->
+            <div id="doctorCertificate" class="hidden my-3 bg-gradient-to-br from-green-50 via-amber-50 to-sky-50 border-2 border-amber-400 rounded-2xl p-3.5 shadow-inner">
+                <div class="text-xs font-black text-green-700 tracking-widest">🏅 探險叢林最高榮譽證書 🏅</div>
+                <div class="text-lg font-black text-rose-600 my-1">四年級自然小博士</div>
+                <div class="text-xs text-slate-600 font-bold">特頒此證，表揚你精通「物質變變變」與「聲光世界真有趣」全部科學實驗！</div>
+            </div>
+
+            <!-- 積分與金幣統計 -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 grid grid-cols-2 gap-3 my-3">
+                <div class="bg-white p-2.5 rounded-xl shadow-sm">
+                    <div class="text-xs text-slate-400 font-bold">獲得積分</div>
+                    <div id="resultScoreEarned" class="text-xl font-black text-green-600 mt-0.5">+150</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl shadow-sm">
+                    <div class="text-xs text-slate-400 font-bold">獲得金幣</div>
+                    <div id="resultCoinsEarned" class="text-xl font-black text-amber-500 mt-0.5">+30</div>
+                </div>
+            </div>
+
+            <div id="resultUnlockMsg" class="hidden mb-3 bg-green-50 text-green-700 text-xs font-black py-2 px-3 rounded-xl border border-green-200">
+                🔓 已解鎖下一座叢林實驗關卡！
+            </div>
+
+            <div class="flex gap-2.5 relative z-10">
+                <button onclick="closeResultModal()" class="flex-1 btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 rounded-2xl">
+                    返回叢林
+                </button>
+                <button id="resultNextStageBtn" onclick="playNextStageFromResult()" class="flex-1 btn-3d bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#be123c]">
+                    挑戰下一關 ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 📋 每日科學探索任務視窗 ==================== -->
+    <div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-green-300 flex flex-col max-h-[85dvh] overflow-hidden">
+            <div class="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📋</span>
+                    <h3 class="font-black text-lg">每日科學探索任務</h3>
+                </div>
+                <button onclick="closeModal('questModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="questList" class="p-4 overflow-y-auto space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 📕 錯題本視窗（支持一鍵重練） ==================== -->
+    <div id="wrongBookModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-rose-200 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-rose-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📕</span>
+                    <h3 class="font-black text-lg">四年級自然錯題筆記本</h3>
+                </div>
+                <button onclick="closeModal('wrongBookModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="wrongBookList" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+            <div class="p-3 bg-slate-50 border-t flex justify-between items-center gap-2">
+                <button id="retryAllWrongBtn" onclick="startWrongBookPractice()" class="hidden btn-3d bg-rose-500 hover:bg-rose-600 text-white text-xs font-black px-3.5 py-2 rounded-xl shadow-[0_3px_0_#9f1239]">
+                    🔁 一鍵重練全部錯題
+                </button>
+                <span id="wrongEmptyHint" class="text-xs text-slate-500 font-bold">答錯題目會自動收錄，支持一鍵重練！</span>
+                <button onclick="clearWrongBook()" class="text-xs font-bold text-rose-600 hover:underline px-2 py-1">清空紀錄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 📜 實驗小抄視窗（心智圖與重點表格） ==================== -->
+    <div id="cheatSheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-amber-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📜</span>
+                    <h3 class="font-black text-lg">翰林四上自然・期末實驗重點小抄</h3>
+                </div>
+                <button onclick="closeModal('cheatSheetModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm">
+                
+                <!-- 視覺化科學重點心智圖 SVG -->
+                <div class="bg-green-50/80 p-3 rounded-2xl border border-green-200">
+                    <div class="font-black text-green-800 mb-2 text-center">🧠 期末考兩大單元核心心智圖</div>
+                    <svg class="w-full h-auto" viewBox="0 0 540 155">
+                        <!-- 中央核心 -->
+                        <rect x="200" y="55" width="140" height="44" rx="12" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+                        <text x="270" y="82" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">四上自然期末重點</text>
+
+                        <!-- 左分支：第3單元 物質變變變 -->
+                        <path d="M200,77 L145,42" stroke="#f59e0b" stroke-width="3"/>
+                        <rect x="10" y="14" width="135" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                        <text x="77" y="33" text-anchor="middle" fill="#92400e" font-size="12" font-weight="bold">第3單元：物質變變變</text>
+                        <text x="77" y="49" text-anchor="middle" fill="#b45309" font-size="10">溶解條件・可逆/不可逆</text>
+
+                        <!-- 左下分支：保存與防鏽 -->
+                        <path d="M200,77 L145,115" stroke="#f59e0b" stroke-width="3"/>
+                        <rect x="10" y="96" width="135" height="44" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+                        <text x="77" y="115" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="bold">防潮・保鮮・防生鏽</text>
+                        <text x="77" y="131" text-anchor="middle" fill="#c2410c" font-size="10">乾燥劑・冷藏・塗油漆</text>
+
+                        <!-- 右分支：第4單元 聲音世界 -->
+                        <path d="M340,77 L395,42" stroke="#0284c7" stroke-width="3"/>
+                        <rect x="395" y="14" width="135" height="44" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                        <text x="462" y="33" text-anchor="middle" fill="#075985" font-size="12" font-weight="bold">第4單元：聲音的秘密</text>
+                        <text x="462" y="49" text-anchor="middle" fill="#0369a1" font-size="10">振動發聲・響度與音調</text>
+
+                        <!-- 右下分支：光的魔法 -->
+                        <path d="M340,77 L395,115" stroke="#9333ea" stroke-width="3"/>
+                        <rect x="395" y="96" width="135" height="44" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+                        <text x="462" y="115" text-anchor="middle" fill="#6b21a8" font-size="12" font-weight="bold">光的直線・反射與折射</text>
+                        <text x="462" y="131" text-anchor="middle" fill="#7e22ce" font-size="10">影子・鏡子・三稜鏡彩虹</text>
+                    </svg>
+                </div>
+
+                <!-- 第3單元重點表格 -->
+                <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                    <div class="font-black text-amber-800 mb-2">🧪 第3單元：物質變變變（對照總整理）</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden">
+                            <thead>
+                                <tr class="bg-amber-200 text-amber-950">
+                                    <th class="p-2 text-left border border-amber-300">變化類型</th>
+                                    <th class="p-2 text-left border border-amber-300">核心特徵與生活實例</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-slate-700">
+                                <tr>
+                                    <td class="p-2 font-black border border-amber-200 text-emerald-700">可逆變化<br><span class="text-[11px] font-normal">（能變回原狀）</span></td>
+                                    <td class="p-2 border border-amber-200">冰塊融化成水 ⇄ 水結冰、食鹽溶解於水 ⇄ 蒸發結晶、折紙飛機、橡皮筋拉長。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-black border border-amber-200 text-rose-700">不可逆變化<br><span class="text-[11px] font-normal">（產生新物質）</span></td>
+                                    <td class="p-2 border border-amber-200">紙張燃燒變灰燼、生雞蛋煮熟、生米煮成熟飯、鐵釘生鏽、食物發霉腐敗。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-black border border-amber-200 text-sky-700">加速溶解四招</td>
+                                    <td class="p-2 border border-amber-200">①<b>提高水溫</b>（熱水比冷水快） ②<b>增加水量</b> ③<b>充分攪拌</b> ④<b>磨成細顆粒</b>。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 第4單元重點表格 -->
+                <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
+                    <div class="font-black text-sky-800 mb-2">🎵🌈 第4單元：聲光世界真有趣</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden">
+                            <thead>
+                                <tr class="bg-sky-200 text-sky-950">
+                                    <th class="p-2 text-left border border-sky-300">科學現象</th>
+                                    <th class="p-2 text-left border border-sky-300">決定關鍵與生活應用</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-slate-700">
+                                <tr>
+                                    <td class="p-2 font-black border border-sky-200">聲音大小（響度）</td>
+                                    <td class="p-2 border border-sky-200">由<b>用力大小（振動幅度）</b>決定：用力敲鼓很大聲，輕輕敲很小聲。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-black border border-sky-200">聲音高低（音調）</td>
+                                    <td class="p-2 border border-sky-200">由<b>物體長短、粗細、鬆緊</b>決定：<b>越短、越細、越緊 ➔ 聲音越高</b>（如烏克麗麗細弦）。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-black border border-sky-200">光的直線與影子</td>
+                                    <td class="p-2 border border-sky-200">光沿直線前進；手電筒<b>越靠近</b>玩偶，牆上的影子<b>越大</b>；太陽在東邊，影子在西邊。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-black border border-sky-200">反射 vs 折射</td>
+                                    <td class="p-2 border border-sky-200"><b>反射</b>：光遇到鏡子改變方向（平面鏡、山路凸面鏡轉角鏡、萬花筒）。<br><b>折射</b>：光從空氣斜射入水中偏折（筷子看起來折斷、三稜鏡與雨後彩虹色散）。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 🥚 叢林科學扭蛋機視窗 ==================== -->
+    <div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[90dvh] overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🥚</span>
+                    <h3 class="font-black text-lg">叢林自然科學徽章扭蛋機</h3>
+                </div>
+                <button onclick="closeModal('gachaModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 flex flex-col items-center text-center">
+                <div class="text-xs font-bold text-slate-500 mb-3">
+                    目前擁有叢林金幣：<span id="gachaCoinDisplay" class="text-amber-600 font-black text-base">0</span> 枚（每次抽獎需 50 金幣）
+                </div>
+
+                <!-- 扭蛋機圖示 -->
+                <div id="gachaMachine" class="w-32 h-32 rounded-full bg-gradient-to-b from-green-100 to-amber-100 border-4 border-amber-400 flex items-center justify-center text-6xl shadow-inner mb-3">
+                    🎁
+                </div>
+
+                <div id="gachaResultText" class="min-h-[44px] flex items-center justify-center text-sm font-black text-green-800 bg-green-50 px-4 py-2 rounded-xl w-full mb-3 border border-green-200">
+                    轉動扭蛋，收集可愛自然科學實驗徽章！
+                </div>
+
+                <button id="spinGachaBtn" onclick="spinGacha()" class="btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#c2410c] text-base mb-4">
+                    🎲 花費 50 金幣抽科學扭蛋！
+                </button>
+
+                <!-- 徽章圖鑑牆 -->
+                <div class="w-full text-left">
+                    <div class="text-xs font-black text-slate-600 mb-2 flex justify-between">
+                        <span>自然實驗徽章圖鑑（點擊可裝備在頭像旁）</span>
+                        <span id="badgeCollectionCount">0/8</span>
+                    </div>
+                    <div id="badgeGrid" class="grid grid-cols-4 gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 🏆 榮譽成就榜與總進度統計視窗 ==================== -->
+    <div id="rankModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-green-300 p-5 text-center max-h-[90dvh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-black text-lg text-slate-800">🏆 探險叢林榮譽成就榜</h3>
+                <button onclick="closeModal('rankModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+            </div>
+
+            <!-- 切換小探險家頭像造型 -->
+            <div class="text-xs font-bold text-slate-500 mb-2">點擊切換你的自然探險家造型</div>
+            <div class="flex justify-center gap-3 mb-4">
+                <button onclick="setPlayerAvatar('🔬')" class="w-12 h-12 rounded-2xl bg-green-100 hover:bg-green-200 text-2xl border-2 border-green-300">🔬</button>
+                <button onclick="setPlayerAvatar('🧒')" class="w-12 h-12 rounded-2xl bg-amber-100 hover:bg-amber-200 text-2xl border-2 border-amber-300">🧒</button>
+                <button onclick="setPlayerAvatar('👧')" class="w-12 h-12 rounded-2xl bg-pink-100 hover:bg-pink-200 text-2xl border-2 border-pink-300">👧</button>
+                <button onclick="setPlayerAvatar('🐸')" class="w-12 h-12 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-2xl border-2 border-emerald-300">🐸</button>
+            </div>
+
+            <!-- 成績統計卡 -->
+            <div class="bg-green-50/70 rounded-2xl p-3.5 border border-green-200 space-y-2 text-sm mb-4">
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">目前榮譽稱號</span>
+                    <span id="rankTitleDisplay" class="font-black text-green-800">Lv.1 叢林見習生</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">累積總積分</span>
+                    <span id="rankScoreDisplay" class="font-black text-slate-800">0 分</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">星星收集進度</span>
+                    <span id="rankStarsDisplay" class="font-black text-amber-500">0 / 30 顆 ⭐</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600 font-bold">已探索關卡數</span>
+                    <span id="rankClearedDisplay" class="font-black text-green-600">0 / 10 關</span>
+                </div>
+            </div>
+
+            <!-- 稱號進階表 -->
+            <div class="text-left bg-slate-50 p-3 rounded-2xl border border-slate-200 mb-4 text-xs space-y-1">
+                <div class="font-black text-slate-700 mb-1">🎖️ 稱號晉升階梯：</div>
+                <div class="flex justify-between text-slate-600"><span>Lv.1 叢林見習生</span><span>0 分</span></div>
+                <div class="flex justify-between text-slate-600"><span>Lv.2 溶解觀察員</span><span>250 分</span></div>
+                <div class="flex justify-between text-slate-600"><span>Lv.3 聲光實驗家</span><span>700 分</span></div>
+                <div class="flex justify-between text-green-700 font-bold"><span>Lv.4 四年級自然小博士</span><span>1300 分</span></div>
+            </div>
+
+            <!-- 重置進度安全區 -->
+            <div class="pt-2 border-t border-slate-100 flex flex-col items-center gap-2">
+                <button id="showResetBtn" onclick="document.getElementById('resetRealBtn').classList.remove('hidden'); this.classList.add('hidden');" class="text-xs text-slate-400 hover:text-rose-500 font-bold underline">
+                    重置所有冒險進度
+                </button>
+                <button id="resetRealBtn" onclick="resetAllProgress()" class="hidden bg-rose-500 text-white text-xs font-black px-4 py-2 rounded-xl">
+                    ⚠️ 確定要清空所有積分與關卡紀錄嗎？（點此確認）
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頂部通知橫幅 Toast (不遮擋遊戲畫面) -->
+    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-300">
+        提示訊息
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. Web Audio API 音效合成器 + 可開關背景音樂
+        // ==========================================
+        const SoundFX = {
+            ctx: null,
+            muted: false,
+            bgmTimer: null,
+            bgmStep: 0,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type, duration, delay = 0, vol = 0.14) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            },
+            click() {
+                this.startBgmIfNeeded();
+                this.playTone(660, 'sine', 0.08, 0, 0.11);
+            },
+            correct() {
+                this.playTone(523.25, 'triangle', 0.12, 0, 0.18);    // C5
+                this.playTone(659.25, 'triangle', 0.12, 0.09, 0.18); // E5
+                this.playTone(783.99, 'triangle', 0.22, 0.18, 0.2);  // G5
+            },
+            wrong() {
+                this.playTone(250, 'sawtooth', 0.16, 0, 0.12);
+                this.playTone(190, 'sawtooth', 0.24, 0.14, 0.12);
+            },
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const times = [0, 0.11, 0.22, 0.34, 0.5, 0.64];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, times[i], 0.2));
+            },
+            gacha() {
+                for (let i = 0; i < 6; i++) {
+                    this.playTone(430 + i * 85, 'sine', 0.08, i * 0.08, 0.14);
+                }
+            },
+            startBgmIfNeeded() {
+                if (this.muted || this.bgmTimer) return;
+                const melody = [523.25, 659.25, 587.33, 783.99, 659.25, 523.25, 587.33, 392.00];
+                this.bgmTimer = setInterval(() => {
+                    if (this.muted) return;
+                    const freq = melody[this.bgmStep % melody.length];
+                    this.playTone(freq, 'sine', 0.28, 0, 0.025);
+                    this.bgmStep++;
+                }, 650);
+            },
+            stopBgm() {
+                if (this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
+        };
+
+        function toggleSound() {
+            SoundFX.muted = !SoundFX.muted;
+            document.getElementById('soundToggleBtn').textContent = SoundFX.muted ? '🔇' : '🔊';
+            if (SoundFX.muted) {
+                SoundFX.stopBgm();
+            } else {
+                SoundFX.click();
+                showToast('🎵 已開啟音效與背景音樂');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        // ==========================================
+        // 2. 翰林版國小四年級上學期自然科學（第3、4單元）10關共50題完整題庫
+        // ==========================================
+        const STAGES = [
+            {
+                id: 1,
+                title: "物質變變變",
+                unit: "第3單元｜受熱、冷卻、加水、空氣接觸造成的形態與性質變化",
+                icon: "🧪",
+                color: "from-green-500 to-emerald-600",
+                x: 18.75, y: 63.0,
+                questions: [
+                    {
+                        topic: "物質受熱與冷卻的變化",
+                        text: "小美把固態的奶油塊放進平底鍋中開火加熱，奶油慢慢變成了金黃色的液體。這個現象主要是因為奶油受到什麼影響？",
+                        options: ["受熱溫度升高，由固態融化成液態", "受到風吹而變色", "加入水之後被稀釋", "接觸陽光產生光合作用"],
+                        answer: 0,
+                        hint: "想想看冰塊或巧克力遇到熱熱的溫度時會發生什麼事！",
+                        explanation: "許多物質（如冰、奶油、巧克力）在「受熱」溫度升高時，會從固態融化成液態。"
+                    },
+                    {
+                        topic: "物質加水後的形態改變",
+                        text: "媽媽準備炸雞排時，把乾燥細碎的「太白粉」加入適量的「水」攪拌均勻，結果太白粉變成了濃稠滑順的粉漿。這說明物質加水後會發生什麼變化？",
+                        options: ["形態、軟硬程度或黏稠度可能改變", "一定會立刻燃燒起火", "會變成堅硬的鐵塊", "完全不會有任何改變"],
+                        answer: 0,
+                        hint: "麵粉、太白粉或黏土加水搓揉後，觸感和形狀是不是變得很不一樣呢？",
+                        explanation: "物質「加水」後，常會發生軟化、膨脹、溶解或變得黏稠等形態與性質上的改變。"
+                    },
+                    {
+                        topic: "接觸空氣產生的變化",
+                        text: "小宇切開一顆新鮮蘋果放在餐桌上，過了半小時後發現蘋果切面變成了咖啡色（褐變）。這是蘋果接觸到什麼造成的變化？",
+                        options: ["接觸空氣中的氧氣產生氧化反應", "接觸到冰箱的冷氣", "受到音樂聲波振動", "因為蘋果自己睡著了"],
+                        answer: 0,
+                        hint: "削皮的蘋果、香蕉或切開的馬鈴薯暴露在空氣中都會慢慢變色喔！",
+                        explanation: "蘋果果肉中的成分接觸到「空氣中的氧氣」後會發生變化，導致切面變成褐色。"
+                    },
+                    {
+                        topic: "溫度降低的凝固現象",
+                        text: "把液態的水裝進製冰盒，放進冰箱的「冷凍庫」一段時間後，水會變成堅硬的冰塊。這是因為水受到什麼條件改變？",
+                        options: ["冷卻降溫至 0℃ 以下，由液態凝固成固態", "受熱沸騰變成水蒸氣", "加入食鹽產生化學反應", "受到磁鐵吸引"],
+                        answer: 0,
+                        hint: "冷凍庫的溫度非常低，讓原本會流動的水結凍了！",
+                        explanation: "水在「冷卻」溫度降到 0℃ 以下時，會由液態凝固成固態的冰塊。"
+                    },
+                    {
+                        topic: "觀察物質變化的科學方法",
+                        text: "在自然課觀察「方糖加熱」或「小蘇打粉加醋」的實驗時，我們應該運用哪些感官（在安全前提下）觀察物質前後的差異？",
+                        options: ["眼睛看顏色形狀、鼻子輕搧聞氣味、耳朵聽聲音、手摸溫度變化", "直接把實驗藥品放進嘴巴品嘗", "閉上眼睛完全不記錄任何現象", "只看燒杯品牌而不看裡面變化"],
+                        answer: 0,
+                        hint: "科學觀察要記錄「變化前、變化中、變化後」的顏色、氣味、形狀與狀態！",
+                        explanation: "透過視覺、嗅覺（扇聞法）、聽覺與觸覺安全觀察，能完整記錄物質發生的各種變化。"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "溶解的秘密",
+                unit: "第3單元｜影響食鹽與砂糖溶解快慢的因素；飽和水溶液",
+                icon: "🧂",
+                color: "from-sky-500 to-blue-600",
+                x: 31.25, y: 63.0,
+                questions: [
+                    {
+                        topic: "認識「溶解」現象",
+                        text: "把一平匙食鹽放進裝水的燒杯中攪拌後，食鹽顆粒不見了，整杯水看起來透明清澈，而且喝起來每一口都一樣鹹。這代表食鹽在水中發生了什麼現象？",
+                        options: ["均勻分散在水中，完全「溶解」了", "食鹽蒸發飛到空氣中了", "食鹽變成小石頭沉在杯底", "食鹽被水消滅不見了"],
+                        answer: 0,
+                        hint: "溶解後的物質並不是消失，而是變成肉眼看不見的微小粒子均勻分布在水中！",
+                        explanation: "物質均勻分散在水中、形成透明清澈且各處濃度相同的現象稱為「溶解」。"
+                    },
+                    {
+                        topic: "影響溶解快慢的因素：水溫",
+                        text: "想要測試「水溫高低是否會影響砂糖溶解的快慢」，在設計公平的實驗時，除了「一杯用熱水、一杯用冷水」不同外，其他條件應該如何設定？",
+                        options: ["水量、砂糖重量、攪拌速度都必須保持完全相同", "熱水杯要放 5 匙糖，冷水杯只放 1 匙糖", "熱水杯要拼命攪拌，冷水杯完全不攪拌", "兩杯水的大小與糖的種類都隨便放"],
+                        answer: 0,
+                        hint: "科學實驗的「控制變因」原則：每次只能改變 1 個想要測試的條件，其他條件都要一模一樣！",
+                        explanation: "進行對比實驗時，只能改變「水溫」（操作變因），其餘水量、糖量與攪拌次數（控制變因）都必須相同。"
+                    },
+                    {
+                        topic: "加快物質溶解的方法",
+                        text: "媽媽泡冰紅茶時，放入一大塊「冰糖」覺得融化得太慢了。下列哪一種做法「無法」加快冰糖在紅茶中溶解的速度？",
+                        options: ["把整杯紅茶放進冰箱冷凍庫降溫", "用湯匙不停攪拌紅茶", "先將大塊冰糖敲碎成小顆粒再放入", "改用熱水沖泡紅茶"],
+                        answer: 0,
+                        hint: "提高溫度、攪拌、磨成細粉都能加快溶解；反過來把溫度降低只會讓溶解變慢！",
+                        explanation: "降低溫度會減緩分子運動，使溶解速度變慢；攪拌、加熱與敲碎成小顆粒都能加快溶解。"
+                    },
+                    {
+                        topic: "飽和水溶液的概念",
+                        text: "在室溫下，小華在 50 毫升的水中一匙一匙加入食鹽並充分攪拌，加到第 5 平匙時，無論怎麼用力攪拌，杯底都出現無法再溶解的白色食鹽顆粒。這代表這杯食鹽水已經達到什麼狀態？",
+                        options: ["達到「飽和」狀態（水能溶解的食鹽已達上限）", "湯匙壞掉了無法攪拌", "水全部變成固體了", "食鹽過期不能溶解"],
+                        answer: 0,
+                        hint: "就像人吃飽飯再也吃不下一樣，一定量的水在固定溫度下能溶解的物質量是有限度的！",
+                        explanation: "在一定溫度與一定水量的條件下，水能溶解某物質的最大限度稱為「飽和」，此時的溶液叫飽和水溶液。"
+                    },
+                    {
+                        topic: "讓杯底未溶解的鹽再次溶解",
+                        text: "承上題，如果想要讓杯底那幾顆還沒溶解的食鹽繼續全部溶解在水中，最直接有效的方法是什麼？",
+                        options: ["在杯子裡再加入適量的水（增加水量）", "把杯子放進冰箱冷藏", "用蓋子把杯口蓋緊", "對著杯子吹冷氣"],
+                        answer: 0,
+                        hint: "既然原本的水量已經「吃飽」了，只要增加更多水，就能溶解更多食鹽囉！",
+                        explanation: "增加水量（或提高水溫）可以提升溶解上限，讓杯底沉澱的食鹽繼續溶解。"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "可逆與不可逆變化",
+                unit: "第3單元｜冰塊融化與水結冰 vs 紙張燃燒、蛋煮熟、鐵生鏽",
+                icon: "🔄",
+                color: "from-amber-500 to-orange-600",
+                x: 43.1, y: 55.0,
+                questions: [
+                    {
+                        topic: "認識「可逆變化」",
+                        text: "物質發生形態或狀態改變後，還能透過冷卻、蒸發或外力恢復成原來的樣子，稱為「可逆變化」。下列哪一種現象屬於「可逆變化」？",
+                        options: ["冰塊融化成水（放回冷凍庫又能結成冰）", "一張白紙用火燒成黑灰", "生雞蛋放進滾水裡煮成水煮蛋", "白米煮成香噴噴的白飯"],
+                        answer: 0,
+                        hint: "問問自己：「變過去之後，還有沒有辦法變回原來的樣子？」",
+                        explanation: "冰塊融化成水、水蒸發成水蒸氣，都是形態改變但物質本質沒變，透過降溫即可恢復原狀，屬於可逆變化。"
+                    },
+                    {
+                        topic: "認識「不可逆變化」",
+                        text: "早餐店阿姨把透明黏稠的「生蛋白與生蛋黃」打進熱鍋裡煎成香噴噴的荷包蛋。就算把荷包蛋放進冰箱冷卻，也無法變回生雞蛋，這屬於哪一種變化？",
+                        options: ["不可逆變化（產生了新物質，無法恢復原狀）", "可逆變化", "溶解現象", "光的折射現象"],
+                        answer: 0,
+                        hint: "蛋白質受熱後性質已經永久改變，回不去生雞蛋的樣子了！",
+                        explanation: "生蛋煮熟、食物烤焦、紙張燃燒等，都會產生性質不同的新物質且無法復原，稱為「不可逆變化」。"
+                    },
+                    {
+                        topic: "食鹽水蒸發結晶（可逆）",
+                        text: "把溶解在食鹽水裡的「食鹽」重新變回白色固體顆粒，科學實驗中可以採用哪一種方法？",
+                        options: ["加熱蒸發水分（或放在陽光下曬乾水分）", "用力搖晃瓶子", "把食鹽水放進黑暗的抽屜裡", "用磁鐵把食鹽吸出來"],
+                        answer: 0,
+                        hint: "海邊的鹽田就是利用太陽照射，讓海水中的水分蒸發後留下白花花的食鹽喔！",
+                        explanation: "食鹽溶解於水屬於可逆變化，只要讓水分蒸發，原本溶解的食鹽就會重新結晶析出。"
+                    },
+                    {
+                        topic: "生活現象分類判斷",
+                        text: "下列四個生活中的變化，哪一組「全部都是」不可逆變化？",
+                        options: ["木頭燃燒變成木炭、鐵釘生鏽、麵包發霉", "巧克力融化、折紙船、橡皮筋拉長", "冰棒融化、食鹽溶於水、水結成冰", "黏土捏成小狗、氣球吹大、奶油受熱變軟"],
+                        answer: 0,
+                        hint: "燒掉的木頭、生鏽的鐵釘、發霉的麵包，全都回不去了！",
+                        explanation: "燃燒、生鏽與食物腐敗發霉都會產生新物質，無法恢復原狀，全屬於不可逆變化。"
+                    },
+                    {
+                        topic: "蠟燭燃燒的雙重變化",
+                        text: "點燃生日蛋糕上的蠟燭時，會看到固態蠟燭油受熱流下來（冷卻後又凝固），同時燭芯燃燒產生光、熱與黑煙。這說明蠟燭燃燒過程中發生了什麼？",
+                        options: ["同時包含「蠟油融化（可逆）」與「燭芯燃燒（不可逆）」兩種變化", "完全沒有任何變化", "只有溶解現象", "蠟燭變成了純金"],
+                        answer: 0,
+                        hint: "流下來的蠟油冷卻後還是蠟（可逆），但燒掉變成煙的部分就回不去了（不可逆）！",
+                        explanation: "蠟燭燃燒時，蠟油受熱融化再凝固是可逆變化，而蠟與燭芯燃燒成二氧化碳與水蒸氣則是不可逆變化。"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "生活中的物質變化與保存",
+                unit: "第3單元｜乾燥劑防潮、食物冷藏與真空包裝、防止鐵生鏽方法",
+                icon: "🥫",
+                color: "from-teal-500 to-cyan-600",
+                x: 34.4, y: 43.0,
+                questions: [
+                    {
+                        topic: "鐵生鏽的條件與原因",
+                        text: "公園裡的鐵製溜滑梯或沒擦乾的鐵製剪刀，放在戶外淋雨吹風一段時間後表面會長出紅褐色的鐵鏽。鐵生鏽主要需要同時接觸哪兩樣東西？",
+                        options: ["水（潮濕水氣）與空氣（氧氣）", "陽光與音樂", "食鹽與砂糖", "玻璃與塑膠"],
+                        answer: 0,
+                        hint: "乾燥的鐵盒不容易生鏽，但一旦碰到水又暴露在空氣中就會很快生鏽！",
+                        explanation: "鐵必須同時接觸「水」與「空氣（氧氣）」才會產生氧化生鏽（酸性溶液如醋或鹽水會加速生鏽）。"
+                    },
+                    {
+                        topic: "防止鐵製品生鏽的方法",
+                        text: "為了防止腳踏車的鐵製車架與鍊條生鏽，工廠與車主通常會採取哪一種保護措施？",
+                        options: ["在車架表面烤漆（隔絕空氣與水），並在鍊條塗抹潤滑油", "每天幫腳踏車噴灑鹽水", "把腳踏車泡在水池裡保存", "用砂紙把表面保護漆全部磨掉"],
+                        answer: 0,
+                        hint: "只要讓鐵的表面穿上一層「保護衣」，不讓水和空氣碰到鐵就不會生鏽囉！",
+                        explanation: "塗油漆、抹防鏽油、電鍍或保持乾燥，都能阻隔鐵與水、空氣接觸，有效防止生鏽。"
+                    },
+                    {
+                        topic: "食品包裝裡的乾燥劑",
+                        text: "海苔、仙貝與餅乾的包裝袋裡面常放有一小包「乾燥劑」，它的主要功用是什麼？",
+                        options: ["吸收包裝袋內的水氣，保持食物乾燥酥脆、防止受潮變質", "用來當作調味料撒在餅乾上吃", "讓餅乾自動加熱變燙", "增加包裝袋的重量"],
+                        answer: 0,
+                        hint: "餅乾一旦吸收空氣中的水氣就會變軟潤掉、容易發霉，乾燥劑就是抓水氣小幫手！",
+                        explanation: "乾燥劑能吸收環境中的水分，避免餅乾受潮軟化或滋生黴菌（注意：乾燥劑不可食用或丟入水中）。"
+                    },
+                    {
+                        topic: "食物保鮮與減緩腐敗的方法",
+                        text: "新鮮的魚肉、牛奶與蔬菜如果不妥善保存很快就會腐敗發臭。現代家庭與超市常使用哪些方法來「減緩食物變質」？",
+                        options: ["放進冰箱冷藏或冷凍（低溫減緩細菌生長）與真空密封包裝", "放在大太陽底下曝曬三天", "放在潮濕悶熱的浴室角落", "全部打開包裝接觸空氣"],
+                        answer: 0,
+                        hint: "低溫可以讓細菌活動變慢，抽掉空氣的真空包裝則能隔絕氧氣與水氣！",
+                        explanation: "冷藏冷凍（低溫）、真空包裝（隔絕空氣）、曬乾或醃漬（減少水分）都能有效延長食物保存期限。"
+                    },
+                    {
+                        topic: "小蘇打粉與醋的趣味應用",
+                        text: "媽媽打掃廚房時，常利用「小蘇打粉」清潔油汙，有時還會搭配白醋產生大量氣泡來疏通排水孔。小蘇打粉加醋產生的氣泡主要是哪一種氣體？",
+                        options: ["二氧化碳", "氧氣", "水蒸氣", "氦氣"],
+                        answer: 0,
+                        hint: "這種氣體跟汽水裡的氣泡一樣，而且能讓點燃的線香熄滅喔！",
+                        explanation: "小蘇打粉（碳酸氫鈉）與醋（乙酸）混合會產生化學反應，釋放出大量的「二氧化碳」氣泡。"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "聲音的產生與傳播",
+                unit: "第4單元｜物體振動發聲、空氣/水/固體傳聲、噪音與護耳",
+                icon: "🥁",
+                color: "from-rose-500 to-pink-600",
+                x: 46.25, y: 37.0,
+                questions: [
+                    {
+                        topic: "聲音產生的共同原因",
+                        text: "敲擊大鼓時，鼓面上的保麗龍球會跳動；說話時，手指輕摸喉嚨會感覺麻麻的；撥動吉他弦時，弦會模糊晃動。這些現象說明聲音是如何產生的？",
+                        options: ["物體「振動」時才會發出聲音", "物體靜止不動就會發出聲音", "物體變熱就會發出聲音", "只有金屬才能發出聲音"],
+                        answer: 0,
+                        hint: "當你用手按住正在響的三角鐵或音叉，停止它的晃動，聲音是不是就立刻停下來了呢？",
+                        explanation: "所有聲音都是由物體「振動」所產生的，一旦物體停止振動，聲音就會跟著停止。"
+                    },
+                    {
+                        topic: "聲音傳播需要介質",
+                        text: "我們平常能聽到老師講課與下課鐘聲，是因為聲音透過「空氣」傳到耳朵裡。除了空氣（氣體）之外，聲音還能透過哪些物質傳播？",
+                        options: ["液體（如水）與固體（如木桌、棉線、地面）都能傳聲", "聲音只能在空氣中傳播，水和木頭完全不能傳聲", "聲音在沒有空氣的外太空真空中傳得最快", "只有塑膠管能傳聲"],
+                        answer: 0,
+                        hint: "花式游泳選手在水裡也能聽到音樂節拍，耳朵貼在桌面敲桌子也聽得超清楚！",
+                        explanation: "聲音需要依靠物質（介質）才能傳播，固體、液體與氣體都能傳聲，但無法在真空中傳播。"
+                    },
+                    {
+                        topic: "紙杯傳聲筒的科學原理",
+                        text: "小華與小美用兩個紙杯和一條棉線做「傳聲筒」遊戲，小華對著紙杯說話時，棉線必須保持什麼狀態，小美才能聽得最清楚？",
+                        options: ["將棉線拉緊拉直，讓振動順利沿著棉線傳遞", "讓棉線鬆垮垮垂在地上", "用剪刀把棉線剪斷", "用手緊緊捏住棉線中央不讓它振動"],
+                        answer: 0,
+                        hint: "棉線拉緊時，紙杯底部的振動才能順利一路傳到另一個紙杯喔！",
+                        explanation: "傳聲筒是利用固體（棉線）傳聲，拉緊棉線能有效傳遞聲波振動；若捏住棉線阻斷振動則聽不到聲音。"
+                    },
+                    {
+                        topic: "不同介質的傳聲速度",
+                        text: "古代偵察兵會把耳朵貼在地面上聽遠方騎兵的馬蹄聲，這比站在空氣中聽更早察覺敵軍接近，這是因為聲音在不同物質中的傳播速度有何差異？",
+                        options: ["傳聲速度：固體 ＞ 液體 ＞ 氣體（空氣）", "傳聲速度：氣體 ＞ 液體 ＞ 固體", "三種物質傳聲速度完全一模一樣", "地面完全不會傳遞聲音"],
+                        answer: 0,
+                        hint: "固體的分子排列最緊密，振動傳遞得最快！",
+                        explanation: "一般而言，聲音傳播速度由快到慢依序為：固體（約5000公尺/秒）＞ 液體（約1500公尺/秒）＞ 氣體（約340公尺/秒）。"
+                    },
+                    {
+                        topic: "防治噪音與保護聽力",
+                        text: "長期處於超過 85 分貝的強烈噪音環境中會損害聽力。下列哪一種做法有助於減少噪音干擾並保護耳朵？",
+                        options: ["在圖書館輕聲細語、靠近施工工地時配戴耳塞或耳罩", "把耳機音量開到最大聲連續聽 5 小時", "在教室走廊大聲尖叫追逐", "半夜在住宅區放鞭炮"],
+                        answer: 0,
+                        hint: "控制音量、使用隔音設備與遠離噪音源，才能好好愛護我們的耳朵！",
+                        explanation: "降低音量、加裝隔音窗或配戴防護耳罩，都是防治噪音與保護聽力的好方法。"
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "聲音的大小與高低",
+                unit: "第4單元｜用力大小影響響度、長短/粗細/鬆緊影響音調高低",
+                icon: "🎸",
+                color: "from-purple-500 to-indigo-600",
+                x: 58.75, y: 45.0,
+                questions: [
+                    {
+                        topic: "聲音的大小（響度）",
+                        text: "阿哲敲擊同一面大鼓時，第一次「用力敲」，第二次「輕輕敲」。兩次敲擊發出的聲音有什麼不同？",
+                        options: ["用力敲鼓面振動幅度大，聲音比較大聲（響度大）", "用力敲聲音比較小聲", "兩次聲音的大小完全一樣", "用力敲會讓大鼓變成小提琴"],
+                        answer: 0,
+                        hint: "用力越大，物體振動的幅度（振幅）越大，聽起來就越宏亮大聲！",
+                        explanation: "聲音的大小（響度）取決於用力大小（振動幅度）：用力越大，振動幅度越大，聲音越大聲。"
+                    },
+                    {
+                        topic: "聲音的高低（音調）：長短實驗",
+                        text: "觀察下方的「直笛吹奏」或「鐵琴敲擊」實驗圖，當我們敲擊長短不同的鐵琴金屬片時，哪一片發出的聲音「音調最高」？",
+                        svg: `<svg width="220" height="115" viewBox="0 0 220 115">
+                                <rect x="25" y="18" width="24" height="82" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                                <text x="32" y="65" fill="#fff" font-size="12" font-weight="bold">甲</text>
+                                <rect x="65" y="28" width="24" height="65" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                                <text x="72" y="65" fill="#fff" font-size="12" font-weight="bold">乙</text>
+                                <rect x="105" y="38" width="24" height="48" rx="4" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+                                <text x="112" y="65" fill="#fff" font-size="12" font-weight="bold">丙</text>
+                                <rect x="145" y="48" width="24" height="30" rx="4" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+                                <text x="152" y="67" fill="#fff" font-size="12" font-weight="bold">丁</text>
+                                <text x="45" y="110" fill="#334155" font-size="11" font-weight="bold">越短的金屬片振動越快！</text>
+                              </svg>`,
+                        options: ["丁（最短的金屬片）", "甲（最長的金屬片）", "乙", "四片音調都一樣高"],
+                        answer: 0,
+                        hint: "口訣記起來：「越短、越細、越緊 ➔ 振動越快 ➔ 聲音越高」！",
+                        explanation: "最短的金屬片（丁）振動速度最快，因此發出的聲音音調最高；最長的甲音調最低。"
+                    },
+                    {
+                        topic: "弦樂器的粗細與鬆緊",
+                        text: "吉他手在調音時，發現某一條吉他弦的聲音太低了。如果他把這條弦「轉緊」一點，彈奏出來的聲音會發生什麼變化？",
+                        options: ["音調變高（因為弦變緊，振動變快）", "音調變低", "聲音完全消失", "吉他弦會自動變粗"],
+                        answer: 0,
+                        hint: "繃得越緊的橡皮筋或琴弦，彈起來聲音是不是特別高亢清脆呢？",
+                        explanation: "弦樂器在相同長度下，弦越細、拉得越緊，振動頻率越快，發出的音調就越高。"
+                    },
+                    {
+                        topic: "吹奏水瓶的音調變化",
+                        text: "小晴拿了四個相同的玻璃瓶，分別裝入不同高度的水（如下圖），然後用嘴對著「瓶口吹氣」。請問哪一瓶吹出來的聲音「音調最高」？",
+                        svg: `<svg width="230" height="115" viewBox="0 0 230 115">
+                                <g transform="translate(20,15)">
+                                    <rect x="0" y="0" width="32" height="75" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+                                    <rect x="2" y="15" width="28" height="58" fill="#38bdf8"/>
+                                    <text x="10" y="92" fill="#334155" font-size="11" font-weight="bold">A(水最多)</text>
+                                </g>
+                                <g transform="translate(75,15)">
+                                    <rect x="0" y="0" width="32" height="75" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+                                    <rect x="2" y="35" width="28" height="38" fill="#38bdf8"/>
+                                    <text x="12" y="92" fill="#334155" font-size="11" font-weight="bold">B</text>
+                                </g>
+                                <g transform="translate(130,15)">
+                                    <rect x="0" y="0" width="32" height="75" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+                                    <rect x="2" y="55" width="28" height="18" fill="#38bdf8"/>
+                                    <text x="12" y="92" fill="#334155" font-size="11" font-weight="bold">C</text>
+                                </g>
+                                <g transform="translate(185,15)">
+                                    <rect x="0" y="0" width="32" height="75" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+                                    <text x="6" y="92" fill="#334155" font-size="11" font-weight="bold">D(空瓶)</text>
+                                </g>
+                              </svg>`,
+                        options: ["A 瓶（水最多，瓶內空氣柱最短）", "D 瓶（空瓶，空氣柱最長）", "B 瓶", "C 瓶"],
+                        answer: 0,
+                        hint: "注意喔！用嘴「吹瓶口」時，振動發聲的是瓶子裡面的「空氣柱」！水越多，空氣柱就越短！",
+                        explanation: "對瓶口吹氣是瓶內「空氣柱」振動發聲，A 瓶水最多、空氣柱最短，振動最快所以音調最高。（若用筷子敲瓶身則是水越少音調越高）。"
+                    },
+                    {
+                        topic: "自製簡易樂器原理",
+                        text: "自然課製作吸管排笛時，把 5 根吸管剪成從長到短排列並封住底部，吹氣時就能吹出「Do、Re、Mi、Fa、Sol」的音階。這主要是利用改變什麼來控制音調高低？",
+                        options: ["改變吸管內空氣柱的「長短」", "改變吸管的「顏色」", "改變吸管的「品牌」", "改變吹氣時的「臉部表情」"],
+                        answer: 0,
+                        hint: "短吸管發出高音，長吸管發出低音！",
+                        explanation: "吸管排笛透過改變管內空氣柱的「長短」來改變振動快慢，進而發出不同音調的音階。"
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "光的直線前進與影子",
+                unit: "第4單元｜光沿直線傳播、針孔成像、影子大小與光源距離關係",
+                icon: "🔦",
+                color: "from-amber-400 to-yellow-600",
+                x: 53.1, y: 59.0,
+                questions: [
+                    {
+                        topic: "光的直線前進特性",
+                        text: "森林清晨的陽光穿過樹葉縫隙灑落下來，形成一道道筆直的光束；打開雷射筆也會看到一條筆直的光線。這些現象證明光具有什麼特性？",
+                        options: ["光在空氣中是沿著「直線」前進的", "光會像蛇一樣彎曲轉彎前進", "光只會往地下鑽進去", "光只有在晚上才會直線前進"],
+                        answer: 0,
+                        hint: "因為光不會自己轉彎，所以遇到不透明的物體就會在後方留下影子！",
+                        explanation: "光在均勻介質（如空氣）中是沿著「直線」前進的，這也是影子與針孔成像形成的原因。"
+                    },
+                    {
+                        topic: "三張紙卡小孔實驗",
+                        text: "小豪拿三張中央挖有小孔的紙卡排成一列，用手電筒從最前面照射，必須讓三張紙卡的小孔排成什麼樣子，後方的紙屏上才會出現光點？",
+                        svg: `<svg width="230" height="105" viewBox="0 0 230 105">
+                                <rect x="15" y="42" width="32" height="18" rx="3" fill="#f59e0b"/>
+                                <polygon points="47,46 195,46 195,56 47,56" fill="#fef08a" opacity="0.85"/>
+                                <rect x="75" y="20" width="8" height="65" fill="#94a3b8"/>
+                                <circle cx="79" cy="51" r="4" fill="#ffffff"/>
+                                <rect x="120" y="20" width="8" height="65" fill="#94a3b8"/>
+                                <circle cx="124" cy="51" r="4" fill="#ffffff"/>
+                                <rect x="165" y="20" width="8" height="65" fill="#94a3b8"/>
+                                <circle cx="169" cy="51" r="4" fill="#ffffff"/>
+                                <rect x="195" y="15" width="8" height="75" fill="#334155"/>
+                                <circle cx="195" cy="51" r="5" fill="#fde047"/>
+                              </svg>`,
+                        options: ["三個小孔排成「一條直線」", "三個小孔隨意上下錯開", "把中間的小孔用紙膠帶貼住", "把三張紙卡疊成一疊不留縫隙"],
+                        answer: 0,
+                        hint: "只有三個小孔連成一線時，筆直前進的光線才能順利穿過所有小孔！",
+                        explanation: "此實驗直接驗證「光的直線前進」特性，若移動其中一張紙卡使小孔不在同一直線上，光線就會被擋住。"
+                    },
+                    {
+                        topic: "影子大小與光源距離的關係",
+                        text: "在暗室裡玩手影遊戲時，玩偶與牆壁的位置固定不動，當手電筒「越靠近」玩偶時，牆壁上出現的玩偶影子會怎麼變化？",
+                        options: ["影子會變得「越大」", "影子會變得「越小」", "影子會變成彩色的", "影子會完全消失不見"],
+                        answer: 0,
+                        hint: "拿手電筒靠近你的手掌試試看，牆壁上的手影是不是瞬間變成大巨人了呢？",
+                        explanation: "當物體與屏幕距離固定時，光源「越靠近」物體，擋住的光線角度越大，形成的影子就「越大」。"
+                    },
+                    {
+                        topic: "太陽位置與竿影方向",
+                        text: "晴天的上午 9 點，太陽位在學校操場的「東方」天空，此時操場中央旗桿的影子會指向哪一個方向？",
+                        options: ["西方（太陽的相反方向）", "東方", "正上方天空", "沒有影子"],
+                        answer: 0,
+                        hint: "光源、物體與影子排成一直線，物體在中間，所以影子永遠出現在光源的「對面」！",
+                        explanation: "太陽在東邊時，光線由東向西照射，旗桿擋住陽光後，影子會落在相反方向的「西方」。"
+                    },
+                    {
+                        topic: "針孔成像的特色",
+                        text: "利用紙杯與描圖紙自製「針孔照相機」觀察點燃的蠟燭燭火時，在描圖紙屏幕上會看到什麼樣的燭火影像？",
+                        options: ["上下顛倒、左右相反的縮小燭火影像", "跟原來一模一樣正立的影像", "只有藍色沒有火焰的影像", "完全看不到任何光亮"],
+                        answer: 0,
+                        hint: "因為光沿直線穿過小針孔，上方燭火的光線射到下方、下方燭座的光線射到上方！",
+                        explanation: "針孔成像證明了光的直線傳播，所形成的像為「上下顛倒、左右相反」的實像。"
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "光的反射與鏡子應用",
+                unit: "第4單元｜平面鏡、凹面鏡、凸面鏡在轉角鏡、牙醫口鏡、萬花筒的應用",
+                icon: "🪞",
+                color: "from-indigo-500 to-blue-600",
+                x: 66.8, y: 64.0,
+                questions: [
+                    {
+                        topic: "光的反射現象",
+                        text: "觀察下方的光線路徑圖，當手電筒的光線照射到光滑的「平面鏡」表面時，光線遇到鏡子會改變前進方向彈回來，這稱為什麼現象？",
+                        svg: `<svg width="210" height="115" viewBox="0 0 210 115">
+                                <rect x="30" y="88" width="150" height="8" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                                <line x1="105" y1="20" x2="105" y2="88" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+                                <line x1="45" y1="30" x2="105" y2="88" stroke="#f59e0b" stroke-width="3"/>
+                                <polygon points="105,88 94,83 99,77" fill="#f59e0b"/>
+                                <line x1="105" y1="88" x2="165" y2="30" stroke="#ef4444" stroke-width="3"/>
+                                <polygon points="165,30 154,35 160,41" fill="#ef4444"/>
+                                <text x="68" y="108" fill="#0369a1" font-size="11" font-weight="bold">光滑平面鏡表面</text>
+                              </svg>`,
+                        options: ["光的反射", "光的折射", "光的溶解", "光的蒸發"],
+                        answer: 0,
+                        hint: "就像皮球丟向牆壁會反彈回來一樣，光遇到光滑表面也會反彈改變方向！",
+                        explanation: "光在行進過程中遇到障礙物（尤其是光滑表面）而改變方向返回原介質的現象，稱為「光的反射」。"
+                    },
+                    {
+                        topic: "山路轉角鏡：凸面鏡的應用",
+                        text: "在山路急轉彎處或地下停車場出口，常設有一面圓形大鏡子（轉角鏡），讓駕駛人能提前看到對向來車。這種轉角鏡使用的是哪一種鏡子？",
+                        options: ["凸面鏡（能擴大視野範圍，看到的景物變小但範圍更廣）", "平面鏡", "透明玻璃窗", "放大鏡"],
+                        answer: 0,
+                        hint: "便利商店天花板角落用來防盜的廣角鏡、汽車後視鏡也是同一種鏡子喔！",
+                        explanation: "「凸面鏡」能使光線發散、擴大可視範圍（成正立縮小像），非常適合作為道路轉角鏡與汽車後視鏡。"
+                    },
+                    {
+                        topic: "萬花筒與潛望鏡的原理",
+                        text: "玩具「萬花筒」裡面裝了三片互相夾成三角形的「平面鏡」和彩色珠子，轉動時會看到千變萬化的對稱美麗圖案，這是利用光的哪一種原理？",
+                        options: ["光的多次反射", "光的折射色散", "水的浮力", "磁鐵同極相斥"],
+                        answer: 0,
+                        hint: "三片鏡子把彩色珠子的影像互相照來照去，產生無數個對稱倒影！",
+                        explanation: "萬花筒是利用多片平面鏡進行「光的多次反射」，形成美麗對稱的幾何圖案；潛望鏡則是利用兩片平面鏡反射觀察高處。"
+                    },
+                    {
+                        topic: "平面鏡成像的左右相反特性",
+                        text: "小華站在穿衣鏡前舉起他的「右手」，鏡子裡的小華看起來會舉起哪一隻手？",
+                        options: ["看起來像舉起鏡中人物的「左手」（左右相反、大小相等）", "看起來舉起雙腳", "鏡子裡的人完全不會動", "鏡子裡的人會縮小成螞蟻大小"],
+                        answer: 0,
+                        hint: "照照鏡子試試看！你摸右臉頰時，鏡子裡的人摸的是哪一邊呢？",
+                        explanation: "平面鏡成像具有「正立、大小相等、物距等於像距、左右相反」的特性。"
+                    },
+                    {
+                        topic: "日常生活中光反射的應用",
+                        text: "下列哪一項日常用品「不是」利用光的反射原理設計的？",
+                        options: ["近視眼鏡的鏡片（利用光的折射矯正視力）", "腳踏車後方的紅色反光片", "牙醫師檢查牙齒背面的小型口鏡", "汽車兩側的後視鏡"],
+                        answer: 0,
+                        hint: "近視眼鏡、放大鏡與望遠鏡是讓光線「穿透並偏折（折射）」過去的喔！",
+                        explanation: "反光片、牙醫口鏡與後視鏡皆利用光的反射；眼鏡鏡片則是利用光的折射原理。"
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: "光的折射與彩虹",
+                unit: "第4單元｜筷子在水中折斷現象、三稜鏡色散、雨後彩虹形成條件",
+                icon: "🌈",
+                color: "from-pink-500 to-purple-600",
+                x: 78.1, y: 55.0,
+                questions: [
+                    {
+                        topic: "認識「光的折射」現象",
+                        text: "把一根筆直的筷子斜插進裝滿清水的透明玻璃杯中，從側面看過去，水裡的筷子看起來好像「折斷向上彎曲」了。這是因為光在空氣與水的交界處發生了什麼現象？",
+                        options: ["光的折射（光在不同介質中速度改變而偏折）", "筷子真的被水泡斷了", "光的直線前進", "熱脹冷縮現象"],
+                        answer: 0,
+                        hint: "光從水中斜斜射入空氣中時，前進方向會發生偏折，讓水裡的東西看起來變淺或折斷！",
+                        explanation: "光從一種透明介質（如水）斜射入另一種透明介質（如空氣）時，前進方向會發生偏折，稱為「光的折射」。"
+                    },
+                    {
+                        topic: "水池看起來比實際淺",
+                        text: "站在清澈的小溪邊往下看，溪底的鵝卵石看起來好像很淺、伸手就能摸到，但實際走下水卻發現比看起來深很多。這是受到哪一種光學現象的影響？",
+                        options: ["光的折射（使水底景物看起來比實際位置淺）", "光的直線前進", "地球重力變小", "水蒸發變少了"],
+                        answer: 0,
+                        hint: "這也是為什麼不能隨便跳進看起來很淺的溪流戲水，容易發生危險！",
+                        explanation: "水底石頭反射的光線從水中斜射出水面進入人眼時發生折射，使人眼誤以為石頭位置較高（水較淺）。"
+                    },
+                    {
+                        topic: "三稜鏡色散實驗",
+                        text: "讓一束白色的太陽光斜射穿過透明的「三稜鏡」後，白光會被分散成紅、橙、黃、綠、藍、靛、紫七種顏色的美麗光帶。這證明了什麼科學事實？",
+                        options: ["白色的太陽光其實是由七種不同顏色的色光混合而成的", "三稜鏡自己會發電發光", "太陽光只有紅色和紫色", "空氣會把白光染成彩色"],
+                        answer: 0,
+                        hint: "不同顏色的色光在三稜鏡中折射偏折的角度不同，因此被分開排成七彩光譜！",
+                        explanation: "牛頓利用三稜鏡證明白光是由多種色光組成，透過折射產生「色散現象」。"
+                    },
+                    {
+                        topic: "雨後彩虹出現的條件",
+                        text: "夏天的午後雷陣雨剛停，太陽公公露臉出來，小美想要在天空尋找美麗的「彩虹」，她應該面向哪一個方向才看得到彩虹？",
+                        options: ["背對太陽的方向（陽光照射空氣中的小水滴產生折射與反射）", "直接用眼睛直視刺眼的太陽", "低頭看柏油路面", "等到半夜沒有太陽的時候"],
+                        answer: 0,
+                        hint: "彩虹出現需要兩個條件：①空氣中有大量小水滴 ②有陽光照射，而且必須「背對太陽」觀察喔！",
+                        explanation: "陽光射入空氣中的懸浮小水滴，經過折射與反射色散形成彩虹，因此觀察者必須「背對太陽」才能看到。"
+                    },
+                    {
+                        topic: "自製噴水霧彩虹實驗",
+                        text: "在陽光普照的操場上，我們可以用噴霧器朝空中噴出細小水霧來製造人工彩虹。為了讓彩虹最清晰明顯，噴水時人應該怎麼站？",
+                        options: ["背對太陽，朝著陰暗背景的方向噴水霧", "面對太陽，朝著太陽方向噴水霧", "躲在沒有陽光的地下室噴水霧", "把水全部倒在地上"],
+                        answer: 0,
+                        hint: "背對太陽讓陽光從你背後射向前方的水霧，加上深色樹蔭當背景會更清楚！",
+                        explanation: "背對太陽噴水霧，陽光射入水滴發生色散，就能親手製造出美麗的彩虹。"
+                    }
+                ]
+            },
+            {
+                id: 10,
+                title: "👑 終極決戰：叢林智慧蘑菇王",
+                unit: "最終 BOSS 戰｜四上第3、4單元跨單元綜合實驗大考驗",
+                icon: "🍄",
+                color: "from-rose-600 to-green-700",
+                isBoss: true,
+                x: 75.0, y: 39.0,
+                questions: [
+                    {
+                        topic: "BOSS 第一關卡｜溶解與可逆變化綜合",
+                        text: "叢林智慧蘑菇王噴出孢子考驗！小凱想把混在一起的「鐵粉」與「食鹽」分開，下列哪一個實驗步驟最聰明有效？",
+                        options: ["先用磁鐵吸出鐵粉；或加水溶解食鹽後過濾出鐵粉，再加熱食鹽水蒸發結晶出食鹽", "把兩者一起放進火裡燒成灰燼", "用放大鏡一顆一顆數到天黑", "放進冰箱冷凍庫結冰"],
+                        answer: 0,
+                        hint: "利用「鐵能被磁鐵吸引」以及「食鹽會溶解於水（可逆變化）」的特性！",
+                        explanation: "食鹽溶於水是可逆變化，透過溶解、過濾分離不溶物後，再蒸發水分即可取回純淨食鹽。"
+                    },
+                    {
+                        topic: "BOSS 第二關卡｜防鏽與保存生活應用",
+                        text: "蘑菇王舉起生鏽的鐵盾牌！媽媽買了一把新的鐵製菜刀，下列哪一種使用與保養習慣最能延長菜刀壽命、避免生鏽？",
+                        options: ["每次切完菜洗淨後，立刻用乾抹布擦乾並掛在通風乾燥處", "洗完菜刀直接泡在水槽裡過夜", "切完檸檬汁後不清洗直接放進潮濕櫃子", "每天用鹽巴塗抹在刀面上"],
+                        answer: 0,
+                        hint: "鐵生鏽需要「水」和「空氣」，保持乾燥就能大大減少生鏽機會！",
+                        explanation: "擦乾水分並保持通風乾燥，可阻斷鐵與水氣接觸，有效預防生鏽。"
+                    },
+                    {
+                        topic: "BOSS 第三關卡｜樂器音調與響度判斷",
+                        text: "蘑菇王敲響巨型音叉！小晴自製了 4 條粗細與材質相同的橡皮筋吉他，拉緊程度不同。當她「用力撥動」拉得「最緊」的那條橡皮筋時，聲音會有什麼特色？",
+                        options: ["聲音「大聲」且「音調最高」", "聲音「小聲」且「音調最低」", "聲音「大聲」但「音調最低」", "完全不會發出任何聲音"],
+                        answer: 0,
+                        hint: "「用力撥」決定大小聲（大聲）；「拉最緊」決定音調高低（高音）！",
+                        explanation: "用力撥動使振幅變大（大聲），弦拉得最緊使振動頻率最快（音調最高）。"
+                    },
+                    {
+                        topic: "BOSS 第四關卡｜光學原理大辨識",
+                        text: "蘑菇王開啟迷霧鏡陣！下列四種生活現象與光學原理的配對，哪一個是「完全正確」的？",
+                        options: ["皮影戲偶的影子 ── 光的直線前進", "水杯裡的吸管看起來折斷 ── 光的反射", "山路轉角凸面鏡 ── 光的折射色散", "雨後天空的七彩彩虹 ── 光的直線前進"],
+                        answer: 0,
+                        hint: "影子是直線前進；吸管折斷與彩虹是折射；轉角鏡是反射！",
+                        explanation: "皮影戲利用光沿直線前進被不透明戲偶擋住形成影子；吸管折斷與彩虹為折射；轉角鏡為反射。"
+                    },
+                    {
+                        topic: "BOSS 最終必殺｜科學探究實驗精神",
+                        text: "給予蘑菇王最後一擊！在進行「影響砂糖溶解快慢因素」的實驗時，如果小宇同時改變了「水溫（一杯熱水、一杯冷水）」又同時改變了「水量（一杯 100ml、一杯 50ml）」，為什麼老師說這個實驗結果「不可靠」？",
+                        options: ["因為同時改變了兩個變因，無法確定究竟是水溫還是水量造成溶解速度不同", "因為熱水不能用來做實驗", "因為砂糖太甜了會影響實驗結果", "因為沒有使用三稜鏡照射"],
+                        answer: 0,
+                        hint: "科學公平測試原則：一次只能改變「一個」操作變因！",
+                        explanation: "控制變因法要求每次只能改變一個變因，若同時改變兩個以上條件，就無法判斷真正的原因。恭喜榮獲「四年級自然小博士」！"
+                    }
+                ]
+            }
+        ];
+
+        // 叢林自然科學主題 Q 版扭蛋徽章
+        const GACHA_BADGES = [
+            { id: 'b1', icon: '🍄', name: '探險紅蘑菇', rarity: '普通' },
+            { id: 'b2', icon: '🔍', name: '小蘑菇放大鏡', rarity: '普通' },
+            { id: 'b3', icon: '🧂', name: '結晶小燒杯', rarity: '普通' },
+            { id: 'b4', icon: '🎵', name: '音波小音叉', rarity: '稀有' },
+            { id: 'b5', icon: '🔦', name: '光束手電筒', rarity: '稀有' },
+            { id: 'b6', icon: '🪞', name: '萬花筒魔鏡', rarity: '史詩' },
+            { id: 'b7', icon: '🌈', name: '彩虹三稜鏡', rarity: '史詩' },
+            { id: 'b8', icon: '🎓', name: '四年級自然博士', rarity: '傳說' }
+        ];
+
+        // 每日科學探索任務定義
+        const DAILY_QUESTS = [
+            { id: 'q1', title: '叢林初探：成功通過至少 1 座自然實驗關卡', target: 1, getProgress: s => Object.keys(s.stageStars).length, rewardCoins: 30, rewardScore: 50 },
+            { id: 'q2', title: '連勝小神童：達成一次 5 連勝答對紀錄', target: 5, getProgress: s => s.maxCombo || 0, rewardCoins: 45, rewardScore: 80 },
+            { id: 'q3', title: '善用小幫手：在答題時使用 1 次叢林精靈提示', target: 1, getProgress: s => s.hintsUsed || 0, rewardCoins: 25, rewardScore: 40 },
+            { id: 'q4', title: '自然大博士：累積答對 15 題四年級自然題目', target: 15, getProgress: s => s.correctTotal, rewardCoins: 60, rewardScore: 120 }
+        ];
+
+        // ==========================================
+        // 3. 遊戲狀態管理與 LocalStorage 自動存檔
+        // ==========================================
+        const DEFAULT_STATE = {
+            avatar: '🔬',
+            score: 0,
+            coins: 60, // 初始贈送 60 金幣體驗扭蛋
+            unlockedStage: 1,
+            selectedStage: 1,
+            stageStars: {},
+            correctTotal: 0,
+            maxCombo: 0,
+            hintsUsed: 0,
+            wrongQuestions: [],
+            ownedBadges: ['b1'],
+            equippedBadge: '🍄',
+            claimedQuests: []
+        };
+
+        let gameState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('explore_jungle_g4_science_v1');
+                if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+            } catch (e) {
+                console.warn('讀取進度失敗', e);
+            }
+            return { ...DEFAULT_STATE };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('explore_jungle_g4_science_v1', JSON.stringify(gameState));
+            } catch (e) {
+                console.warn('儲存進度失敗', e);
+            }
+        }
+
+        function getPlayerRank(score) {
+            if (score >= 1300) return { lv: 4, title: 'Lv.4 四年級自然小博士', pct: 100 };
+            if (score >= 700)  return { lv: 3, title: 'Lv.3 聲光實驗家', pct: ((score - 700) / 600) * 100 };
+            if (score >= 250)  return { lv: 2, title: 'Lv.2 溶解觀察員', pct: ((score - 250) / 450) * 100 };
+            return { lv: 1, title: 'Lv.1 叢林見習生', pct: Math.max(12, (score / 250) * 100) };
+        }
+
+        // ==========================================
+        // 4. 畫面渲染 (HUD、浮空島關卡台座、底部資訊卡)
+        // ==========================================
+        function renderAll() {
+            renderHUD();
+            renderMapNodes();
+            renderBottomCard();
+        }
+
+        function renderHUD() {
+            const rank = getPlayerRank(gameState.score);
+            document.getElementById('hudAvatar').textContent = gameState.avatar;
+            document.getElementById('hudBadgeIcon').textContent = gameState.equippedBadge || '🍄';
+            document.getElementById('hudLevelText').textContent = rank.title;
+            document.getElementById('hudExpBar').style.width = `${Math.min(100, rank.pct)}%`;
+            document.getElementById('hudScore').textContent = gameState.score;
+            document.getElementById('hudCoins').textContent = gameState.coins;
+
+            const clearedCount = Object.keys(gameState.stageStars).length;
+            document.getElementById('hudProgressCount').textContent = `${clearedCount}/10`;
+
+            const wrongBadge = document.getElementById('wrongCountBadge');
+            if (gameState.wrongQuestions.length > 0) {
+                wrongBadge.textContent = gameState.wrongQuestions.length;
+                wrongBadge.classList.remove('hidden');
+            } else {
+                wrongBadge.classList.add('hidden');
+            }
+
+            const gachaDot = document.getElementById('gachaDot');
+            if (gameState.coins >= 50) {
+                gachaDot.classList.remove('hidden');
+            } else {
+                gachaDot.classList.add('hidden');
+            }
+
+            const hasClaimableQuest = DAILY_QUESTS.some(q => !gameState.claimedQuests.includes(q.id) && q.getProgress(gameState) >= q.target);
+            const questDot = document.getElementById('questDot');
+            if (hasClaimableQuest) {
+                questDot.classList.remove('hidden');
+            } else {
+                questDot.classList.add('hidden');
+            }
+        }
+
+        function renderMapNodes() {
+            const container = document.getElementById('nodesContainer');
+            container.innerHTML = '';
+
+            STAGES.forEach(stage => {
+                const isUnlocked = stage.id <= gameState.unlockedStage;
+                const stars = gameState.stageStars[stage.id] || 0;
+                const isCleared = stars > 0;
+                const isSelected = stage.id === gameState.selectedStage;
+                const isCurrentFrontier = stage.id === gameState.unlockedStage;
+
+                const nodeBtn = document.createElement('button');
+                nodeBtn.style.left = `${stage.x}%`;
+                nodeBtn.style.top = `${stage.y}%`;
+                nodeBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none transition-transform duration-200 ${isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'}`;
+
+                nodeBtn.onclick = () => {
+                    SoundFX.click();
+                    if (!isUnlocked) {
+                        showToast(`🔒 請先完成第 ${stage.id - 1} 關「${STAGES[stage.id - 2].title}」才能解鎖喔！`);
+                        return;
+                    }
+                    gameState.selectedStage = stage.id;
+                    saveState();
+                    renderMapNodes();
+                    renderBottomCard();
+                };
+
+                // Q版小小自然探險家公仔站在當前選中關卡上方上下彈跳
+                let explorerHTML = '';
+                if (isSelected) {
+                    explorerHTML = `
+                        <div class="avatar-bounce -mb-1.5 z-20 flex flex-col items-center pointer-events-none">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-green-600 shadow-md flex items-center justify-center text-lg sm:text-xl">
+                                ${gameState.avatar}
+                            </div>
+                            <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-green-600 -mt-0.5"></div>
+                        </div>
+                    `;
+                }
+
+                // 立體圓形關卡台座樣式
+                let discClass = '';
+                let innerContent = '';
+
+                if (!isUnlocked) {
+                    discClass = 'bg-slate-300 border-slate-400 shadow-[0_4px_0_#94a3b8] text-slate-500';
+                    innerContent = `<span class="text-xs sm:text-sm">🔒</span>`;
+                } else if (stage.isBoss) {
+                    discClass = `bg-gradient-to-b from-rose-500 to-green-700 border-amber-200 shadow-[0_5px_0_#14532d] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
+                    innerContent = `<span class="text-base sm:text-lg">🍄</span>`;
+                } else if (isCleared) {
+                    discClass = 'bg-gradient-to-b from-amber-300 to-amber-500 border-white shadow-[0_4px_0_#b45309] text-white';
+                    innerContent = `<span class="font-black text-xs sm:text-sm drop-shadow">✓${stage.id}</span>`;
+                } else {
+                    discClass = `bg-gradient-to-b from-green-400 to-emerald-600 border-white shadow-[0_4px_0_#15803d] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
+                    innerContent = `<span class="font-black text-xs sm:text-sm">${stage.id}</span>`;
+                }
+
+                const starLabel = isCleared
+                    ? `<div class="mt-0.5 bg-slate-800/85 text-amber-300 text-[9px] sm:text-[10px] px-1.5 rounded-full leading-tight">${'★'.repeat(stars)}</div>`
+                    : '';
+
+                nodeBtn.innerHTML = `
+                    ${explorerHTML}
+                    <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full border-[3px] flex items-center justify-center ${discClass}">
+                        ${innerContent}
+                    </div>
+                    ${starLabel}
+                `;
+
+                container.appendChild(nodeBtn);
+            });
+        }
+
+        function renderBottomCard() {
+            const stage = STAGES.find(s => s.id === gameState.selectedStage) || STAGES[0];
+            const stars = gameState.stageStars[stage.id] || 0;
+
+            const iconEl = document.getElementById('cardStageIcon');
+            iconEl.className = `w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${stage.color} text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0`;
+            iconEl.textContent = stage.icon;
+
+            document.getElementById('cardStageBadge').textContent = stage.isBoss ? '最終 BOSS 決戰' : `第 ${stage.id} 關`;
+            document.getElementById('cardStageStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('cardStageTitle').textContent = stage.title;
+            document.getElementById('cardStageDesc').textContent = stage.unit;
+        }
+
+        // ==========================================
+        // 5. 闖關答題互動邏輯、錯題重練模式、漂浮加分與彩帶特效
+        // ==========================================
+        let currentQuiz = {
+            stage: null,
+            questionsList: [],
+            isWrongRetryMode: false,
+            qIndex: 0,
+            hearts: 3,
+            combo: 0,
+            correctCount: 0,
+            scoreEarned: 0,
+            coinsEarned: 0,
+            answered: false
+        };
+
+        function triggerFloatingScore(pts, coins, combo) {
+            const layer = document.getElementById('floatingScoreLayer');
+            const badge = document.createElement('div');
+            badge.className = 'score-pop-anim absolute top-1/3 left-1/2 bg-amber-400 text-slate-900 font-black text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg border-2 border-white whitespace-nowrap';
+            const comboText = combo >= 2 ? ` (${combo}連勝加成!)` : '';
+            badge.textContent = `⭐ +${pts} 分${comboText}  🪙 +${coins} 金幣`;
+            layer.appendChild(badge);
+            setTimeout(() => badge.remove(), 1100);
+        }
+
+        function triggerConfetti() {
+            const layer = document.getElementById('confettiLayer');
+            layer.innerHTML = '';
+            const colors = ['#f59e0b', '#22c55e', '#ef4444', '#3b82f6', '#ec4899', '#a855f7'];
+            for (let i = 0; i < 30; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDelay = `${Math.random() * 0.45}s`;
+                layer.appendChild(piece);
+            }
+        }
+
+        function startSelectedStage() {
+            SoundFX.click();
+            const stage = STAGES.find(s => s.id === gameState.selectedStage);
+            if (!stage) return;
+
+            currentQuiz = {
+                stage: stage,
+                questionsList: stage.questions,
+                isWrongRetryMode: false,
+                qIndex: 0,
+                hearts: 3,
+                combo: 0,
+                correctCount: 0,
+                scoreEarned: 0,
+                coinsEarned: 0,
+                answered: false
+            };
+
+            document.getElementById('quizStageName').textContent = stage.title;
+            const bossBanner = document.getElementById('bossBanner');
+            if (stage.isBoss) {
+                bossBanner.classList.remove('hidden');
+                updateBossHP();
+            } else {
+                bossBanner.classList.add('hidden');
+            }
+
+            document.getElementById('quizModal').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // 錯題本「一鍵重練」啟動
+        function startWrongBookPractice() {
+            if (gameState.wrongQuestions.length === 0) return;
+            SoundFX.click();
+            closeModal('wrongBookModal');
+
+            // 從完整題庫中比對找出對應的完整題目物件
+            const retryList = [];
+            gameState.wrongQuestions.forEach(wq => {
+                for (const st of STAGES) {
+                    const found = st.questions.find(q => q.text === wq.text);
+                    if (found) {
+                        retryList.push(found);
+                        break;
+                    }
+                }
+            });
+
+            if (retryList.length === 0) return;
+
+            currentQuiz = {
+                stage: { id: 0, title: "錯題複習特訓營", isBoss: false },
+                questionsList: retryList,
+                isWrongRetryMode: true,
+                qIndex: 0,
+                hearts: 3,
+                combo: 0,
+                correctCount: 0,
+                scoreEarned: 0,
+                coinsEarned: 0,
+                answered: false
+            };
+
+            document.getElementById('quizStageName').textContent = "📕 錯題特訓營";
+            document.getElementById('bossBanner').classList.add('hidden');
+            document.getElementById('quizModal').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function updateBossHP() {
+            const totalQ = currentQuiz.questionsList.length;
+            const remaining = Math.max(0, totalQ - currentQuiz.correctCount);
+            const hp = remaining * 100;
+            const maxHp = totalQ * 100;
+            document.getElementById('bossHpText').textContent = `${hp} / ${maxHp}`;
+            document.getElementById('bossHpBar').style.width = `${(hp / maxHp) * 100}%`;
+        }
+
+        function renderQuestion() {
+            const { questionsList, qIndex, hearts, combo } = currentQuiz;
+            const q = questionsList[qIndex];
+            const total = questionsList.length;
+            currentQuiz.answered = false;
+
+            document.getElementById('quizQuestionCounter').textContent = `第 ${qIndex + 1} / ${total} 題`;
+            document.getElementById('quizProgressBar').style.width = `${((qIndex + 1) / total) * 100}%`;
+            document.getElementById('quizHearts').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(3 - hearts);
+
+            const comboBadge = document.getElementById('quizComboBadge');
+            if (combo >= 2) {
+                comboBadge.textContent = `🔥 ${combo}連勝!`;
+                comboBadge.classList.remove('hidden');
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+
+            document.getElementById('questionTopicTag').textContent = q.topic;
+            document.getElementById('questionText').innerHTML = q.text;
+            document.getElementById('hintText').innerHTML = q.hint;
+            document.getElementById('hintBox').classList.add('hidden');
+            document.getElementById('feedbackBox').classList.add('hidden');
+
+            const svgBox = document.getElementById('questionSvgBox');
+            if (q.svg) {
+                svgBox.innerHTML = q.svg;
+                svgBox.classList.remove('hidden');
+            } else {
+                svgBox.classList.add('hidden');
+                svgBox.innerHTML = '';
+            }
+
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn btn-3d bg-white hover:bg-green-50 border-2 border-slate-200 hover:border-green-400 rounded-2xl p-3.5 text-left flex items-center gap-3 shadow-sm transition';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-green-100 text-green-800 font-black flex items-center justify-center shrink-0 text-sm">${labels[idx]}</span>
+                    <span class="font-bold text-slate-800 text-sm sm:text-base">${optText}</span>
+                `;
+                btn.onclick = () => handleAnswer(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleHintBox() {
+            SoundFX.click();
+            const hintBox = document.getElementById('hintBox');
+            const wasHidden = hintBox.classList.contains('hidden');
+            hintBox.classList.toggle('hidden');
+            if (wasHidden) {
+                gameState.hintsUsed = (gameState.hintsUsed || 0) + 1;
+                saveState();
+                renderHUD();
+            }
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (currentQuiz.answered) return;
+            currentQuiz.answered = true;
+
+            const q = currentQuiz.questionsList[currentQuiz.qIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-300');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            });
+
+            const fbBox = document.getElementById('feedbackBox');
+            const fbTitle = document.getElementById('feedbackTitle');
+            const fbPoints = document.getElementById('feedbackPoints');
+            const fbExp = document.getElementById('feedbackExplanation');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                SoundFX.correct();
+                currentQuiz.combo++;
+                currentQuiz.correctCount++;
+                gameState.correctTotal++;
+
+                if (currentQuiz.combo > (gameState.maxCombo || 0)) {
+                    gameState.maxCombo = currentQuiz.combo;
+                }
+
+                // 連勝 Combo 倍率計算
+                const comboBonus = currentQuiz.combo >= 2 ? Math.min(45, (currentQuiz.combo - 1) * 15) : 0;
+                const pts = 30 + comboBonus;
+                const coins = 8 + (currentQuiz.stage.isBoss ? 7 : 0);
+
+                currentQuiz.scoreEarned += pts;
+                currentQuiz.coinsEarned += coins;
+                gameState.score += pts;
+                gameState.coins += coins;
+
+                triggerFloatingScore(pts, coins, currentQuiz.combo);
+
+                // 若在錯題特訓營答對，自動從錯題本移除
+                if (currentQuiz.isWrongRetryMode) {
+                    gameState.wrongQuestions = gameState.wrongQuestions.filter(w => w.text !== q.text);
+                }
+
+                if (currentQuiz.stage.isBoss) {
+                    updateBossHP();
+                    const bossSprite = document.getElementById('bossSprite');
+                    bossSprite.classList.add('shake-anim');
+                    setTimeout(() => bossSprite.classList.remove('shake-anim'), 500);
+                }
+
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                fbTitle.innerHTML = `<span class="text-emerald-700">${currentQuiz.stage.isBoss ? '💥 暴擊命中叢林蘑菇王！' : '🎉 答對了！小小科學家真厲害！'}</span>`;
+                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
+                fbPoints.textContent = `+${pts} 積分  +${coins} 金幣`;
+            } else {
+                SoundFX.wrong();
+                currentQuiz.combo = 0;
+                currentQuiz.hearts = Math.max(0, currentQuiz.hearts - 1);
+                document.getElementById('quizHearts').textContent = '❤️'.repeat(currentQuiz.hearts) + '🖤'.repeat(3 - currentQuiz.hearts);
+
+                const quizCard = document.getElementById('quizCard');
+                quizCard.classList.add('shake-anim');
+                setTimeout(() => quizCard.classList.remove('shake-anim'), 500);
+
+                // 自動收錄進錯題本
+                const exists = gameState.wrongQuestions.some(w => w.text === q.text);
+                if (!exists) {
+                    gameState.wrongQuestions.unshift({
+                        stageTitle: currentQuiz.stage.title,
+                        topic: q.topic,
+                        text: q.text,
+                        explanation: q.explanation
+                    });
+                }
+
+                fbBox.classList.add('bg-rose-50', 'border-rose-300');
+                fbTitle.innerHTML = `<span class="text-rose-700">💡 再接再厲！已收錄至錯題本</span>`;
+                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-200 text-rose-900';
+                fbPoints.textContent = `生命 -1`;
+            }
+
+            fbExp.innerHTML = `<b>【科學原理解析】</b>${q.explanation}`;
+
+            const nextBtn = document.getElementById('nextQuestionBtn');
+            const isLast = currentQuiz.qIndex >= currentQuiz.questionsList.length - 1;
+            if (currentQuiz.hearts <= 0) {
+                nextBtn.textContent = '查看挑戰結果 ➔';
+            } else {
+                nextBtn.textContent = isLast ? '完成探索結算 🏆' : '下一題 ➔';
+            }
+
+            saveState();
+            renderHUD();
+        }
+
+        function nextQuestion() {
+            SoundFX.click();
+            const isLast = currentQuiz.qIndex >= currentQuiz.questionsList.length - 1;
+            if (currentQuiz.hearts <= 0 || isLast) {
+                finishStage();
+            } else {
+                currentQuiz.qIndex++;
+                renderQuestion();
+            }
+        }
+
+        function exitQuiz() {
+            SoundFX.click();
+            document.getElementById('quizModal').classList.add('hidden');
+            renderAll();
+        }
+
+        function finishStage() {
+            document.getElementById('quizModal').classList.add('hidden');
+            const { stage, hearts, correctCount, scoreEarned, coinsEarned, isWrongRetryMode, questionsList } = currentQuiz;
+            const passThreshold = isWrongRetryMode ? 1 : 3;
+            const passed = hearts > 0 && correctCount >= passThreshold;
+
+            const resultModal = document.getElementById('resultModal');
+            const unlockMsg = document.getElementById('resultUnlockMsg');
+            const nextStageBtn = document.getElementById('resultNextStageBtn');
+            const certBox = document.getElementById('doctorCertificate');
+
+            if (passed) {
+                SoundFX.victory();
+                triggerConfetti();
+                const earnedStars = hearts === 3 ? 3 : (hearts === 2 ? 2 : 1);
+
+                if (!isWrongRetryMode) {
+                    const prevStars = gameState.stageStars[stage.id] || 0;
+                    if (earnedStars > prevStars) {
+                        gameState.stageStars[stage.id] = earnedStars;
+                    }
+                }
+
+                const clearBonusCoins = stage.isBoss ? 100 : 25;
+                gameState.coins += clearBonusCoins;
+
+                let unlockedNew = false;
+                if (!isWrongRetryMode && stage.id === gameState.unlockedStage && stage.id < STAGES.length) {
+                    gameState.unlockedStage = stage.id + 1;
+                    gameState.selectedStage = stage.id + 1;
+                    unlockedNew = true;
+                }
+
+                // 擊敗最終 BOSS 頒發「四年級自然小博士」徽章與證書
+                if (stage.isBoss) {
+                    certBox.classList.remove('hidden');
+                    if (!gameState.ownedBadges.includes('b8')) {
+                        gameState.ownedBadges.push('b8');
+                        gameState.equippedBadge = '🎓';
+                    }
+                } else {
+                    certBox.classList.add('hidden');
+                }
+
+                document.getElementById('resultEmoji').textContent = stage.isBoss ? '👑' : '🎉';
+                document.getElementById('resultTitle').textContent = isWrongRetryMode ? '錯題特訓圓滿成功！' : (stage.isBoss ? '恭喜擊敗叢林智慧蘑菇王！' : '關卡探索成功！');
+                document.getElementById('resultSubtitle').textContent = `答對 ${correctCount} / ${questionsList.length} 題，科學觀察力滿分！`;
+                document.getElementById('resultStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
+                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned + clearBonusCoins}`;
+
+                if (unlockedNew) {
+                    unlockMsg.classList.remove('hidden');
+                } else {
+                    unlockMsg.classList.add('hidden');
+                }
+
+                if (!isWrongRetryMode && stage.id < STAGES.length) {
+                    nextStageBtn.classList.remove('hidden');
+                } else {
+                    nextStageBtn.classList.add('hidden');
+                }
+            } else {
+                SoundFX.wrong();
+                document.getElementById('confettiLayer').innerHTML = '';
+                certBox.classList.add('hidden');
+                document.getElementById('resultEmoji').textContent = '💪';
+                document.getElementById('resultTitle').textContent = '差一點就過關了！';
+                document.getElementById('resultSubtitle').textContent = '先去看看「實驗小抄」或「錯題本」複習一下再來挑戰吧！';
+                document.getElementById('resultStars').textContent = '☆☆☆';
+                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
+                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned}`;
+                unlockMsg.classList.add('hidden');
+                nextStageBtn.classList.add('hidden');
+            }
+
+            saveState();
+            renderAll();
+            resultModal.classList.remove('hidden');
+        }
+
+        function closeResultModal() {
+            SoundFX.click();
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+        function playNextStageFromResult() {
+            document.getElementById('resultModal').classList.add('hidden');
+            startSelectedStage();
+        }
+
+        // ==========================================
+        // 6. 五大底部功能視窗邏輯
+        // ==========================================
+        function closeModal(id) {
+            SoundFX.click();
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // 1. 每日任務
+        function openQuestModal() {
+            SoundFX.click();
+            const list = document.getElementById('questList');
+            list.innerHTML = DAILY_QUESTS.map(q => {
+                const current = Math.min(q.target, q.getProgress(gameState));
+                const isDone = current >= q.target;
+                const isClaimed = gameState.claimedQuests.includes(q.id);
+                const pct = Math.round((current / q.target) * 100);
+
+                let btnHTML = '';
+                if (isClaimed) {
+                    btnHTML = `<span class="text-xs font-black text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">已領取 ✓</span>`;
+                } else if (isDone) {
+                    btnHTML = `<button onclick="claimQuest('${q.id}')" class="btn-3d text-xs font-black bg-green-600 hover:bg-green-500 text-white px-3.5 py-2 rounded-xl shadow-[0_3px_0_#14532d] animate-pulse">領取獎勵</button>`;
+                } else {
+                    btnHTML = `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">進行中</span>`;
+                }
+
+                return `
+                    <div class="bg-green-50/70 border border-green-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-black text-slate-800 text-sm">${q.title}</div>
+                            <div class="text-xs text-green-700 font-bold mt-0.5">獎勵：🪙 +${q.rewardCoins} 金幣 ｜ ⭐ +${q.rewardScore} 積分</div>
+                            <div class="mt-2 flex items-center gap-2">
+                                <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-green-500 rounded-full" style="width: ${pct}%"></div>
+                                </div>
+                                <span class="text-[11px] font-black text-slate-600">${current}/${q.target}</span>
+                            </div>
+                        </div>
+                        <div class="shrink-0">${btnHTML}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('questModal').classList.remove('hidden');
+        }
+
+        function claimQuest(questId) {
+            const q = DAILY_QUESTS.find(item => item.id === questId);
+            if (!q || gameState.claimedQuests.includes(questId)) return;
+            SoundFX.victory();
+            gameState.claimedQuests.push(questId);
+            gameState.coins += q.rewardCoins;
+            gameState.score += q.rewardScore;
+            saveState();
+            renderHUD();
+            openQuestModal();
+            showToast(`🎉 領取任務獎勵：+${q.rewardCoins} 金幣、+${q.rewardScore} 積分！`);
+        }
+
+        // 2. 錯題本（含一鍵重練按鈕控制）
+        function openWrongBookModal() {
+            SoundFX.click();
+            const list = document.getElementById('wrongBookList');
+            const retryBtn = document.getElementById('retryAllWrongBtn');
+            const emptyHint = document.getElementById('wrongEmptyHint');
+
+            if (gameState.wrongQuestions.length === 0) {
+                retryBtn.classList.add('hidden');
+                emptyHint.classList.remove('hidden');
+                list.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <div class="text-5xl mb-2">✨</div>
+                        <div class="font-black text-base text-slate-600">太厲害了！目前沒有錯題紀錄</div>
+                        <div class="text-xs mt-1">繼續保持全對的完美實驗紀錄吧！</div>
+                    </div>
+                `;
+            } else {
+                retryBtn.classList.remove('hidden');
+                emptyHint.classList.add('hidden');
+                list.innerHTML = gameState.wrongQuestions.map((item, idx) => `
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[11px] font-black bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full">${item.stageTitle}｜${item.topic}</span>
+                            <button onclick="removeWrongItem(${idx})" class="text-xs text-emerald-600 font-bold hover:underline">✓ 我學會了</button>
+                        </div>
+                        <div class="font-bold text-slate-800 text-sm my-1.5">${item.text}</div>
+                        <div class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-rose-100 leading-relaxed">
+                            <b>解析：</b>${item.explanation}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('wrongBookModal').classList.remove('hidden');
+        }
+
+        function removeWrongItem(idx) {
+            SoundFX.correct();
+            gameState.wrongQuestions.splice(idx, 1);
+            saveState();
+            renderHUD();
+            openWrongBookModal();
+        }
+
+        function clearWrongBook() {
+            SoundFX.click();
+            gameState.wrongQuestions = [];
+            saveState();
+            renderHUD();
+            openWrongBookModal();
+        }
+
+        // 3. 實驗小抄
+        function openCheatSheetModal() {
+            SoundFX.click();
+            document.getElementById('cheatSheetModal').classList.remove('hidden');
+        }
+
+        // 4. 叢林科學扭蛋機
+        function openGachaModal() {
+            SoundFX.click();
+            renderGachaUI();
+            document.getElementById('gachaModal').classList.remove('hidden');
+        }
+
+        function renderGachaUI() {
+            document.getElementById('gachaCoinDisplay').textContent = gameState.coins;
+            document.getElementById('badgeCollectionCount').textContent = `${gameState.ownedBadges.length}/${GACHA_BADGES.length}`;
+
+            const grid = document.getElementById('badgeGrid');
+            grid.innerHTML = GACHA_BADGES.map(b => {
+                const owned = gameState.ownedBadges.includes(b.id);
+                const equipped = gameState.equippedBadge === b.icon;
+                return `
+                    <button onclick="equipBadge('${b.id}')" class="p-2 rounded-2xl border-2 flex flex-col items-center justify-center transition ${
+                        owned
+                            ? (equipped ? 'bg-green-100 border-green-500 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-green-300')
+                            : 'bg-slate-100 border-slate-200 opacity-45 cursor-not-allowed'
+                    }">
+                        <span class="text-2xl">${owned ? b.icon : '❓'}</span>
+                        <span class="text-[10px] font-black text-slate-700 mt-1 truncate w-full">${owned ? b.name : '未解鎖'}</span>
+                        ${equipped ? '<span class="text-[9px] text-green-600 font-black">裝備中</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function equipBadge(badgeId) {
+            const badge = GACHA_BADGES.find(b => b.id === badgeId);
+            if (!badge || !gameState.ownedBadges.includes(badgeId)) return;
+            SoundFX.click();
+            gameState.equippedBadge = badge.icon;
+            saveState();
+            renderHUD();
+            renderGachaUI();
+            showToast(`已裝備徽章：${badge.icon} ${badge.name}`);
+        }
+
+        function spinGacha() {
+            if (gameState.coins < 50) {
+                SoundFX.wrong();
+                showToast('🪙 叢林金幣不足 50 枚，快去闖關或領任務獎勵吧！');
+                return;
+            }
+
+            SoundFX.gacha();
+            gameState.coins -= 50;
+            saveState();
+            renderHUD();
+            renderGachaUI();
+
+            const machine = document.getElementById('gachaMachine');
+            const resText = document.getElementById('gachaResultText');
+            const spinBtn = document.getElementById('spinGachaBtn');
+
+            spinBtn.disabled = true;
+            machine.classList.add('gacha-shaking');
+            resText.textContent = '✨ 扭蛋轉動中...會開出哪個自然實驗徽章呢？';
+
+            setTimeout(() => {
+                machine.classList.remove('gacha-shaking');
+                spinBtn.disabled = false;
+
+                const unowned = GACHA_BADGES.filter(b => !gameState.ownedBadges.includes(b.id));
+                const pool = unowned.length > 0 ? unowned : GACHA_BADGES;
+                const won = pool[Math.floor(Math.random() * pool.length)];
+
+                machine.textContent = won.icon;
+                if (!gameState.ownedBadges.includes(won.id)) {
+                    gameState.ownedBadges.push(won.id);
+                    gameState.equippedBadge = won.icon;
+                    SoundFX.victory();
+                    resText.innerHTML = `🎉 獲得新徽章【${won.rarity}】<b>${won.icon} ${won.name}</b>！`;
+                } else {
+                    gameState.coins += 20;
+                    SoundFX.correct();
+                    resText.innerHTML = `抽到重複的 <b>${won.icon} ${won.name}</b>，自動兌換 20 枚金幣！`;
+                }
+
+                saveState();
+                renderHUD();
+                renderGachaUI();
+            }, 680);
+        }
+
+        // 5. 排行榜與總進度統計
+        function openRankModal() {
+            SoundFX.click();
+            const rank = getPlayerRank(gameState.score);
+            const totalStars = Object.values(gameState.stageStars).reduce((a, b) => a + b, 0);
+
+            document.getElementById('rankTitleDisplay').textContent = rank.title;
+            document.getElementById('rankScoreDisplay').textContent = `${gameState.score} 分`;
+            document.getElementById('rankStarsDisplay').textContent = `${totalStars} / 30 顆 ⭐`;
+            document.getElementById('rankClearedDisplay').textContent = `${Object.keys(gameState.stageStars).length} / 10 關`;
+
+            document.getElementById('showResetBtn').classList.remove('hidden');
+            document.getElementById('resetRealBtn').classList.add('hidden');
+            document.getElementById('rankModal').classList.remove('hidden');
+        }
+
+        function setPlayerAvatar(emoji) {
+            SoundFX.click();
+            gameState.avatar = emoji;
+            saveState();
+            renderAll();
+            showToast(`已更換探險家造型為 ${emoji}`);
+        }
+
+        function resetAllProgress() {
+            SoundFX.wrong();
+            localStorage.removeItem('explore_jungle_g4_science_v1');
+            gameState = {
+                ...DEFAULT_STATE,
+                stageStars: {},
+                wrongQuestions: [],
+                ownedBadges: ['b1'],
+                claimedQuests: []
+            };
+            saveState();
+            renderAll();
+            closeModal('rankModal');
+            showToast('🔄 已重置所有冒險進度！');
+        }
+
+        // 初始化渲染
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>

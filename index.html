@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>翰林版國小四～六年級・學習冒險群島總大廳</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #93c5fd 0%, #bae6fd 35%, #e0f2fe 70%, #f1f5f9 100%);
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        /* 雲朵飄動動畫 */
+        @keyframes floatCloud {
+            0% { transform: translateX(-25vw); }
+            100% { transform: translateX(120vw); }
+        }
+        .cloud-drift-1 { animation: floatCloud 55s linear infinite; }
+        .cloud-drift-2 { animation: floatCloud 72s linear infinite; animation-delay: -26s; }
+        .cloud-drift-3 { animation: floatCloud 62s linear infinite; animation-delay: -42s; }
+
+        /* 浮空島嶼上下懸浮動畫 */
+        @keyframes islandHoverA {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+        @keyframes islandHoverB {
+            0%, 100% { transform: translateY(-4px); }
+            50% { transform: translateY(6px); }
+        }
+        @keyframes islandHoverC {
+            0%, 100% { transform: translateY(2px); }
+            50% { transform: translateY(-8px); }
+        }
+        .hover-island-0 { animation: islandHoverA 4.6s ease-in-out infinite; }
+        .hover-island-1 { animation: islandHoverB 5.1s ease-in-out infinite; }
+        .hover-island-2 { animation: islandHoverC 4.8s ease-in-out infinite; }
+
+        /* 選中島嶼柔和光暈脈衝 */
+        @keyframes activeAura {
+            0%, 100% { filter: drop-shadow(0 18px 24px rgba(14, 165, 233, 0.35)); }
+            50% { filter: drop-shadow(0 24px 34px rgba(245, 158, 11, 0.55)); }
+        }
+        .selected-island-glow {
+            animation: activeAura 2.4s ease-in-out infinite;
+        }
+
+        /* Q版探險家公仔跳動揮手 */
+        @keyframes mascotBounce {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            40% { transform: translateY(-16px) scale(0.94, 1.06); }
+            60% { transform: translateY(-16px) scale(1.03, 0.97); }
+            85% { transform: translateY(2px) scale(1.06, 0.92); }
+        }
+        .mascot-jump {
+            animation: mascotBounce 1.25s ease-in-out infinite;
+        }
+
+        /* 漂浮星星粒子 */
+        @keyframes starBurst {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25); }
+        }
+        .star-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: starBurst 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 3D 遊戲立體按鈕 */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* 隱藏滾動條 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 10px; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between select-none">
+
+    <!-- ==================== 背景藍天白雲與立體棉花糖雲海 ==================== -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- 晴空柔光 -->
+        <div class="absolute -top-16 right-10 w-64 h-64 bg-amber-200/45 rounded-full blur-3xl"></div>
+        <div class="absolute top-16 left-1/2 -translate-x-1/2 w-[94vw] h-[50vh] bg-white/40 rounded-full blur-3xl"></div>
+
+        <!-- 飄動棉花糖雲朵 SVG -->
+        <svg class="absolute top-[11%] left-0 w-48 h-24 opacity-90 cloud-drift-1" viewBox="0 0 200 100">
+            <path d="M35,80 Q15,80 15,62 Q15,45 33,43 Q40,20 68,20 Q92,20 102,38 Q112,30 128,32 Q148,35 150,55 Q172,56 172,70 Q172,82 152,82 Z" fill="#ffffff"/>
+            <path d="M25,80 Q152,82 165,74 Q155,86 35,85 Z" fill="#dbeafe"/>
+        </svg>
+        <svg class="absolute top-[27%] left-0 w-60 h-28 opacity-80 cloud-drift-2" viewBox="0 0 200 100">
+            <path d="M30,82 Q12,82 12,65 Q12,48 30,46 Q38,22 66,22 Q90,22 100,40 Q112,32 130,34 Q150,37 152,57 Q175,58 175,72 Q175,84 155,84 Z" fill="#ffffff"/>
+        </svg>
+        <svg class="absolute bottom-[26%] left-0 w-64 h-32 opacity-90 cloud-drift-3" viewBox="0 0 220 110">
+            <path d="M35,90 Q14,90 14,70 Q14,50 35,48 Q45,22 76,22 Q104,22 115,42 Q128,33 148,36 Q170,39 172,62 Q198,63 198,78 Q198,92 175,92 Z" fill="#ffffff"/>
+        </svg>
+
+        <!-- 遠景角落棉花糖雲團（仿參考圖立體圓雲） -->
+        <div class="absolute top-6 right-[14%] w-24 h-12 bg-white/90 rounded-full shadow-sm hidden sm:block"></div>
+        <div class="absolute -bottom-8 -left-10 w-64 h-32 bg-white/95 rounded-full"></div>
+        <div class="absolute -bottom-10 left-1/4 w-80 h-36 bg-white/95 rounded-full"></div>
+        <div class="absolute -bottom-8 right-1/4 w-72 h-32 bg-white/95 rounded-full"></div>
+        <div class="absolute -bottom-10 -right-10 w-64 h-36 bg-white/95 rounded-full"></div>
+    </div>
+
+    <!-- ==================== 頂部狀態列 & 年級切換膠囊導覽列 ==================== -->
+    <header class="relative z-20 px-3 pt-2.5 sm:px-6 sm:pt-3.5 flex flex-col gap-2 pointer-events-none">
+        <div class="max-w-6xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
+            <!-- 左側：可愛玩家頭像（可點擊編輯暱稱與頭像）、總冒險等級與總經驗條 -->
+            <button onclick="openProfileModal()" class="flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-white hover:scale-[1.02] transition text-left">
+                <div id="hudAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow-inner border-2 border-white shrink-0">
+                    🧒
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="hudNickname" class="font-black text-slate-800 text-xs sm:text-sm truncate max-w-[95px] sm:max-w-[130px]">群島小勇者</span>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md font-bold">✎</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="hudLevelText" class="text-[11px] font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded-md">Lv.1 群島探險家</span>
+                        <div class="w-12 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="hudExpBar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-500" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </button>
+
+            <!-- 右側：跨島嶼加總的「總積分」、「總金幣」與音效開關 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- 總積分 (仿參考圖深色圓角膠囊) -->
+                <div class="flex items-center gap-1.5 bg-slate-800/90 text-white px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md border border-slate-600/60" title="全群島累積總積分">
+                    <span class="text-xs sm:text-sm text-amber-400">⚔️</span>
+                    <span id="hudTotalScore" class="font-black text-xs sm:text-base tracking-wide">0</span>
+                </div>
+
+                <!-- 總金幣 (仿參考圖白色圓角膠囊) -->
+                <div class="flex items-center gap-1.5 bg-white/95 text-slate-800 px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md border-2 border-amber-200" title="全群島累積總金幣">
+                    <span class="text-xs sm:text-sm">🪙</span>
+                    <span id="hudTotalCoins" class="font-black text-xs sm:text-base text-amber-600">0</span>
+                </div>
+
+                <!-- 音效與BGM開關按鈕 -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 shadow-md border-2 border-white flex items-center justify-center text-base sm:text-lg hover:bg-slate-50 active:scale-95 transition" title="切換音效與背景音樂">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 中央年級切換膠囊導覽列（四年級 / 五年級 / 六年級 + 🗺️ 9座群島全覽） -->
+        <div class="max-w-5xl w-full mx-auto flex flex-col items-center gap-1 pointer-events-auto">
+            <div class="bg-white/90 backdrop-blur-md p-1 rounded-full shadow-md border border-white flex items-center gap-1 sm:gap-1.5">
+                <button onclick="switchGradeTab(4)" id="tabGrade4" class="grade-tab px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-black transition">
+                    四年級
+                </button>
+                <button onclick="switchGradeTab(5)" id="tabGrade5" class="grade-tab px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-black transition">
+                    五年級
+                </button>
+                <button onclick="switchGradeTab(6)" id="tabGrade6" class="grade-tab px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-black transition">
+                    六年級
+                </button>
+                <button onclick="switchGradeTab('all')" id="tabGradeAll" class="grade-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition flex items-center gap-1">
+                    <span>🗺️</span>
+                    <span>9座群島全覽</span>
+                </button>
+            </div>
+
+            <div class="text-[11px] sm:text-xs font-bold text-slate-600/90 flex items-center gap-2">
+                <span id="subHintText">左右滑動或點擊島嶼切換 • 翰林版國小上學期期末進度</span>
+                <span class="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">
+                    全群島通關 <span id="hudTotalCleared">0/90</span> 關
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 中央 3D 等距浮空島嶼群舞台 ==================== -->
+    <main id="archipelagoViewport" class="relative z-10 flex-1 w-full max-w-6xl mx-auto flex items-center justify-center px-2 overflow-hidden">
+        
+        <!-- 單一年級三島模式（左：寶島城堡社會、中：探險叢林自然、右：數字火山數學） -->
+        <div id="threeIslandsStage" class="relative w-full h-full max-h-[520px] flex items-center justify-center">
+            <!-- 由 JS 動態渲染當前選定年級的 3 座 3D 等距浮空島嶼 -->
+        </div>
+
+        <!-- 9座群島全覽模式（一次俯瞰四、五、六年級共 9 座浮空島嶼網格） -->
+        <div id="allNineIslandsStage" class="hidden w-full h-full overflow-y-auto py-2 px-1 sm:px-4">
+            <div id="nineIslandsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-5xl mx-auto pb-4">
+                <!-- 由 JS 動態填充 9 座島嶼縮圖卡片 -->
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 底部島嶼白色資訊卡片 & 五大圓角導覽列 ==================== -->
+    <footer class="relative z-20 px-3 pb-3 sm:px-6 sm:pb-4 flex flex-col gap-2.5 max-w-2xl w-full mx-auto">
+        
+        <!-- 底部懸浮白色資訊卡片（仿參考圖「文字森林 -> 進入」卡片） -->
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 sm:p-4 shadow-xl border-2 border-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <!-- 科目彩色圖示方塊 -->
+                <div id="cardSubjectIcon" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-green-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
+                    🍄
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="cardGradeTag" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">五年級・自然</span>
+                        <span id="cardProgressStats" class="text-xs font-black text-amber-600">已通關 0/10 關 ｜ ★ 0</span>
+                    </div>
+                    <h2 id="cardIslandTitle" class="font-black text-slate-800 text-base sm:text-lg truncate mt-0.5">探險叢林・五年級自然冒險島</h2>
+                    <p id="cardIslandDesc" class="text-xs text-slate-500 truncate">翰林五上：第三單元「神奇的水溶液」、第四單元「力與運動」</p>
+                    <!-- 通關進度條 -->
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+                        <div id="cardProgressBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-500 rounded-full" style="width: 5%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側按鈕組：進入（主按鈕）+ 新分頁開啟小按鈕 -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="launchSelectedIsland(true)" class="btn-3d w-10 h-11 sm:w-11 sm:h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-black flex items-center justify-center text-sm shadow-sm border border-slate-200" title="在新分頁開啟遊戲">
+                    ↗
+                </button>
+                <button onclick="launchSelectedIsland(false)" class="btn-3d bg-gradient-to-b from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-sm sm:text-base px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-[0_4px_0_#9f1239] flex items-center gap-1">
+                    <span>進入</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 底部白色圓角導覽列（每日任務、錯題總覽、徽章圖鑑、群島排行、連結設定） -->
+        <nav class="bg-white/95 backdrop-blur-md rounded-2xl px-1.5 py-2 shadow-lg border border-white grid grid-cols-5 gap-1 text-center">
+            <button onclick="openQuestModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
+                <span class="text-xl">📅</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">每日任務</span>
+                <span id="questDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-rose-500 rounded-full animate-ping"></span>
+            </button>
+
+            <button onclick="openWrongSummaryModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
+                <span class="text-xl">📕</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">錯題總覽</span>
+                <span id="wrongTotalBadge" class="hidden absolute top-0.5 right-3 sm:right-5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">0</span>
+            </button>
+
+            <button onclick="openBadgesModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
+                <span class="text-xl">🎒</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">徽章圖鑑</span>
+            </button>
+
+            <button onclick="openLeaderboardModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
+                <span class="text-xl">🏆</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">群島排行</span>
+            </button>
+
+            <button onclick="openSettingsModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
+                <span class="text-xl">⚙️</span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">連結設定</span>
+            </button>
+        </nav>
+    </footer>
+
+    <!-- ==================== 玩家頭像與暱稱設定視窗 ==================== -->
+    <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-sky-200 p-5 text-center">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-black text-lg text-slate-800">🧑‍🚀 群島探險家個人檔案</h3>
+                <button onclick="closeModal('profileModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+            </div>
+
+            <div class="text-xs font-bold text-slate-500 mb-2">選擇你的冒險代表頭像</div>
+            <div class="flex justify-center gap-2.5 mb-4">
+                <button onclick="selectHubAvatar('🧒')" class="w-11 h-11 rounded-2xl bg-amber-100 hover:bg-amber-200 text-2xl border-2 border-amber-300">🧒</button>
+                <button onclick="selectHubAvatar('👧')" class="w-11 h-11 rounded-2xl bg-pink-100 hover:bg-pink-200 text-2xl border-2 border-pink-300">👧</button>
+                <button onclick="selectHubAvatar('🧑‍🔬')" class="w-11 h-11 rounded-2xl bg-sky-100 hover:bg-sky-200 text-2xl border-2 border-sky-300">🧑‍🔬</button>
+                <button onclick="selectHubAvatar('🦊')" class="w-11 h-11 rounded-2xl bg-orange-100 hover:bg-orange-200 text-2xl border-2 border-orange-300">🦊</button>
+                <button onclick="selectHubAvatar('🦉')" class="w-11 h-11 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-2xl border-2 border-indigo-300">🦉</button>
+            </div>
+
+            <div class="text-left mb-4">
+                <label class="text-xs font-black text-slate-600 block mb-1">輸入探險家暱稱（自動儲存）</label>
+                <div class="flex gap-2">
+                    <input id="nicknameInput" type="text" maxlength="12" placeholder="例如：五年甲班小宇" class="flex-1 px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold text-slate-800 text-sm">
+                    <button onclick="saveNickname()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-black text-sm px-4 py-2 rounded-xl shadow-[0_3px_0_#0369a1]">
+                        儲存
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 text-xs space-y-1.5 text-left">
+                <div class="flex justify-between"><span class="text-slate-500 font-bold">目前群島總等級</span><span id="modalRankTitle" class="font-black text-indigo-600">Lv.1 群島探險家</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-bold">9 座島嶼加總積分</span><span id="modalTotalScore" class="font-black text-slate-800">0 分</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-bold">9 座島嶼加總金幣</span><span id="modalTotalCoins" class="font-black text-amber-600">0 枚</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-bold">已收集小博士證書</span><span id="modalDiplomaCount" class="font-black text-rose-600">0 / 9 張</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 📅 每日任務視窗 ==================== -->
+    <div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[85dvh] overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📅</span>
+                    <h3 class="font-black text-lg">跨科每日冒險任務</h3>
+                </div>
+                <button onclick="closeModal('questModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="questList" class="p-4 overflow-y-auto space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 📕 錯題總覽視窗 ==================== -->
+    <div id="wrongSummaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-rose-200 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-rose-500 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📕</span>
+                    <h3 class="font-black text-lg">全群島各科錯題總覽</h3>
+                </div>
+                <button onclick="closeModal('wrongSummaryModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="wrongSummaryList" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+            <div class="p-3 bg-slate-50 border-t text-xs text-slate-500 font-bold text-center">
+                點擊右側「前往島嶼複習」可直接進入該科目島嶼重練錯題！
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 🎒 徽章圖鑑與小博士證書牆視窗 ==================== -->
+    <div id="badgesModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-purple-200 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🎒</span>
+                    <h3 class="font-black text-lg">群島榮譽證書與扭蛋徽章總覽</h3>
+                </div>
+                <button onclick="closeModal('badgesModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="badgesSummaryContent" class="p-4 overflow-y-auto flex-1 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 🏆 群島排行視窗 ==================== -->
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-4 border-sky-200 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-gradient-to-r from-sky-600 to-blue-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏆</span>
+                    <h3 class="font-black text-lg">全群島積分統計與榮譽榜</h3>
+                </div>
+                <button onclick="closeModal('leaderboardModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div id="leaderboardContent" class="p-4 overflow-y-auto flex-1 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ==================== ⚙️ 連結設定視窗（自訂 9 個 HTML 檔名） ==================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-slate-300 flex flex-col max-h-[88dvh] overflow-hidden">
+            <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">⚙️</span>
+                    <h3 class="font-black text-lg">9 座闖關島檔案連結路徑設定</h3>
+                </div>
+                <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs sm:text-sm" id="fileSettingsList">
+                <!-- 由 JS 動態生成 9 個檔名輸入框 -->
+            </div>
+            <div class="p-3 bg-slate-50 border-t flex justify-between items-center gap-2">
+                <button onclick="resetDefaultFilePaths()" class="text-xs font-bold text-slate-500 hover:text-rose-600 underline px-2 py-1">
+                    ↺ 一鍵恢復預設檔名
+                </button>
+                <button onclick="saveCustomFilePaths()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow-[0_3px_0_#065f46]">
+                    ✓ 儲存檔案路徑設定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頂部通知橫幅 Toast -->
+    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-300">
+        提示訊息
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. Web Audio API 音效合成器 + 背景音樂
+        // ==========================================
+        const SoundFX = {
+            ctx: null,
+            muted: false,
+            bgmTimer: null,
+            bgmStep: 0,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type, duration, delay = 0, vol = 0.13) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            },
+            click() {
+                this.startBgmIfNeeded();
+                this.playTone(660, 'sine', 0.08, 0, 0.11);
+            },
+            selectIsland() {
+                this.startBgmIfNeeded();
+                this.playTone(523.25, 'triangle', 0.09, 0, 0.14);
+                this.playTone(783.99, 'triangle', 0.14, 0.06, 0.16);
+            },
+            launch() {
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.16, i * 0.07, 0.18));
+            },
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.2, i * 0.1, 0.18));
+            },
+            startBgmIfNeeded() {
+                if (this.muted || this.bgmTimer) return;
+                const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392.00];
+                this.bgmTimer = setInterval(() => {
+                    if (this.muted) return;
+                    const freq = melody[this.bgmStep % melody.length];
+                    this.playTone(freq, 'sine', 0.28, 0, 0.022);
+                    this.bgmStep++;
+                }, 680);
+            },
+            stopBgm() {
+                if (this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
+        };
+
+        function toggleSound() {
+            SoundFX.muted = !SoundFX.muted;
+            document.getElementById('soundToggleBtn').textContent = SoundFX.muted ? '🔇' : '🔊';
+            if (SoundFX.muted) {
+                SoundFX.stopBgm();
+            } else {
+                SoundFX.click();
+                showToast('🎵 已開啟音效與背景音樂');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        // 點擊島嶼時噴發漂浮星星粒子特效
+        function spawnStarParticles(clientX, clientY) {
+            const emojis = ['⭐', '✨', '🌟', '💫'];
+            for (let i = 0; i < 8; i++) {
+                const el = document.createElement('div');
+                el.className = 'star-particle text-base sm:text-lg';
+                el.textContent = emojis[i % emojis.length];
+                const angle = (Math.PI * 2 * i) / 8;
+                const dist = 42 + Math.random() * 35;
+                el.style.left = `${clientX}px`;
+                el.style.top = `${clientY}px`;
+                el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                el.style.setProperty('--ty', `${Math.sin(angle) * dist - 15}px`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 820);
+            }
+        }
+
+        // ==========================================
+        // 2. 9 座浮空島嶼完整資料庫與 localStorage 對應鍵值
+        // ==========================================
+        const ISLANDS_DATA = [
+            // ---------- 四年級 ----------
+            {
+                id: 'g4_social',
+                grade: 4,
+                subject: '社會',
+                islandName: '寶島城堡',
+                fullTitle: '寶島城堡・四年級家鄉探索篇',
+                desc: '翰林四上：地圖與五大地形、傳統建築與飲食、信仰與祭典、產業轉型與交通',
+                defaultFile: 'formosa_castle_g4_social.html',
+                storageKeys: ['formosa_castle_g4_v1'],
+                icon: '🏡',
+                gradient: 'from-amber-400 to-orange-500',
+                pillBorder: 'border-amber-400',
+                subjectColor: 'text-amber-600',
+                diplomaName: '四年級社會小博士',
+                landmarkType: 'castle_g4'
+            },
+            {
+                id: 'g4_science',
+                grade: 4,
+                subject: '自然',
+                islandName: '探險叢林',
+                fullTitle: '探險叢林・四年級自然冒險島',
+                desc: '翰林四上：第三單元「物質變變變」、第四單元「聲光世界真有趣」',
+                defaultFile: 'explore_jungle_g4_science.html',
+                storageKeys: ['explore_jungle_g4_science_v1'],
+                icon: '🍄',
+                gradient: 'from-emerald-400 to-green-600',
+                pillBorder: 'border-emerald-500',
+                subjectColor: 'text-emerald-600',
+                diplomaName: '四年級自然小博士',
+                landmarkType: 'jungle_g4'
+            },
+            {
+                id: 'g4_math',
+                grade: 4,
+                subject: '數學',
+                islandName: '數字火山',
+                fullTitle: '數字火山・四年級數學冒險島',
+                desc: '翰林四上：分數與同分母加減、四則運算、二位小數、公里與公尺',
+                defaultFile: 'math_volcano_g4.html',
+                storageKeys: ['math_volcano_g4_v1'],
+                icon: '🌋',
+                gradient: 'from-sky-400 to-blue-600',
+                pillBorder: 'border-sky-400',
+                subjectColor: 'text-sky-600',
+                diplomaName: '四年級數學小博士',
+                landmarkType: 'volcano_g4'
+            },
+
+            // ---------- 五年級 ----------
+            {
+                id: 'g5_social',
+                grade: 5,
+                subject: '社會',
+                islandName: '寶島城堡',
+                fullTitle: '寶島城堡・五年級台灣歷史篇',
+                desc: '翰林五上：台灣環境、史前文化、荷西時期、鄭氏時期、清領前期',
+                defaultFile: 'formosa_castle_social.html',
+                storageKeys: ['formosa_castle_g5_v1'],
+                icon: '🏰',
+                gradient: 'from-amber-400 to-orange-500',
+                pillBorder: 'border-amber-400',
+                subjectColor: 'text-amber-600',
+                diplomaName: '五年級社會小博士',
+                landmarkType: 'castle_g5'
+            },
+            {
+                id: 'g5_science',
+                grade: 5,
+                subject: '自然',
+                islandName: '探險叢林',
+                fullTitle: '探險叢林・五年級自然冒險島',
+                desc: '翰林五上：第三單元「神奇的水溶液」、第四單元「力與運動」',
+                defaultFile: 'explore_jungle_g5_science.html',
+                storageKeys: ['hanlin_g5_science_v1'],
+                icon: '🧪',
+                gradient: 'from-emerald-400 to-green-600',
+                pillBorder: 'border-emerald-500',
+                subjectColor: 'text-emerald-600',
+                diplomaName: '五年級自然小博士',
+                landmarkType: 'jungle_g5'
+            },
+            {
+                id: 'g5_math',
+                grade: 5,
+                subject: '數學',
+                islandName: '數字火山',
+                fullTitle: '數字火山・五年級數學冒險島',
+                desc: '翰林五上：異分母分數、面積、時間乘除、小數與四則、線對稱',
+                defaultFile: 'math_volcano_island.html',
+                storageKeys: ['math_volcano_g5_v1'],
+                icon: '🌋',
+                gradient: 'from-sky-400 to-blue-600',
+                pillBorder: 'border-sky-400',
+                subjectColor: 'text-sky-600',
+                diplomaName: '五年級數學小博士',
+                landmarkType: 'volcano_g5'
+            },
+
+            // ---------- 六年級 ----------
+            {
+                id: 'g6_social',
+                grade: 6,
+                subject: '社會',
+                islandName: '寶島城堡',
+                fullTitle: '寶島城堡・六年級憲政經濟篇',
+                desc: '翰林六上：憲法與權利義務、五權與選舉、消費與消保法、生產供需與理財貿易',
+                defaultFile: 'formosa_castle_g6_social.html',
+                storageKeys: ['formosa_castle_g6_v1'],
+                icon: '🏛️',
+                gradient: 'from-amber-400 to-orange-500',
+                pillBorder: 'border-amber-400',
+                subjectColor: 'text-amber-600',
+                diplomaName: '六年級社會小博士',
+                landmarkType: 'castle_g6'
+            },
+            {
+                id: 'g6_science',
+                grade: 6,
+                subject: '自然',
+                islandName: '探險叢林',
+                fullTitle: '探險叢林・六年級自然冒險島',
+                desc: '翰林六上：第三單元「發現大地的奧祕」、第四單元「電磁與生活」',
+                defaultFile: 'explore_jungle_g6_science.html',
+                storageKeys: ['explore_jungle_g6_science_save_v1'],
+                icon: '⚡',
+                gradient: 'from-emerald-400 to-green-600',
+                pillBorder: 'border-emerald-500',
+                subjectColor: 'text-emerald-600',
+                diplomaName: '六年級自然小博士',
+                landmarkType: 'jungle_g6'
+            },
+            {
+                id: 'g6_math',
+                grade: 6,
+                subject: '數學',
+                islandName: '數字火山',
+                fullTitle: '數字火山・六年級數學冒險島',
+                desc: '翰林六上：圓周長與扇形弧長、圓與扇形面積、比與比值、速率',
+                defaultFile: 'math_volcano_g6.html',
+                storageKeys: ['math_volcano_g6_v1'],
+                icon: '🌋',
+                gradient: 'from-sky-400 to-blue-600',
+                pillBorder: 'border-sky-400',
+                subjectColor: 'text-sky-600',
+                diplomaName: '六年級數學小博士',
+                landmarkType: 'volcano_g6'
+            }
+        ];
+
+        // 總大廳自身狀態儲存鍵
+        const HUB_STORAGE_KEY = 'hanlin_archipelago_hub_v1';
+
+        const DEFAULT_HUB_STATE = {
+            avatar: '🧒',
+            nickname: '群島小勇者',
+            activeGrade: 5, // 預設顯示五年級三島
+            selectedIslandId: 'g5_science', // 預設焦點在中央探險叢林
+            customPaths: {},
+            claimedHubQuests: [],
+            bonusScore: 0,
+            bonusCoins: 0
+        };
+
+        let hubState = loadHubState();
+
+        function loadHubState() {
+            try {
+                const raw = localStorage.getItem(HUB_STORAGE_KEY);
+                if (raw) return { ...DEFAULT_HUB_STATE, ...JSON.parse(raw) };
+            } catch (e) {
+                console.warn('讀取總大廳存檔失敗', e);
+            }
+            return { ...DEFAULT_HUB_STATE };
+        }
+
+        function saveHubState() {
+            try {
+                localStorage.setItem(HUB_STORAGE_KEY, JSON.stringify(hubState));
+            } catch (e) {
+                console.warn('儲存總大廳存檔失敗', e);
+            }
+        }
+
+        // ==========================================
+        // 3. 即時彙整 9 座島嶼 localStorage 遊戲進度
+        // ==========================================
+        function readIslandProgress(island) {
+            let data = null;
+            for (const key of island.storageKeys) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw) {
+                        data = JSON.parse(raw);
+                        break;
+                    }
+                } catch (e) {}
+            }
+
+            if (!data) {
+                return {
+                    score: 0,
+                    coins: 0,
+                    clearedCount: 0,
+                    starsCount: 0,
+                    wrongQuestions: [],
+                    ownedBadges: [],
+                    hasDiploma: false
+                };
+            }
+
+            const stageStars = data.stageStars || {};
+            const clearedCount = Object.keys(stageStars).length;
+            const starsCount = Object.values(stageStars).reduce((a, b) => a + b, 0);
+            const hasDiploma = Boolean(stageStars[10]);
+
+            return {
+                score: Number(data.score || 0),
+                coins: Number(data.coins || 0),
+                clearedCount,
+                starsCount,
+                wrongQuestions: Array.isArray(data.wrongQuestions) ? data.wrongQuestions : [],
+                ownedBadges: Array.isArray(data.ownedBadges) ? data.ownedBadges : [],
+                hasDiploma
+            };
+        }
+
+        function getAggregatedStats() {
+            let totalScore = hubState.bonusScore || 0;
+            let totalCoins = hubState.bonusCoins || 0;
+            let totalCleared = 0;
+            let totalStars = 0;
+            let totalWrong = 0;
+            let diplomaCount = 0;
+            const perIsland = {};
+
+            ISLANDS_DATA.forEach(isl => {
+                const prog = readIslandProgress(isl);
+                perIsland[isl.id] = prog;
+                totalScore += prog.score;
+                totalCoins += prog.coins;
+                totalCleared += prog.clearedCount;
+                totalStars += prog.starsCount;
+                totalWrong += prog.wrongQuestions.length;
+                if (prog.hasDiploma) diplomaCount++;
+            });
+
+            return {
+                totalScore,
+                totalCoins,
+                totalCleared,
+                totalStars,
+                totalWrong,
+                diplomaCount,
+                perIsland
+            };
+        }
+
+        function getHubRank(totalScore) {
+            if (totalScore >= 8000) return { lv: 6, title: 'Lv.6 群島傳說大博士', pct: 100 };
+            if (totalScore >= 5000) return { lv: 5, title: 'Lv.5 全能知識領航員', pct: ((totalScore - 5000) / 3000) * 100 };
+            if (totalScore >= 2500) return { lv: 4, title: 'Lv.4 跨界冒險大師', pct: ((totalScore - 2500) / 2500) * 100 };
+            if (totalScore >= 1000) return { lv: 3, title: 'Lv.3 雲海探索高手', pct: ((totalScore - 1000) / 1500) * 100 };
+            if (totalScore >= 300)  return { lv: 2, title: 'Lv.2 見習島嶼勇者', pct: ((totalScore - 300) / 700) * 100 };
+            return { lv: 1, title: 'Lv.1 群島探險家', pct: Math.max(12, (totalScore / 300) * 100) };
+        }
+
+        // ==========================================
+        // 4. 3D 等距浮空島嶼專屬 SVG 繪製器
+        // ==========================================
+        function buildIslandSVG(island, prog) {
+            const cleared = prog.clearedCount;
+
+            // 依照科目產生專屬地標 SVG 群組
+            let landmarkSVG = '';
+            if (island.subject === '社會') {
+                // 寶島城堡（社會）：紅白雙塔城堡 + 三合院/101 + 帆船港口
+                const extraTower = island.grade === 6
+                    ? `<rect x="138" y="34" width="16" height="58" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                       <polygon points="142,34 150,34 146,16" fill="#f59e0b"/>`
+                    : `<path d="M126,68 Q144,54 162,68 L156,74 L132,74 Z" fill="#ea580c"/>
+                       <rect x="130" y="74" width="28" height="18" fill="#fef3c7"/>`;
+
+                landmarkSVG = `
+                    <!-- 紅白雙塔城堡 -->
+                    <rect x="68" y="54" width="56" height="38" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+                    <path d="M88,92 L88,72 Q96,63 104,72 L104,92 Z" fill="#92400e"/>
+                    <rect x="54" y="42" width="18" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                    <polygon points="50,42 63,20 76,42" fill="#ef4444"/>
+                    <rect x="120" y="42" width="18" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                    <polygon points="116,42 129,20 142,42" fill="#ef4444"/>
+                    ${extraTower}
+                    <!-- 港口小帆船 -->
+                    <path d="M168,125 L204,125 L198,134 L174,134 Z" fill="#b45309"/>
+                    <polygon points="186,106 202,118 186,123" fill="#ffffff"/>
+                `;
+            } else if (island.subject === '自然') {
+                // 探險叢林（自然）：巨型紅傘白點蘑菇 + 層岩瀑布 + 實驗燒瓶/磁鐵地標
+                const sciProp = island.grade === 6
+                    ? `<path d="M58,64 L58,82 Q70,94 82,82 L82,64" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+                       <text x="64" y="58" fill="#f59e0b" font-size="14" font-weight="bold">⚡</text>`
+                    : (island.grade === 5
+                        ? `<rect x="56" y="54" width="22" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                           <rect x="58" y="68" width="18" height="16" fill="#a855f7"/>`
+                        : `<polygon points="68,52 54,84 82,84" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                           <line x1="76" y1="68" x2="96" y2="62" stroke="#ef4444" stroke-width="2"/>
+                           <line x1="78" y1="74" x2="96" y2="76" stroke="#22c55e" stroke-width="2"/>`);
+
+                landmarkSVG = `
+                    ${sciProp}
+                    <!-- 巨型紅傘白點蘑菇 -->
+                    <rect x="116" y="62" width="20" height="34" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+                    <path d="M90,65 Q126,16 162,65 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                    <circle cx="110" cy="50" r="5" fill="#ffffff"/>
+                    <circle cx="127" cy="36" r="6.5" fill="#ffffff"/>
+                    <circle cx="144" cy="51" r="5" fill="#ffffff"/>
+                    <!-- 黃色小蘑菇 -->
+                    <rect x="164" y="74" width="11" height="22" rx="3" fill="#fef3c7"/>
+                    <path d="M150,76 Q169,54 188,76 Z" fill="#fbbf24"/>
+                    <!-- 瀑布水潭 -->
+                    <ellipse cx="176" cy="128" rx="28" ry="11" fill="#38bdf8" opacity="0.9"/>
+                `;
+            } else {
+                // 數字火山（數學）：立體棕紅火山口（熔岩與冒煙）+ 可愛冒險小龍 + 幾何算數積木
+                landmarkSVG = `
+                    <!-- 立體火山體 -->
+                    <polygon points="84,30 120,30 156,98 48,98" fill="#795548" stroke="#4e342e" stroke-width="1.5"/>
+                    <polygon points="102,30 120,30 156,98 102,98" fill="#5d4037"/>
+                    <ellipse cx="102" cy="30" rx="18" ry="5.5" fill="#f97316"/>
+                    <path d="M94,34 Q92,48 98,58 Q103,48 108,56 Q112,44 110,34 Z" fill="#fef08a"/>
+                    <circle cx="96" cy="16" r="5" fill="#ffffff" opacity="0.85"/>
+                    <circle cx="108" cy="9" r="7" fill="#ffffff" opacity="0.7"/>
+                    <!-- 可愛冒險小龍剪影 -->
+                    <g transform="translate(148, 52)">
+                        <circle cx="16" cy="16" r="10" fill="#ea580c"/>
+                        <polygon points="4,12 12,16 6,22" fill="#f97316"/>
+                        <polygon points="28,12 20,16 26,22" fill="#f97316"/>
+                        <circle cx="19" cy="14" r="2" fill="#ffffff"/>
+                    </g>
+                    <!-- 幾何積木 -->
+                    <rect x="56" y="78" width="16" height="16" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                    <polygon points="82,94 92,76 102,94" fill="#fbbf24"/>
+                `;
+            }
+
+            // 島嶼上的微縮關卡圓盤（仿參考圖一串可點擊的立體小圓盤）
+            const discCoords = [
+                { x: 64, y: 122 }, { x: 92, y: 132 }, { x: 122, y: 124 },
+                { x: 146, y: 112 }, { x: 116, y: 105 }, { x: 86, y: 108 }
+            ];
+            const discsSVG = discCoords.map((pt, idx) => {
+                const isDone = idx < Math.ceil(cleared / 1.7);
+                const fill = isDone ? '#fbbf24' : '#cbd5e1';
+                const stroke = isDone ? '#ffffff' : '#94a3b8';
+                return `<ellipse cx="${pt.x}" cy="${pt.y}" rx="9" ry="5.5" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+            }).join('');
+
+            return `
+                <svg class="w-full h-full overflow-visible" viewBox="0 0 240 190" preserveAspectRatio="xMidYMid meet">
+                    <!-- 浮空倒錐岩石底座 -->
+                    <polygon points="32,112 85,112 74,158 50,144" fill="#6d4c41"/>
+                    <polygon points="85,112 120,112 120,180 74,158" fill="#8d6e63"/>
+                    <polygon points="120,112 162,112 166,156 120,180" fill="#a1887f"/>
+                    <polygon points="162,112 208,112 188,146 166,156" fill="#795548"/>
+                    <!-- 懸浮碎石 -->
+                    <polygon points="62,164 70,162 66,172" fill="#795548"/>
+                    <polygon points="172,162 180,160 176,170" fill="#8d6e63"/>
+
+                    <!-- 草地立體厚度邊 -->
+                    <ellipse cx="120" cy="114" rx="92" ry="36" fill="#16a34a"/>
+                    <!-- 主草地表面 -->
+                    <ellipse cx="120" cy="109" rx="91" ry="34" fill="#86efac"/>
+                    <ellipse cx="120" cy="110" rx="78" ry="27" fill="#bbf7d0" opacity="0.65"/>
+
+                    <!-- 石階路徑與微縮關卡圓盤 -->
+                    <path d="M 64,122 Q 92,135 122,124 T 146,112 T 116,105 T 86,108" fill="none" stroke="#fef3c7" stroke-width="6" stroke-linecap="round"/>
+                    ${discsSVG}
+
+                    <!-- 專屬科目地標 -->
+                    ${landmarkSVG}
+
+                    <!-- 幾何低多邊形小樹點綴 -->
+                    <g transform="translate(36, 86)">
+                        <rect x="6" y="14" width="3" height="8" fill="#78350f"/>
+                        <polygon points="7.5,2 0,16 15,16" fill="#16a34a"/>
+                    </g>
+                    <g transform="translate(186, 84)">
+                        <rect x="6" y="14" width="3" height="8" fill="#78350f"/>
+                        <polygon points="7.5,2 0,16 15,16" fill="#22c55e"/>
+                    </g>
+                </svg>
+            `;
+        }
+
+        // ==========================================
+        // 5. 渲染主舞台（三島模式 & 9座群島全覽模式）
+        // ==========================================
+        function renderAll() {
+            const stats = getAggregatedStats();
+            renderHUD(stats);
+            renderGradeTabs();
+            renderStageArea(stats);
+            renderBottomCard(stats);
+        }
+
+        function renderHUD(stats) {
+            const rank = getHubRank(stats.totalScore);
+            document.getElementById('hudAvatar').textContent = hubState.avatar;
+            document.getElementById('hudNickname').textContent = hubState.nickname;
+            document.getElementById('hudLevelText').textContent = rank.title;
+            document.getElementById('hudExpBar').style.width = `${Math.min(100, rank.pct)}%`;
+            document.getElementById('hudTotalScore').textContent = stats.totalScore;
+            document.getElementById('hudTotalCoins').textContent = stats.totalCoins;
+            document.getElementById('hudTotalCleared').textContent = `${stats.totalCleared}/90`;
+
+            // 錯題總數徽章
+            const wrongBadge = document.getElementById('wrongTotalBadge');
+            if (stats.totalWrong > 0) {
+                wrongBadge.textContent = stats.totalWrong;
+                wrongBadge.classList.remove('hidden');
+            } else {
+                wrongBadge.classList.add('hidden');
+            }
+
+            // 任務可領取提示紅點
+            const hasClaimable = HUB_QUESTS.some(q => !hubState.claimedHubQuests.includes(q.id) && q.getProgress(stats) >= q.target);
+            const questDot = document.getElementById('questDot');
+            if (hasClaimable) {
+                questDot.classList.remove('hidden');
+            } else {
+                questDot.classList.add('hidden');
+            }
+        }
+
+        function renderGradeTabs() {
+            const tabs = [
+                { id: 'tabGrade4', val: 4 },
+                { id: 'tabGrade5', val: 5 },
+                { id: 'tabGrade6', val: 6 },
+                { id: 'tabGradeAll', val: 'all' }
+            ];
+            tabs.forEach(t => {
+                const el = document.getElementById(t.id);
+                const active = hubState.activeGrade === t.val;
+                if (active) {
+                    el.className = 'grade-tab px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-slate-800 text-white shadow-sm transition';
+                } else {
+                    el.className = 'grade-tab px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+                }
+            });
+        }
+
+        function switchGradeTab(gradeVal) {
+            SoundFX.click();
+            hubState.activeGrade = gradeVal;
+
+            // 若切換到某個具體年級，自動將選中島嶼切換為該年級的對應科目（預設自然或維持同科）
+            if (gradeVal !== 'all') {
+                const currentIsland = ISLANDS_DATA.find(i => i.id === hubState.selectedIslandId);
+                const sameSubject = ISLANDS_DATA.find(i => i.grade === gradeVal && i.subject === (currentIsland ? currentIsland.subject : '自然'));
+                if (sameSubject) {
+                    hubState.selectedIslandId = sameSubject.id;
+                }
+            }
+
+            saveHubState();
+            renderAll();
+        }
+
+        function selectIsland(islandId, event) {
+            const wasAlreadySelected = hubState.selectedIslandId === islandId;
+            SoundFX.selectIsland();
+            if (event) {
+                spawnStarParticles(event.clientX, event.clientY);
+            }
+
+            hubState.selectedIslandId = islandId;
+            const target = ISLANDS_DATA.find(i => i.id === islandId);
+            if (target && hubState.activeGrade !== 'all') {
+                hubState.activeGrade = target.grade;
+            }
+            saveHubState();
+            renderAll();
+
+            // 若在 9 座群島全覽模式下再次點擊已選中島嶼，直接進入遊戲
+            if (wasAlreadySelected && hubState.activeGrade === 'all') {
+                launchSelectedIsland(false);
+            }
+        }
+
+        function renderStageArea(stats) {
+            const threeStage = document.getElementById('threeIslandsStage');
+            const allStage = document.getElementById('allNineIslandsStage');
+
+            if (hubState.activeGrade === 'all') {
+                threeStage.classList.add('hidden');
+                allStage.classList.remove('hidden');
+                renderNineIslandsOverview(stats);
+                return;
+            }
+
+            allStage.classList.add('hidden');
+            threeStage.classList.remove('hidden');
+
+            // 取得當前選定年級的 3 座島嶼（順序：社會在左、自然在中前、數學在右）
+            const gradeIslands = ISLANDS_DATA.filter(i => i.grade === hubState.activeGrade);
+
+            // 三島在舞台上的相對位置與比例配置（仿參考圖立體景深感）
+            const slotStyles = [
+                // 0: 左側 寶島城堡（社會）
+                'left-[2%] sm:left-[4%] top-[16%] sm:top-[14%] w-[44%] sm:w-[35%] max-w-[270px]',
+                // 1: 中央前方 探險叢林（自然）
+                'left-1/2 -translate-x-1/2 bottom-[4%] sm:bottom-[6%] w-[52%] sm:w-[41%] max-w-[320px]',
+                // 2: 右側 數字火山（數學）
+                'right-[2%] sm:right-[4%] top-[16%] sm:top-[14%] w-[44%] sm:w-[35%] max-w-[270px]'
+            ];
+
+            threeStage.innerHTML = gradeIslands.map((isl, idx) => {
+                const prog = stats.perIsland[isl.id];
+                const isSelected = isl.id === hubState.selectedIslandId;
+
+                // Q版探險家公仔站在當前選中島嶼中央揮手跳動
+                const mascotHTML = isSelected ? `
+                    <div class="mascot-jump absolute top-[28%] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-none">
+                        <div class="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap">
+                            嗨！點「進入」出發
+                        </div>
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border-[3px] border-rose-500 shadow-lg flex items-center justify-center text-xl sm:text-2xl">
+                            ${hubState.avatar}
+                        </div>
+                    </div>
+                ` : '';
+
+                return `
+                    <div onclick="selectIsland('${isl.id}', event)"
+                         class="absolute ${slotStyles[idx]} hover-island-${idx} cursor-pointer transition-all duration-300 flex flex-col items-center ${
+                             isSelected ? 'scale-105 sm:scale-110 z-20 selected-island-glow' : 'scale-95 opacity-95 hover:scale-100 z-10'
+                         }">
+                        
+                        <!-- 島嶼上方懸浮名稱膠囊牌 + 科目字牌（高度還原參考圖） -->
+                        <div class="relative z-20 -mb-3 sm:-mb-4 flex flex-col items-center pointer-events-none">
+                            <div class="bg-white/95 border-[3px] ${isl.pillBorder} px-3.5 py-1 sm:px-5 sm:py-1.5 rounded-full shadow-md">
+                                <span class="font-black text-slate-800 text-sm sm:text-lg md:text-xl tracking-wider whitespace-nowrap">
+                                    ${isl.islandName}
+                                </span>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-black ${isl.subjectColor} bg-white/85 px-2 py-0.5 rounded-full mt-0.5 shadow-sm">
+                                ${isl.grade}年級・${isl.subject}
+                            </span>
+                        </div>
+
+                        <!-- 3D 等距浮空島 SVG -->
+                        <div class="relative w-full aspect-[240/190]">
+                            ${mascotHTML}
+                            ${buildIslandSVG(isl, prog)}
+                        </div>
+
+                        <!-- 島嶼下方即時進度小膠囊 -->
+                        <div class="-mt-2 z-20 bg-slate-800/85 text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1.5 pointer-events-none">
+                            <span>已通關 ${prog.clearedCount}/10 關</span>
+                            <span class="text-amber-300">★ ${prog.starsCount}</span>
+                            ${prog.hasDiploma ? '<span>🎓</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderNineIslandsOverview(stats) {
+            const grid = document.getElementById('nineIslandsGrid');
+            grid.innerHTML = ISLANDS_DATA.map(isl => {
+                const prog = stats.perIsland[isl.id];
+                const isSelected = isl.id === hubState.selectedIslandId;
+                return `
+                    <div onclick="selectIsland('${isl.id}', event)"
+                         class="bg-white/90 backdrop-blur-md rounded-3xl p-3 shadow-md border-2 cursor-pointer transition hover:scale-[1.02] flex flex-col items-center ${
+                             isSelected ? 'border-rose-500 ring-2 ring-rose-300 bg-white' : 'border-white'
+                         }">
+                        <div class="w-full flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${isl.grade}年級・${isl.subject}</span>
+                            <span class="text-xs font-black text-amber-500">★ ${prog.starsCount}/30</span>
+                        </div>
+                        <div class="w-36 h-28">
+                            ${buildIslandSVG(isl, prog)}
+                        </div>
+                        <div class="font-black text-slate-800 text-sm mt-1">${isl.islandName}</div>
+                        <div class="text-[11px] text-slate-500 font-bold">已通關 ${prog.clearedCount}/10 關 • ${prog.score} 分</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBottomCard(stats) {
+            const isl = ISLANDS_DATA.find(i => i.id === hubState.selectedIslandId) || ISLANDS_DATA[4];
+            const prog = stats.perIsland[isl.id];
+
+            const iconEl = document.getElementById('cardSubjectIcon');
+            iconEl.className = `w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${isl.gradient} text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0`;
+            iconEl.textContent = isl.icon;
+
+            document.getElementById('cardGradeTag').textContent = `${isl.grade}年級・${isl.subject}`;
+            document.getElementById('cardProgressStats').textContent = `已通關 ${prog.clearedCount}/10 關 ｜ ★ ${prog.starsCount} 顆星`;
+            document.getElementById('cardIslandTitle').textContent = isl.fullTitle;
+            document.getElementById('cardIslandDesc').textContent = isl.desc;
+
+            const pct = Math.max(4, Math.round((prog.clearedCount / 10) * 100));
+            document.getElementById('cardProgressBar').style.width = `${pct}%`;
+        }
+
+        // ==========================================
+        // 6. 跳轉進入對應的 .html 闖關遊戲頁面
+        // ==========================================
+        function getResolvedFilePath(island) {
+            return (hubState.customPaths && hubState.customPaths[island.id]) || island.defaultFile;
+        }
+
+        function launchSelectedIsland(openInNewTab = false) {
+            const isl = ISLANDS_DATA.find(i => i.id === hubState.selectedIslandId);
+            if (!isl) return;
+
+            SoundFX.launch();
+            const targetUrl = getResolvedFilePath(isl);
+            showToast(`🚀 正在前往「${isl.fullTitle}」...`);
+
+            setTimeout(() => {
+                if (openInNewTab) {
+                    window.open(targetUrl, '_blank');
+                } else {
+                    window.location.href = targetUrl;
+                }
+            }, 220);
+        }
+
+        // ==========================================
+        // 7. 鍵盤左右鍵與觸控滑動切換島嶼支援
+        // ==========================================
+        function cycleIslandInCurrentGrade(dir) {
+            const pool = hubState.activeGrade === 'all'
+                ? ISLANDS_DATA
+                : ISLANDS_DATA.filter(i => i.grade === hubState.activeGrade);
+            const curIdx = pool.findIndex(i => i.id === hubState.selectedIslandId);
+            const nextIdx = (curIdx + dir + pool.length) % pool.length;
+            SoundFX.selectIsland();
+            hubState.selectedIslandId = pool[nextIdx].id;
+            saveHubState();
+            renderAll();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') cycleIslandInCurrentGrade(-1);
+            if (e.key === 'ArrowRight') cycleIslandInCurrentGrade(1);
+            if (e.key === 'Enter' && document.querySelectorAll('.fixed.z-50:not(.hidden)').length === 0) {
+                launchSelectedIsland(false);
+            }
+        });
+
+        let touchStartX = 0;
+        const viewportEl = document.getElementById('archipelagoViewport');
+        viewportEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        viewportEl.addEventListener('touchend', (e) => {
+            const diffX = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diffX) > 48) {
+                cycleIslandInCurrentGrade(diffX < 0 ? 1 : -1);
+            }
+        }, { passive: true });
+
+        // ==========================================
+        // 8. 頂部個人檔案與底部五大功能視窗邏輯
+        // ==========================================
+        function closeModal(id) {
+            SoundFX.click();
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // 個人檔案設定
+        function openProfileModal() {
+            SoundFX.click();
+            const stats = getAggregatedStats();
+            const rank = getHubRank(stats.totalScore);
+            document.getElementById('nicknameInput').value = hubState.nickname;
+            document.getElementById('modalRankTitle').textContent = rank.title;
+            document.getElementById('modalTotalScore').textContent = `${stats.totalScore} 分`;
+            document.getElementById('modalTotalCoins').textContent = `${stats.totalCoins} 枚`;
+            document.getElementById('modalDiplomaCount').textContent = `${stats.diplomaCount} / 9 張`;
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function selectHubAvatar(emoji) {
+            SoundFX.click();
+            hubState.avatar = emoji;
+            saveHubState();
+            renderAll();
+            showToast(`已更換頭像為 ${emoji}`);
+        }
+
+        function saveNickname() {
+            SoundFX.click();
+            const val = document.getElementById('nicknameInput').value.trim();
+            hubState.nickname = val || '群島小勇者';
+            saveHubState();
+            renderAll();
+            closeModal('profileModal');
+            showToast(`✅ 已儲存暱稱：${hubState.nickname}`);
+        }
+
+        // 1. 📅 跨科每日任務
+        const HUB_QUESTS = [
+            {
+                id: 'hq1',
+                title: '初出茅廬：任意通關 1 座島嶼中的第 1 關',
+                target: 1,
+                getProgress: s => s.totalCleared,
+                rewardCoins: 30,
+                rewardScore: 100
+            },
+            {
+                id: 'hq2',
+                title: '自然探索者：在任意「探險叢林」自然島通關至少 2 關',
+                target: 2,
+                getProgress: s => (s.perIsland.g4_science.clearedCount + s.perIsland.g5_science.clearedCount + s.perIsland.g6_science.clearedCount),
+                rewardCoins: 50,
+                rewardScore: 150
+            },
+            {
+                id: 'hq3',
+                title: '人文與算數兼備：全群島累積獲得 500 積分以上',
+                target: 500,
+                getProgress: s => s.totalScore,
+                rewardCoins: 60,
+                rewardScore: 200
+            },
+            {
+                id: 'hq4',
+                title: '小博士榮耀：取得任意 1 張各科「小博士證書」（通關第10關）',
+                target: 1,
+                getProgress: s => s.diplomaCount,
+                rewardCoins: 100,
+                rewardScore: 300
+            }
+        ];
+
+        function openQuestModal() {
+            SoundFX.click();
+            const stats = getAggregatedStats();
+            const list = document.getElementById('questList');
+            list.innerHTML = HUB_QUESTS.map(q => {
+                const cur = Math.min(q.target, q.getProgress(stats));
+                const done = cur >= q.target;
+                const claimed = hubState.claimedHubQuests.includes(q.id);
+                const pct = Math.round((cur / q.target) * 100);
+
+                let btnHTML = '';
+                if (claimed) {
+                    btnHTML = `<span class="text-xs font-black text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">已領取 ✓</span>`;
+                } else if (done) {
+                    btnHTML = `<button onclick="claimHubQuest('${q.id}')" class="btn-3d text-xs font-black bg-amber-500 hover:bg-amber-400 text-white px-3.5 py-2 rounded-xl shadow-[0_3px_0_#b45309] animate-pulse">領取獎勵</button>`;
+                } else {
+                    btnHTML = `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">進行中</span>`;
+                }
+
+                return `
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-black text-slate-800 text-sm">${q.title}</div>
+                            <div class="text-xs text-amber-700 font-bold mt-0.5">獎勵：🪙 +${q.rewardCoins} 金幣 ｜ ⚔️ +${q.rewardScore} 積分</div>
+                            <div class="mt-2 flex items-center gap-2">
+                                <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                                </div>
+                                <span class="text-[11px] font-black text-slate-600">${cur}/${q.target}</span>
+                            </div>
+                        </div>
+                        <div class="shrink-0">${btnHTML}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('questModal').classList.remove('hidden');
+        }
+
+        function claimHubQuest(qid) {
+            const q = HUB_QUESTS.find(item => item.id === qid);
+            if (!q || hubState.claimedHubQuests.includes(qid)) return;
+            SoundFX.victory();
+            hubState.claimedHubQuests.push(qid);
+            hubState.bonusCoins = (hubState.bonusCoins || 0) + q.rewardCoins;
+            hubState.bonusScore = (hubState.bonusScore || 0) + q.rewardScore;
+            saveHubState();
+            renderAll();
+            openQuestModal();
+            showToast(`🎉 領取任務獎勵：+${q.rewardCoins} 金幣、+${q.rewardScore} 積分！`);
+        }
+
+        // 2. 📕 錯題總覽
+        function openWrongSummaryModal() {
+            SoundFX.click();
+            const stats = getAggregatedStats();
+            const list = document.getElementById('wrongSummaryList');
+
+            const islandsWithWrong = ISLANDS_DATA.filter(isl => stats.perIsland[isl.id].wrongQuestions.length > 0);
+
+            if (islandsWithWrong.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <div class="text-5xl mb-2">✨</div>
+                        <div class="font-black text-base text-slate-600">太厲害了！目前 9 座島嶼都沒有待複習的錯題</div>
+                        <div class="text-xs mt-1">快去各座島嶼挑戰更多關卡吧！</div>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = islandsWithWrong.map(isl => {
+                    const wrongs = stats.perIsland[isl.id].wrongQuestions;
+                    const sampleItems = wrongs.slice(0, 3).map(w => `
+                        <div class="bg-white p-2.5 rounded-xl border border-rose-100 text-xs mt-1.5">
+                            <div class="font-bold text-slate-800">${w.text}</div>
+                            <div class="text-slate-500 mt-1"><b>解析：</b>${w.explanation}</div>
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-3.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xl">${isl.icon}</span>
+                                    <div>
+                                        <div class="font-black text-slate-800 text-sm">${isl.fullTitle}</div>
+                                        <div class="text-xs text-rose-600 font-bold">共有 ${wrongs.length} 題待複習錯題</div>
+                                    </div>
+                                </div>
+                                <button onclick="jumpToIsland('${isl.id}')" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-[0_3px_0_#9f1239] shrink-0">
+                                    前往島嶼複習 ▶
+                                </button>
+                            </div>
+                            ${sampleItems}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('wrongSummaryModal').classList.remove('hidden');
+        }
+
+        function jumpToIsland(islandId) {
+            hubState.selectedIslandId = islandId;
+            saveHubState();
+            launchSelectedIsland(false);
+        }
+
+        // 3. 🎒 徽章圖鑑與小博士證書牆
+        function openBadgesModal() {
+            SoundFX.click();
+            const stats = getAggregatedStats();
+            const content = document.getElementById('badgesSummaryContent');
+
+            const diplomasHTML = `
+                <div>
+                    <div class="text-xs font-black text-slate-600 mb-2">🏅 9 座島嶼最高榮譽「小博士證書」收集牆（${stats.diplomaCount}/9）</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${ISLANDS_DATA.map(isl => {
+                            const has = stats.perIsland[isl.id].hasDiploma;
+                            return `
+                                <div class="p-2.5 rounded-2xl border-2 text-center ${
+                                    has ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-50'
+                                }">
+                                    <div class="text-2xl">${has ? '🎓' : '🔒'}</div>
+                                    <div class="text-[11px] font-black text-slate-800 mt-1 truncate">${isl.diplomaName}</div>
+                                    <div class="text-[10px] text-slate-500">${has ? '已取得證書！' : '通關第10關解鎖'}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            const badgesPerIslandHTML = `
+                <div>
+                    <div class="text-xs font-black text-slate-600 mb-2">🥚 各座島嶼扭蛋機徽章收集數量</div>
+                    <div class="space-y-2">
+                        ${ISLANDS_DATA.map(isl => {
+                            const prog = stats.perIsland[isl.id];
+                            return `
+                                <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                    <div class="flex items-center gap-2 font-bold text-slate-700">
+                                        <span>${isl.icon}</span>
+                                        <span>${isl.grade}年級${isl.subject}（${isl.islandName}）</span>
+                                    </div>
+                                    <span class="font-black text-indigo-600">已收集 ${prog.ownedBadges.length} 款徽章</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            content.innerHTML = diplomasHTML + badgesPerIslandHTML;
+            document.getElementById('badgesModal').classList.remove('hidden');
+        }
+
+        // 4. 🏆 群島排行
+        function openLeaderboardModal() {
+            SoundFX.click();
+            const stats = getAggregatedStats();
+            const rank = getHubRank(stats.totalScore);
+            const content = document.getElementById('leaderboardContent');
+
+            const gradeTotals = [4, 5, 6].map(g => {
+                const gIslands = ISLANDS_DATA.filter(i => i.grade === g);
+                const gScore = gIslands.reduce((sum, i) => sum + stats.perIsland[i.id].score, 0);
+                const gCleared = gIslands.reduce((sum, i) => sum + stats.perIsland[i.id].clearedCount, 0);
+                return { grade: g, score: gScore, cleared: gCleared };
+            });
+
+            content.innerHTML = `
+                <div class="bg-gradient-to-r from-sky-50 to-indigo-50 p-4 rounded-2xl border-2 border-sky-200 text-center">
+                    <div class="text-xs font-black text-sky-700">我的群島總冒險稱號</div>
+                    <div class="text-xl font-black text-slate-800 my-1">${hubState.avatar} ${hubState.nickname} • ${rank.title}</div>
+                    <div class="flex justify-center gap-4 text-xs font-black mt-2">
+                        <span class="bg-white px-3 py-1 rounded-full text-indigo-600 shadow-sm">⚔️ 總積分 ${stats.totalScore}</span>
+                        <span class="bg-white px-3 py-1 rounded-full text-amber-600 shadow-sm">🪙 總金幣 ${stats.totalCoins}</span>
+                        <span class="bg-white px-3 py-1 rounded-full text-emerald-600 shadow-sm">🚩 通關 ${stats.totalCleared}/90</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-black text-slate-600 mb-2">📊 各年級學習成就分佈</div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        ${gradeTotals.map(gt => `
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                                <div class="text-xs font-black text-slate-500">${gt.grade} 年級群島</div>
+                                <div class="text-base font-black text-sky-700 mt-1">${gt.score} 分</div>
+                                <div class="text-[11px] font-bold text-emerald-600 mt-0.5">通關 ${gt.cleared}/30 關</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-black text-slate-600 mb-2">🏝️ 9 座島嶼個別積分榜</div>
+                    <div class="space-y-1.5">
+                        ${ISLANDS_DATA.map(isl => {
+                            const prog = stats.perIsland[isl.id];
+                            return `
+                                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                    <div class="flex items-center gap-2 font-bold text-slate-800">
+                                        <span>${isl.icon}</span>
+                                        <span>${isl.fullTitle}</span>
+                                    </div>
+                                    <div class="font-black text-slate-700 shrink-0">
+                                        ${prog.score} 分 <span class="text-amber-500 ml-1">★${prog.starsCount}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+        }
+
+        // 5. ⚙️ 連結設定（自訂與測試 9 個 HTML 檔案路徑）
+        function openSettingsModal() {
+            SoundFX.click();
+            const list = document.getElementById('fileSettingsList');
+            list.innerHTML = ISLANDS_DATA.map(isl => {
+                const curVal = getResolvedFilePath(isl);
+                return `
+                    <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="font-bold text-slate-800 text-xs shrink-0">
+                            <span>${isl.icon} ${isl.grade}年級${isl.subject}</span>
+                            <span class="text-slate-400 block text-[10px]">${isl.islandName}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-1">
+                            <input id="pathInput_${isl.id}" type="text" value="${curVal}" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono text-slate-700 bg-white focus:border-sky-400 focus:outline-none">
+                            <a href="${curVal}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-black text-[11px] shrink-0">
+                                測試↗
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function saveCustomFilePaths() {
+            SoundFX.click();
+            const updated = {};
+            ISLANDS_DATA.forEach(isl => {
+                const input = document.getElementById(`pathInput_${isl.id}`);
+                if (input && input.value.trim()) {
+                    updated[isl.id] = input.value.trim();
+                }
+            });
+            hubState.customPaths = updated;
+            saveHubState();
+            closeModal('settingsModal');
+            showToast('✅ 已儲存 9 座島嶼檔案連結設定！');
+        }
+
+        function resetDefaultFilePaths() {
+            SoundFX.click();
+            hubState.customPaths = {};
+            saveHubState();
+            openSettingsModal();
+            showToast('↺ 已恢復全部預設 .html 檔名！');
+        }
+
+        // 初始化總大廳渲染
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
