@@ -1,2162 +1,843 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>寶島城堡・六年級進階篇（翰林版國小六年級社會）</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        body {
-            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: linear-gradient(180deg, #a5f3fc 0%, #e0f2fe 45%, #fef3c7 85%, #fde68a 100%);
-            height: 100dvh;
-            width: 100vw;
-        }
-
-        /* 雲朵飄動動畫 */
-        @keyframes floatCloud {
-            0% { transform: translateX(-20vw); }
-            100% { transform: translateX(115vw); }
-        }
-        .cloud-drift-1 { animation: floatCloud 50s linear infinite; }
-        .cloud-drift-2 { animation: floatCloud 66s linear infinite; animation-delay: -22s; }
-        .cloud-drift-3 { animation: floatCloud 56s linear infinite; animation-delay: -36s; }
-
-        /* 浮空島嶼緩慢上下懸浮 */
-        @keyframes islandHover {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-        }
-        .island-float {
-            animation: islandHover 4.6s ease-in-out infinite;
-        }
-        .island-float-delay {
-            animation: islandHover 5.3s ease-in-out infinite;
-            animation-delay: -2.1s;
-        }
-
-        /* 小探險家公仔跳動 */
-        @keyframes bounceExplorer {
-            0%, 100% { transform: translateY(0) scale(1, 1); }
-            40% { transform: translateY(-14px) scale(0.94, 1.06); }
-            60% { transform: translateY(-14px) scale(1.03, 0.97); }
-            85% { transform: translateY(2px) scale(1.07, 0.91); }
-        }
-        .avatar-bounce {
-            animation: bounceExplorer 1.25s ease-in-out infinite;
-        }
-
-        /* 當前可挑戰關卡發光脈衝環 */
-        @keyframes pulseIndigoRing {
-            0% { transform: scale(0.95); opacity: 0.95; }
-            75% { transform: scale(1.42); opacity: 0; }
-            100% { transform: scale(1.42); opacity: 0; }
-        }
-        .node-pulse::before {
-            content: '';
-            position: absolute;
-            inset: -6px;
-            border-radius: 9999px;
-            border: 4px solid #6366f1;
-            animation: pulseIndigoRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-            pointer-events: none;
-        }
-
-        /* BOSS 呼吸與受傷震動 */
-        @keyframes bossIdle {
-            0%, 100% { transform: scale(1) translateY(0); }
-            50% { transform: scale(1.06) translateY(-3px); }
-        }
-        .boss-idle {
-            animation: bossIdle 2.5s ease-in-out infinite;
-        }
-        @keyframes shakeHit {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-10px) rotate(-3deg); }
-            40% { transform: translateX(10px) rotate(3deg); }
-            60% { transform: translateX(-6px); }
-            80% { transform: translateX(6px); }
-        }
-        .shake-anim {
-            animation: shakeHit 0.45s ease-in-out;
-        }
-
-        /* 漂浮加分動畫 */
-        @keyframes floatScorePop {
-            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
-            50% { opacity: 1; transform: translate(-50%, -26px) scale(1.1); }
-            100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
-        }
-        .score-pop-anim {
-            animation: floatScorePop 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* 扭蛋搖晃 */
-        @keyframes gachaShake {
-            0%, 100% { transform: rotate(0deg) scale(1); }
-            20% { transform: rotate(-16deg) scale(1.08); }
-            40% { transform: rotate(16deg) scale(1.08); }
-            60% { transform: rotate(-12deg) scale(1.05); }
-            80% { transform: rotate(12deg) scale(1.05); }
-        }
-        .gacha-shaking {
-            animation: gachaShake 0.65s ease-in-out;
-        }
-
-        /* 3D 遊戲立體按鈕 */
-        .btn-3d {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-
-        /* 滾動條美化 */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 10px; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>寶島城堡・六年級社會進階島</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+  body {
+    font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    overflow-x: hidden;
+  }
+  .btn-3d {
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+  }
+  .btn-3d:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+  }
+  .btn-3d:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22);
+  }
+  @keyframes floatIsland {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  .island-float {
+    animation: floatIsland 4.2s ease-in-out infinite;
+  }
+  @keyframes hopHero {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-10px) scale(1.06); }
+  }
+  .hero-hop {
+    animation: hopHero 1.1s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.8)); }
+    50% { filter: drop-shadow(0 0 12px rgba(250, 204, 21, 1)); }
+  }
+  .node-active {
+    animation: pulseGlow 1.6s infinite;
+  }
+  .option-card {
+    transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .option-card:hover:not(:disabled) {
+    transform: translateX(4px);
+  }
+</style>
 </head>
-<body class="relative flex flex-col justify-between select-none">
+<body class="min-h-screen bg-gradient-to-b from-indigo-100 via-sky-50 to-amber-100 text-slate-800 pb-24">
 
-    <!-- ==================== 背景天空與飄動雲海 ==================== -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <!-- 晴空柔光 -->
-        <div class="absolute -top-12 right-8 w-56 h-56 bg-amber-200/50 rounded-full blur-3xl"></div>
-        <div class="absolute top-16 left-1/2 -translate-x-1/2 w-[92vw] h-[45vh] bg-white/45 rounded-full blur-3xl"></div>
-
-        <!-- 飄動雲朵 SVG -->
-        <svg class="absolute top-[11%] left-0 w-44 h-24 opacity-85 cloud-drift-1" viewBox="0 0 200 100">
-            <path d="M35,80 Q15,80 15,62 Q15,45 33,43 Q40,20 68,20 Q92,20 102,38 Q112,30 128,32 Q148,35 150,55 Q172,56 172,70 Q172,82 152,82 Z" fill="#ffffff"/>
-            <path d="M25,80 Q152,82 165,74 Q155,86 35,85 Z" fill="#e0e7ff"/>
-        </svg>
-        <svg class="absolute top-[29%] left-0 w-56 h-28 opacity-80 cloud-drift-2" viewBox="0 0 200 100">
-            <path d="M30,82 Q12,82 12,65 Q12,48 30,46 Q38,22 66,22 Q90,22 100,40 Q112,32 130,34 Q150,37 152,57 Q175,58 175,72 Q175,84 155,84 Z" fill="#ffffff"/>
-        </svg>
-        <svg class="absolute bottom-[25%] left-0 w-64 h-32 opacity-90 cloud-drift-3" viewBox="0 0 220 110">
-            <path d="M35,90 Q14,90 14,70 Q14,50 35,48 Q45,22 76,22 Q104,22 115,42 Q128,33 148,36 Q170,39 172,62 Q198,63 198,78 Q198,92 175,92 Z" fill="#ffffff"/>
-        </svg>
-
-        <!-- 底部雲層裝飾 -->
-        <div class="absolute -bottom-8 -left-10 w-64 h-32 bg-white/90 rounded-full blur-sm"></div>
-        <div class="absolute -bottom-10 left-1/4 w-80 h-36 bg-white/95 rounded-full"></div>
-        <div class="absolute -bottom-8 right-1/4 w-72 h-32 bg-white/90 rounded-full"></div>
-        <div class="absolute -bottom-10 -right-10 w-64 h-36 bg-white/95 rounded-full"></div>
+<!-- Top HUD -->
+<header class="sticky top-0 z-30 px-3 pt-3 pb-2 pointer-events-none">
+  <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+      <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-indigo-300 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
+        <span>🏝️</span>
+        <span class="hidden sm:inline">返回群島總大廳</span>
+        <span class="sm:hidden">總大廳</span>
+      </a>
+      <button onclick="openProfileModal()" class="btn-3d bg-white/95 border-2 border-indigo-300 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-2 min-w-0">
+        <span id="hudAvatar" class="text-xl sm:text-2xl">🧭</span>
+        <div class="text-left min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="hudName" class="font-black text-xs sm:text-sm truncate max-w-[82px] sm:max-w-[120px]">冒險小勇者</span>
+            <span id="hudBadge" class="text-sm" title="裝備徽章"></span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+            <span class="bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-md">Lv.<span id="hudLevel">1</span></span>
+            <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="hudExpBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+      </button>
     </div>
 
-    <!-- ==================== 頂部 HUD 狀態欄 ==================== -->
-    <header class="relative z-20 px-3 pt-2.5 sm:px-6 sm:pt-3.5 flex flex-col gap-2 pointer-events-none">
-        <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
-            <!-- 左側：公民小探險家頭像、等級徽章與經驗條 -->
-            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-indigo-200 hover:bg-indigo-50 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
-                    <span>🏝️</span>
-                    <span class="hidden sm:inline">返回群島總大廳</span>
-                    <span class="sm:hidden">總大廳</span>
-                </a>
-                <button onclick="openRankModal()" class="flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-indigo-200 hover:scale-[1.02] transition text-left">
-                <div id="hudAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-indigo-400 to-sky-500 flex items-center justify-center text-2xl shadow-inner border-2 border-white shrink-0">
-                    🧑‍🎓
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-black text-slate-800 text-sm sm:text-base truncate">小小公民代表</span>
-                        <span id="hudBadgeIcon" class="text-sm" title="目前裝備徽章">⚖️</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span id="hudLevelText" class="text-[11px] sm:text-xs font-black text-indigo-800 bg-indigo-100 px-1.5 py-0.5 rounded-md">Lv.1 憲法見習生</span>
-                        <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
-                            <div id="hudExpBar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-500" style="width: 15%"></div>
-                        </div>
-                    </div>
-                </div>
-            </button>
-            </div>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="bg-white/95 border-2 border-amber-300 px-2.5 py-1.5 rounded-2xl shadow flex items-center gap-1 text-xs sm:text-sm font-black text-amber-700">
+        <span>⭐</span><span id="hudScore">0</span>
+      </div>
+      <div class="bg-white/95 border-2 border-yellow-300 px-2.5 py-1.5 rounded-2xl shadow flex items-center gap-1 text-xs sm:text-sm font-black text-yellow-700">
+        <span>🪙</span><span id="hudCoins">0</span>
+      </div>
+      <button onclick="toggleSound()" id="soundBtn" class="btn-3d bg-white/95 border-2 border-slate-200 p-2 rounded-2xl shadow text-sm sm:text-base" title="音效開關">🔊</button>
+    </div>
+  </div>
+</header>
 
-            <!-- 右側：累積積分、寶島金幣與音效開關 -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- 累積積分 -->
-                <div class="flex items-center gap-1.5 bg-slate-800/90 text-white px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border border-slate-600/60" title="累積冒險積分">
-                    <span class="text-xs sm:text-sm">⚔️</span>
-                    <span id="hudScore" class="font-black text-xs sm:text-base tracking-wide">0</span>
-                </div>
+<!-- Title Banner -->
+<section class="max-w-5xl mx-auto px-3 pt-1 pb-2 text-center">
+  <div class="inline-flex items-center gap-2 bg-white/90 backdrop-blur border-2 border-indigo-300 px-4 py-1.5 rounded-full shadow-sm">
+    <span class="text-lg">🏛️</span>
+    <h1 class="font-black text-sm sm:text-lg text-indigo-800">寶島城堡・六年級社會進階島</h1>
+    <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">翰林版六上社會全冊精選</span>
+  </div>
+</section>
 
-                <!-- 寶島金幣 -->
-                <div class="flex items-center gap-1.5 bg-white/95 text-slate-800 px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border-2 border-amber-300" title="寶島金幣（可抽扭蛋）">
-                    <span class="text-xs sm:text-sm">🪙</span>
-                    <span id="hudCoins" class="font-black text-xs sm:text-base text-amber-600">0</span>
-                </div>
+<!-- Main Isometric Island Map -->
+<main class="max-w-5xl mx-auto px-3">
+  <div class="relative bg-white/75 backdrop-blur-md border-4 border-white rounded-3xl shadow-xl p-2 sm:p-4 overflow-hidden">
+    <!-- Decorative Clouds -->
+    <div class="pointer-events-none select-none opacity-65 text-4xl sm:text-5xl absolute top-4 left-6">☁️</div>
+    <div class="pointer-events-none select-none opacity-55 text-3xl sm:text-4xl absolute top-10 right-8">☁️</div>
+    <div class="pointer-events-none select-none opacity-50 text-4xl absolute bottom-16 left-10">☁️</div>
 
-                <!-- 音效與BGM開關按鈕 -->
-                <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 shadow-md border-2 border-indigo-200 flex items-center justify-center text-base sm:text-lg hover:bg-indigo-50 active:scale-95 transition" title="切換音效與背景音樂">
-                    🔊
-                </button>
-            </div>
-        </div>
-
-        <!-- 第二排：課程範圍標籤與征服進度 -->
-        <div class="max-w-5xl w-full mx-auto flex items-center justify-center gap-2 pointer-events-auto">
-            <div class="bg-indigo-900/90 text-indigo-50 text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
-                <span>🏛️ 六年級社會・翰林版</span>
-                <span class="text-amber-300 hidden sm:inline">（民主憲政 ➔ 經濟理財）</span>
-            </div>
-            <div class="bg-white/90 text-indigo-800 border border-indigo-300 text-xs font-black px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                <span>🚩 征服進度</span>
-                <span id="hudProgressCount">0/10</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== 中央浮空島嶼冒險地圖：「寶島城堡・六年級進階篇」 ==================== -->
-    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto flex flex-col items-center justify-center px-2 overflow-hidden">
+    <!-- Interactive Island SVG -->
+    <div class="w-full max-w-3xl mx-auto island-float">
+      <svg id="islandSvg" viewBox="0 0 800 500" class="w-full h-auto drop-shadow-xl">
         
-        <!-- 島嶼標題招牌 -->
-        <div class="relative z-20 -mb-3 sm:-mb-5 pointer-events-none flex flex-col items-center">
-            <div class="bg-white/95 border-4 border-indigo-400 px-5 py-1.5 sm:px-8 sm:py-2 rounded-full shadow-lg">
-                <h1 class="text-lg sm:text-2xl md:text-3xl font-black text-slate-800 tracking-wider flex items-center gap-2">
-                    <span>🏛️ 寶島城堡・六年級進階篇</span>
-                </h1>
-            </div>
-            <span class="text-xs sm:text-sm font-black text-indigo-700 bg-white/90 px-3 py-0.5 rounded-full mt-1 shadow-sm border border-indigo-200">
-                憲政與經濟探索島
-            </span>
+  <defs>
+    <linearGradient id="cRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="100%" stop-color="#78350f"/></linearGradient>
+    <linearGradient id="cLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#4ade80"/></linearGradient>
+  </defs>
+  <ellipse cx="400" cy="435" rx="310" ry="42" fill="rgba(217,119,6,0.16)"/>
+  <polygon points="105,310 400,455 695,310 640,395 400,485 160,395" fill="url(#cRock)"/>
+  <polygon points="105,310 400,175 695,310 400,455" fill="url(#cLand)" stroke="#16a34a" stroke-width="4"/>
+  <!-- Formosa Red-White Castle -->
+  <rect x="345" y="105" width="110" height="65" rx="6" fill="#fffbeb" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="335,105 400,65 465,105" fill="#dc2626"/>
+  <rect x="387" y="132" width="26" height="38" rx="12" fill="#991b1b"/>
+  <!-- Harbor & Boat -->
+  <ellipse cx="615" cy="340" rx="52" ry="24" fill="#38bdf8"/>
+  <polygon points="595,335 635,335 627,348 603,348" fill="#92400e"/>
+  <polygon points="615,312 615,333 633,333" fill="#ffffff"/>
+
+        <!-- Path connecting 10 nodes -->
+        <path d="M 135 375 Q 205 395 265 360 T 395 335 T 535 350 T 655 300 T 580 225 T 445 235 T 310 210 T 215 150 T 395 105"
+              fill="none" stroke="#fef3c7" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 10" opacity="0.9"/>
+        <g id="stageNodesLayer"></g>
+        <g id="heroMarker" class="hero-hop" pointer-events="none">
+          <circle cx="0" cy="-34" r="18" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+          <text id="heroSvgEmoji" x="0" y="-27" text-anchor="middle" font-size="20">🧭</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Selected Stage Action Card -->
+    <div class="max-w-2xl mx-auto mt-2 bg-white/95 border-2 border-indigo-300 rounded-2xl p-3.5 sm:p-4 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <div id="selStageBadge" class="w-12 h-12 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow">1</div>
+        <div>
+          <div class="flex items-center justify-center sm:justify-start gap-2">
+            <h2 id="selStageTitle" class="font-black text-base sm:text-lg text-slate-800">第 1 關</h2>
+            <span id="selStageStars" class="text-sm">☆☆☆</span>
+          </div>
+          <p id="selStageDesc" class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">準備好開始冒險了嗎？</p>
         </div>
+      </div>
+      <button onclick="startSelectedStage()" class="btn-3d bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-black px-6 py-3 rounded-2xl text-sm sm:text-base shadow-md w-full sm:w-auto shrink-0 flex items-center justify-center gap-2">
+        <span>⚔️</span><span>開始闖關</span>
+      </button>
+    </div>
+  </div>
+</main>
 
-        <!-- 浮空島嶼互動舞台 -->
-        <div class="relative w-full h-full max-h-[540px] flex items-center justify-center">
-            
-            <!-- 遠景左側小浮空島：天平與法典庭園 -->
-            <svg class="hidden md:block absolute left-2 top-1/4 w-44 h-44 island-float-delay pointer-events-none opacity-95" viewBox="0 0 200 200">
-                <polygon points="35,95 165,95 140,155 95,180 55,145" fill="#7c2d12"/>
-                <polygon points="35,95 95,95 95,180 55,145" fill="#5c210e"/>
-                <ellipse cx="100" cy="95" rx="68" ry="26" fill="#a7f3d0"/>
-                <ellipse cx="100" cy="92" rx="64" ry="22" fill="#34d399"/>
-                <!-- 正義天平雕塑 -->
-                <rect x="96" y="45" width="8" height="45" fill="#f59e0b"/>
-                <rect x="70" y="52" width="60" height="5" rx="2" fill="#fbbf24"/>
-                <polygon points="65,70 83,70 74,57" fill="#fef08a"/>
-                <polygon points="117,70 135,70 126,57" fill="#fef08a"/>
-            </svg>
+<!-- Bottom Navigation Dock -->
+<nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t-2 border-slate-200 px-2 py-2 shadow-lg">
+  <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1.5 text-center">
+    <button onclick="openModal('questModal')" class="btn-3d bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">📋</span>
+      <span class="text-[11px] font-black text-amber-900">每日任務</span>
+    </button>
+    <button onclick="openMistakeModal()" class="btn-3d bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl py-1.5 px-1 flex flex-col items-center relative">
+      <span class="text-lg">📕</span>
+      <span class="text-[11px] font-black text-rose-900">錯題本</span>
+      <span id="mistakeCountBadge" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
+    </button>
+    <button onclick="openModal('cheatModal')" class="btn-3d bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">📜</span>
+      <span class="text-[11px] font-black text-sky-900">重點小抄</span>
+    </button>
+    <button onclick="openGachaModal()" class="btn-3d bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">🥚</span>
+      <span class="text-[11px] font-black text-purple-900">獎勵扭蛋</span>
+    </button>
+    <button onclick="openCertModal()" class="btn-3d bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">🏆</span>
+      <span class="text-[11px] font-black text-emerald-900">榮譽證書</span>
+    </button>
+  </div>
+</nav>
 
-            <!-- 遠景右側小浮空島：國際貿易貨櫃船 -->
-            <svg class="hidden md:block absolute right-2 bottom-16 w-44 h-44 island-float pointer-events-none opacity-95" viewBox="0 0 200 200">
-                <polygon points="40,95 160,95 135,155 98,175 60,145" fill="#7c2d12"/>
-                <ellipse cx="100" cy="95" rx="64" ry="24" fill="#bae6fd"/>
-                <!-- 迷你現代貨輪 -->
-                <path d="M68,80 L132,80 L122,94 L78,94 Z" fill="#1e3a8a"/>
-                <rect x="78" y="68" width="16" height="12" fill="#ef4444"/>
-                <rect x="96" y="68" width="16" height="12" fill="#f59e0b"/>
-                <rect x="114" y="62" width="12" height="18" fill="#ffffff"/>
-            </svg>
+<!-- Quiz Modal -->
+<div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+  <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-indigo-300 overflow-hidden my-auto">
+    <!-- Quiz Header -->
+    <div class="bg-gradient-to-r from-indigo-500 to-blue-600 text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span id="quizStageTag" class="bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-black">第 1 關</span>
+        <span id="quizProgressText" class="font-black text-sm">第 1 / 5 題</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="quizComboBadge" class="hidden bg-yellow-300 text-slate-900 px-2.5 py-0.5 rounded-full text-xs font-black">🔥 連勝 x2</span>
+        <button onclick="closeQuizModal()" class="bg-white/20 hover:bg-white/30 rounded-xl px-2.5 py-1 text-xs font-black">✕ 離開</button>
+      </div>
+    </div>
 
-            <!-- 中央主島：3D等距風格現代憲政紅白城堡(總統府意象) + 台北101地標 + 紅磚文化牆 + 國際貿易貨櫃港口 -->
-            <div id="islandStage" class="relative w-full max-w-[700px] aspect-[16/11] sm:aspect-[16/10] island-float">
-                
-                <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
-                    <defs>
-                        <linearGradient id="cliffLeft6" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#9a3412"/>
-                            <stop offset="100%" stop-color="#7c2d12"/>
-                        </linearGradient>
-                        <linearGradient id="cliffRight6" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#b45309"/>
-                            <stop offset="100%" stop-color="#78350f"/>
-                        </linearGradient>
-                        <linearGradient id="islandMeadow6" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#a7f3d0"/>
-                            <stop offset="45%" stop-color="#6ee7b7"/>
-                            <stop offset="100%" stop-color="#10b981"/>
-                        </linearGradient>
-                    </defs>
-
-                    <!-- 島嶼下方立體懸浮岩壁 -->
-                    <polygon points="75,275 245,275 215,400 135,360" fill="#78350f"/>
-                    <polygon points="245,275 400,275 400,468 215,400" fill="url(#cliffLeft6)"/>
-                    <polygon points="400,275 585,275 595,395 400,468" fill="url(#cliffRight6)"/>
-                    <polygon points="585,275 725,275 660,368 595,395" fill="#92400e"/>
-                    <!-- 懸浮碎石 -->
-                    <polygon points="175,418 198,412 188,435" fill="#92400e"/>
-                    <polygon points="585,422 610,418 598,442" fill="#78350f"/>
-                    <polygon points="392,474 414,472 404,494" fill="#713f12"/>
-
-                    <!-- 島嶼草地厚度邊緣 -->
-                    <ellipse cx="400" cy="278" rx="332" ry="125" fill="#047857"/>
-                    <!-- 島嶼主草地表面 -->
-                    <ellipse cx="400" cy="266" rx="330" ry="120" fill="url(#islandMeadow6)"/>
-                    <!-- 草地內層高光 -->
-                    <ellipse cx="400" cy="268" rx="288" ry="98" fill="#d1fae5" opacity="0.5"/>
-
-                    <!-- 右下角國際貿易貨櫃港口海灣 -->
-                    <path d="M510,335 Q585,305 665,332 Q620,375 510,335 Z" fill="#0284c7" opacity="0.9"/>
-                    <!-- 港口吊車與貨櫃船 -->
-                    <g transform="translate(575, 296)">
-                        <path d="M6,38 L74,38 L64,52 L16,52 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-                        <rect x="16" y="26" width="16" height="12" fill="#ef4444"/>
-                        <rect x="33" y="26" width="16" height="12" fill="#f59e0b"/>
-                        <rect x="24" y="15" width="16" height="11" fill="#3b82f6"/>
-                        <rect x="52" y="18" width="12" height="20" fill="#ffffff"/>
-                    </g>
-
-                    <!-- 左後方：紅白相間「憲政紅磚城堡」(總統府塔樓意象) -->
-                    <g transform="translate(145, 55)">
-                        <!-- 左右兩翼紅白建築 -->
-                        <rect x="15" y="72" width="145" height="58" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
-                        <!-- 白色橫向裝飾帶 -->
-                        <rect x="15" y="86" width="145" height="7" fill="#ffffff"/>
-                        <rect x="15" y="106" width="145" height="7" fill="#ffffff"/>
-                        <!-- 中央高聳主塔樓 -->
-                        <rect x="68" y="34" width="38" height="96" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
-                        <rect x="68" y="52" width="38" height="6" fill="#ffffff"/>
-                        <rect x="68" y="72" width="38" height="6" fill="#ffffff"/>
-                        <!-- 塔頂尖閣 -->
-                        <polygon points="65,34 87,12 109,34" fill="#475569"/>
-                        <line x1="87" y1="12" x2="87" y2="2" stroke="#f59e0b" stroke-width="3"/>
-                        <!-- 拱形正門 -->
-                        <path d="M77,130 L77,104 Q87,92 97,104 L97,130 Z" fill="#fef3c7"/>
-                    </g>
-
-                    <!-- 中後方：現代經濟地標「台北101摩天大樓」 -->
-                    <g transform="translate(352, 34)">
-                        <!-- 底座 -->
-                        <polygon points="18,136 52,136 47,112 23,112" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5"/>
-                        <!-- 竹節層層向上 -->
-                        <polygon points="21,112 49,112 45,92 25,92" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
-                        <polygon points="21,92 49,92 45,72 25,72" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.5"/>
-                        <polygon points="21,72 49,72 45,52 25,52" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
-                        <polygon points="23,52 47,52 43,34 27,34" fill="#bae6fd" stroke="#0369a1" stroke-width="1.5"/>
-                        <!-- 尖塔天線 -->
-                        <rect x="33" y="10" width="4" height="24" fill="#f59e0b"/>
-                    </g>
-
-                    <!-- 右後方：傳統紅磚文化古蹟與市集廣場 -->
-                    <g transform="translate(505, 92)">
-                        <rect x="22" y="36" width="78" height="36" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
-                        <path d="M16,36 Q61,16 106,36 L98,43 L24,43 Z" fill="#7c2d12"/>
-                        <rect x="34" y="50" width="16" height="22" fill="#fef3c7"/>
-                        <rect x="68" y="50" width="16" height="22" fill="#fef3c7"/>
-                    </g>
-
-                    <!-- 島上綠樹點綴 -->
-                    <g transform="translate(95, 220)">
-                        <rect x="14" y="32" width="7" height="16" fill="#78350f"/>
-                        <polygon points="17,2 0,34 34,34" fill="#16a34a"/>
-                    </g>
-                    <g transform="translate(295, 145)">
-                        <rect x="12" y="28" width="6" height="14" fill="#78350f"/>
-                        <polygon points="15,2 0,30 30,30" fill="#22c55e"/>
-                    </g>
-                    <g transform="translate(650, 195)">
-                        <rect x="14" y="32" width="7" height="16" fill="#78350f"/>
-                        <polygon points="17,2 0,34 34,34" fill="#15803d"/>
-                    </g>
-                    <g transform="translate(445, 145)">
-                        <rect x="12" y="26" width="6" height="13" fill="#78350f"/>
-                        <polygon points="15,2 0,28 30,28" fill="#4ade80"/>
-                    </g>
-
-                    <!-- 蜿蜒石板冒險路徑 (連接 10 個關卡台座) -->
-                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
-                          fill="none" stroke="#e0e7ff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
-                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
-                          fill="none" stroke="#4f46e5" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
-                </svg>
-
-                <!-- 10 個立體圓形關卡台座按鈕容器 -->
-                <div id="nodesContainer" class="absolute inset-0"></div>
-            </div>
+    <!-- BOSS HP Bar (Stage 10 only) -->
+    <div id="bossBarWrap" class="hidden bg-slate-900 text-white px-4 py-2 flex items-center gap-3">
+      <span class="text-xl">🐉</span>
+      <div class="flex-1">
+        <div class="flex justify-between text-xs font-black text-amber-300 mb-1">
+          <span>憲政經濟守護神像</span>
+          <span id="bossHpText">HP 5 / 5</span>
         </div>
-    </main>
+        <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+          <div id="bossHpBar" class="h-full bg-gradient-to-r from-red-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
 
-    <!-- ==================== 底部關卡資訊卡片 & 5大功能導覽列 ==================== -->
-    <footer class="relative z-20 px-3 pb-3 sm:px-6 sm:pb-4 flex flex-col gap-2.5 max-w-2xl w-full mx-auto">
+    <!-- Question Body -->
+    <div class="p-4 sm:p-6">
+      <div id="quizSvgBox" class="hidden mb-4 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 flex justify-center"></div>
+      <h3 id="quizQuestionText" class="text-base sm:text-xl font-black text-slate-800 leading-relaxed mb-4">題目載入中...</h3>
+
+      <!-- Options A, B, C, D -->
+      <div id="quizOptionsBox" class="grid grid-cols-1 gap-2.5"></div>
+
+      <!-- Hint & Explanation Area -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="toggleHint()" id="hintBtn" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black">
+          🧚‍♀️ 小精靈提示
+        </button>
+        <span class="text-[11px] font-bold text-slate-400">選項順序已隨機排列，請仔細思考作答！</span>
+      </div>
+
+      <div id="hintBox" class="hidden mt-3 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-xs sm:text-sm text-amber-900 font-bold"></div>
+
+      <div id="feedbackBox" class="hidden mt-4 rounded-2xl p-4 border-2">
+        <div id="feedbackTitle" class="font-black text-base mb-1"></div>
+        <p id="feedbackExplain" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        <div class="mt-3 text-right">
+          <button onclick="nextQuestion()" id="nextQBtn" class="btn-3d bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-black px-5 py-2 rounded-xl text-sm">下一題 ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stage Clear Modal -->
+<div id="clearModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-300">
+    <div id="clearEmoji" class="text-6xl mb-2">🎉</div>
+    <h3 id="clearTitle" class="text-2xl font-black text-slate-800">關卡挑戰完成！</h3>
+    <div id="clearStars" class="text-4xl my-3">⭐⭐⭐</div>
+    <p id="clearStats" class="text-sm font-bold text-slate-600 mb-4">答對 5 / 5 題！獲得 +100 積分、+50 金幣</p>
+    <button onclick="closeClearModal()" class="btn-3d bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-black w-full py-3 rounded-2xl text-base">返回冒險地圖</button>
+  </div>
+</div>
+
+<!-- Mistake Notebook Modal -->
+<div id="mistakeModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-2xl rounded-3xl p-5 shadow-2xl border-4 border-rose-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-rose-700 flex items-center gap-2"><span>📕</span><span>我的專屬錯題筆記本</span></h3>
+      <div class="flex items-center gap-2">
+        <button onclick="retryAllMistakes()" id="retryAllBtn" class="hidden btn-3d bg-rose-600 text-white text-xs font-black px-3 py-1.5 rounded-xl">⚔️ 全部重練</button>
+        <button onclick="closeModal('mistakeModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+      </div>
+    </div>
+    <div id="mistakeList" class="overflow-y-auto py-3 space-y-3 flex-1"></div>
+  </div>
+</div>
+
+<!-- Cheat Sheet Modal -->
+<div id="cheatModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-2xl rounded-3xl p-5 shadow-2xl border-4 border-sky-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-sky-800 flex items-center gap-2"><span>📜</span><span>寶島城堡・六年級社會進階島・精華重點小抄</span></h3>
+      <button onclick="closeModal('cheatModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="overflow-y-auto py-3 space-y-3 text-sm text-slate-700">
+      
+          <div class="bg-indigo-50 p-3 rounded-2xl border border-indigo-200"><b>1. 憲法權利與義務：</b>四大基本權「平等、自由、受益、參政」；三大義務「納稅、服兵役、受國民教育」。</div>
+          <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200"><b>2. 選舉四原則與消保專線：</b>選舉「普通、平等、直接、無記名」；網購享有 <b>7 天猶豫期</b>，申訴打 <b>1950</b>，防詐打 <b>165</b>。</div>
+          <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200"><b>3. 四大生產要素與供需：</b>自然資源、人力、資本、企業才能；供給減少價格上漲，需求減少價格下跌。</div>
         
-        <!-- 關卡資訊白色圓角卡片 -->
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 sm:p-4 shadow-xl border-2 border-indigo-200 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div id="cardStageIcon" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
-                    📜
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span id="cardStageBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">第 1 關</span>
-                        <span id="cardStageStars" class="text-xs text-amber-400 tracking-tighter">☆☆☆</span>
-                    </div>
-                    <h2 id="cardStageTitle" class="font-black text-slate-800 text-base sm:text-lg truncate mt-0.5">民主與憲法基礎</h2>
-                    <p id="cardStageDesc" class="text-xs text-slate-500 truncate">寶島城堡｜六年級社會・上學期（民主憲政與生活經濟）</p>
-                </div>
-            </div>
-
-            <!-- 進入闖關按鈕 -->
-            <button onclick="startSelectedStage()" class="btn-3d shrink-0 bg-gradient-to-b from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-sm sm:text-base px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-[0_4px_0_#9f1239] flex items-center gap-1.5">
-                <span>進入闖關</span>
-                <span>▶</span>
-            </button>
-        </div>
-
-        <!-- 底部導覽列：5個圖示按鈕 (任務、錯題、重點小抄、扭蛋、榮譽) -->
-        <nav class="bg-white/95 backdrop-blur-md rounded-2xl px-1.5 py-2 shadow-lg border border-indigo-200 grid grid-cols-5 gap-1 text-center">
-            <button onclick="openQuestModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-indigo-50 active:scale-95 transition">
-                <span class="text-xl">📋</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">任務</span>
-                <span id="questDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-rose-500 rounded-full animate-ping"></span>
-            </button>
-
-            <button onclick="openWrongBookModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-indigo-50 active:scale-95 transition">
-                <span class="text-xl">📕</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">錯題</span>
-                <span id="wrongCountBadge" class="hidden absolute top-0.5 right-3 sm:right-5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">0</span>
-            </button>
-
-            <button onclick="openCheatSheetModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-indigo-50 active:scale-95 transition">
-                <span class="text-xl">📜</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">重點小抄</span>
-            </button>
-
-            <button onclick="openGachaModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-indigo-50 active:scale-95 transition">
-                <span class="text-xl">🥚</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">扭蛋</span>
-                <span id="gachaDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
-            </button>
-
-            <button onclick="openRankModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-indigo-50 active:scale-95 transition">
-                <span class="text-xl">🏆</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">榮譽</span>
-            </button>
-        </nav>
-    </footer>
-
-    <!-- ==================== 闖關答題全螢幕互動視窗 ==================== -->
-    <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-        <div id="quizCard" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-indigo-300 overflow-hidden flex flex-col max-h-[94dvh] relative">
-            
-            <!-- 漂浮加分特效容器 -->
-            <div id="floatingScoreLayer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
-
-            <!-- 答題頂部進度列 -->
-            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-4 py-3 flex items-center justify-between gap-2">
-                <button onclick="exitQuiz()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold transition">
-                    ✕ 返回地圖
-                </button>
-
-                <div class="flex flex-col items-center flex-1 max-w-xs">
-                    <div class="flex items-center gap-2 text-xs font-bold mb-1">
-                        <span id="quizStageName" class="truncate max-w-[140px]">第1關</span>
-                        <span>•</span>
-                        <span id="quizQuestionCounter">第 1 / 5 題</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
-                        <div id="quizProgressBar" class="h-full bg-amber-300 transition-all duration-300 rounded-full" style="width: 20%"></div>
-                    </div>
-                </div>
-
-                <!-- 連勝與愛心生命值 -->
-                <div class="flex items-center gap-2">
-                    <div id="quizComboBadge" class="hidden bg-amber-300 text-indigo-950 text-xs font-black px-2 py-0.5 rounded-full animate-bounce">
-                        🔥 2連勝!
-                    </div>
-                    <div id="quizHearts" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️</div>
-                </div>
-            </div>
-
-            <!-- 第10關 BOSS 戰專屬血條橫幅 -->
-            <div id="bossBanner" class="hidden bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white px-4 py-2.5 flex items-center justify-between gap-3 border-b-2 border-amber-400">
-                <div class="flex items-center gap-2.5">
-                    <div id="bossSprite" class="text-3xl sm:text-4xl boss-idle">⚖️</div>
-                    <div>
-                        <div class="text-[11px] font-black text-amber-300">FINAL BOSS｜寶島終極試煉</div>
-                        <div class="text-sm font-black">憲政經濟守護神像</div>
-                    </div>
-                </div>
-                <div class="flex-1 max-w-[200px]">
-                    <div class="flex justify-between text-[11px] font-bold mb-1">
-                        <span>神像 HP</span>
-                        <span id="bossHpText">500 / 500</span>
-                    </div>
-                    <div class="w-full h-3 bg-black/40 rounded-full overflow-hidden border border-amber-400/50">
-                        <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 題目捲動區 -->
-            <div class="p-4 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
-                
-                <!-- 題目卡片 -->
-                <div class="bg-indigo-50/60 rounded-2xl p-4 sm:p-5 border-2 border-indigo-200/80">
-                    <div class="flex items-center justify-between mb-2">
-                        <span id="questionTopicTag" class="text-xs font-black bg-indigo-200/80 text-indigo-900 px-2.5 py-0.5 rounded-full">
-                            單元重點
-                        </span>
-                        <button onclick="toggleHintBox()" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1 rounded-full flex items-center gap-1 transition">
-                            <span>🧚‍♀️ 小幫手提示</span>
-                        </button>
-                    </div>
-
-                    <!-- 題目文字 -->
-                    <div id="questionText" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
-                        題目載入中...
-                    </div>
-
-                    <!-- 輔助圖示框 (五權分立/供需曲線/標章 SVG) -->
-                    <div id="questionSvgBox" class="hidden mt-3 flex justify-center items-center bg-white rounded-xl p-3 border border-indigo-200">
-                    </div>
-
-                    <!-- 小幫手提示展開區 -->
-                    <div id="hintBox" class="hidden mt-3 bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl text-xs sm:text-sm text-amber-950 flex items-start gap-2">
-                        <span class="text-lg">🧚‍♀️</span>
-                        <div id="hintText" class="leading-relaxed font-medium"></div>
-                    </div>
-                </div>
-
-                <!-- 4 個選項網格 -->
-                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                </div>
-
-                <!-- 答題回饋與詳細解析 -->
-                <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 transition-all">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div id="feedbackTitle" class="font-black text-base sm:text-lg flex items-center gap-1.5"></div>
-                        <span id="feedbackPoints" class="text-xs font-black px-2.5 py-1 rounded-full"></span>
-                    </div>
-                    <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
-                    <div class="mt-3 flex justify-end">
-                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm px-5 py-2.5 rounded-xl shadow-[0_3px_0_#3730a3]">
-                            下一題 ➔
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
+  </div>
+</div>
 
-    <!-- ==================== 過關結算 & 六年級社會小博士證書視窗 ==================== -->
-    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-indigo-400 relative overflow-hidden">
-            <div id="resultEmoji" class="text-6xl mb-2 animate-bounce">🎉</div>
-            <h3 id="resultTitle" class="text-2xl font-black text-slate-800">關卡挑戰成功！</h3>
-            <p id="resultSubtitle" class="text-sm text-slate-500 font-bold mt-1">你成功掌握了現代公民與經濟的智慧！</p>
+<!-- Gacha Modal -->
+<div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl border-4 border-purple-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-purple-800">🥚 冒險徽章扭蛋機（每次 50 🪙）</h3>
+      <button onclick="closeModal('gachaModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="py-4 text-center">
+      <button onclick="pullGacha()" class="btn-3d bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black px-6 py-3 rounded-2xl shadow-lg text-base">
+        🎲 花費 50 金幣抽一枚徽章！
+      </button>
+      <p id="gachaMsg" class="text-xs font-bold text-purple-700 mt-2 min-h-[18px]">點擊徽章可裝備在左上角頭像旁！</p>
+    </div>
+    <div id="badgeGrid" class="grid grid-cols-4 gap-2.5 overflow-y-auto p-1"></div>
+  </div>
+</div>
 
-            <!-- 星星評級 -->
-            <div id="resultStars" class="text-4xl my-3 tracking-widest text-amber-400">⭐⭐⭐</div>
+<!-- Quest Modal -->
+<div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border-4 border-amber-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-amber-800">📋 每日冒險任務</h3>
+      <button onclick="closeModal('questModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div id="questList" class="py-3 space-y-2.5 text-sm"></div>
+  </div>
+</div>
 
-            <!-- 第10關專屬：六年級社會小博士榮譽證書 -->
-            <div id="doctorCertificate" class="hidden my-3 bg-gradient-to-br from-indigo-50 via-amber-50 to-sky-50 border-2 border-amber-400 rounded-2xl p-3.5 shadow-inner">
-                <div class="text-xs font-black text-indigo-700 tracking-widest">🏅 寶島城堡最高榮譽證書 🏅</div>
-                <div class="text-lg font-black text-rose-600 my-1">六年級社會小博士</div>
-                <div class="text-xs text-slate-600 font-bold">特頒此證，表揚「小小公民代表」精通民主憲政、生活消費與全球經濟貿易！</div>
-            </div>
+<!-- Certificate Modal -->
+<div id="certModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-gradient-to-b from-amber-50 to-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border-4 border-amber-400 text-center">
+    <div class="text-5xl mb-2">🎓</div>
+    <h3 class="text-xl font-black text-amber-900">六年級社會小博士榮譽證書</h3>
+    <p class="text-xs font-bold text-slate-500 mt-1">翰林版國小學習冒險群島認證</p>
+    <div class="my-4 bg-white border-2 border-amber-200 rounded-2xl p-4">
+      <p class="text-sm text-slate-600">茲證明小勇者</p>
+      <p id="certHeroName" class="text-2xl font-black text-slate-900 my-1">冒險小勇者</p>
+      <p id="certStatusText" class="text-xs sm:text-sm font-bold text-amber-700 mt-2">目前進度：已完成 0 / 10 關</p>
+    </div>
+    <button onclick="closeModal('certModal')" class="btn-3d bg-amber-500 text-white font-black px-6 py-2.5 rounded-2xl text-sm">太棒了！</button>
+  </div>
+</div>
 
-            <!-- 積分與金幣統計 -->
-            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 grid grid-cols-2 gap-3 my-3">
-                <div class="bg-white p-2.5 rounded-xl shadow-sm">
-                    <div class="text-xs text-slate-400 font-bold">獲得積分</div>
-                    <div id="resultScoreEarned" class="text-xl font-black text-indigo-600 mt-0.5">+150</div>
-                </div>
-                <div class="bg-white p-2.5 rounded-xl shadow-sm">
-                    <div class="text-xs text-slate-400 font-bold">獲得金幣</div>
-                    <div id="resultCoinsEarned" class="text-xl font-black text-amber-500 mt-0.5">+30</div>
-                </div>
-            </div>
+<!-- Profile Modal -->
+<div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border-4 border-slate-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-slate-800">🧑‍🚀 勇者檔案設定</h3>
+      <button onclick="closeModal('profileModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="py-4 space-y-4">
+      <div>
+        <label class="block text-xs font-black text-slate-600 mb-1">勇者暱稱</label>
+        <input id="nameInput" type="text" maxlength="12" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm focus:outline-none focus:border-amber-500" placeholder="輸入你的名字" />
+      </div>
+      <div>
+        <label class="block text-xs font-black text-slate-600 mb-1">選擇頭像</label>
+        <div id="avatarChoices" class="grid grid-cols-6 gap-2 text-2xl"></div>
+      </div>
+      <button onclick="saveProfile()" class="btn-3d bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-black w-full py-2.5 rounded-2xl text-sm">儲存設定</button>
+    </div>
+  </div>
+</div>
 
-            <div id="resultUnlockMsg" class="hidden mb-3 bg-emerald-50 text-emerald-700 text-xs font-black py-2 px-3 rounded-xl border border-emerald-200">
-                🔓 已解鎖下一座冒險關卡！
-            </div>
+<script>
+const SAVE_KEYS = ["formosa_castle_g6_social_v1", "formosa_castle_g6_social_save_v1"];
+const STAGES = [{"id": 1, "title": "憲法與基本權利", "desc": "憲法最高性、平等權、自由權、受益權與參政權"}, {"id": 2, "title": "人民義務與法治", "desc": "納稅、服兵役、受國民教育與法治精神"}, {"id": 3, "title": "五權分立與自治", "desc": "行政、立法、司法、考試、監察五院與地方自治"}, {"id": 4, "title": "民主選舉四大原則", "desc": "普通、平等、直接、無記名原則與理性投票"}, {"id": 5, "title": "消費選擇與成本", "desc": "需要與想要、機會成本計算與綠色消費"}, {"id": 6, "title": "消保法與防詐騙", "desc": "網購 7 天猶豫期、1950 消保專線與 165 反詐騙"}, {"id": 7, "title": "生產要素與責任", "desc": "自然資源、人力、資本、企業才能與企業社會責任"}, {"id": 8, "title": "供需理財與貿易", "desc": "市場供需價格波動、儲蓄理財與台灣國際貿易"}, {"id": 9, "title": "公民經濟總複習", "desc": "請願權、智慧財產權保護與國家普查統計"}, {"id": 10, "title": "憲政經濟守護神像 BOSS", "desc": "最終試煉！展現優質現代公民的憲政與經濟智慧"}];
+const QUESTIONS = [{"stage": 1, "q": "我國位階最高、保障人民基本權利與規範政府組織的根本大法是什麼？", "options": ["《道路交通管理處罰條例》", "《學校學生獎懲辦法》", "《消費者保護法》", "《中華民國憲法》"], "ans": 3, "hint": "任何法律或命令與它牴觸者無效。", "explain": "憲法具有最高性，是國家的根本大法，保障所有國民的基本權利。"}, {"stage": 1, "q": "人民在法律上一律平等，不因性別、宗教、種族、階級而有歧視，這屬於憲法保障的哪一項基本權利？", "options": ["參政權", "平等權", "自由權", "受益權"], "ans": 1, "hint": "例如男女同工同酬、保障身心障礙者權益。", "explain": "平等權保障每個人在法律面前享有同等的尊嚴與機會。"}, {"stage": 1, "q": "我們可以自由發表言論、選擇宗教信仰、自由遷徙居住，這屬於憲法保障的哪一項基本權利？", "options": ["參政權", "受益權", "自由權", "納稅義務"], "ans": 2, "hint": "免於國家不當干涉的個人自由領域。", "explain": "言論自由、秘密通訊自由、宗教自由等皆屬於自由權。"}, {"stage": 1, "q": "人民受到侵害時可以向法院提起訴訟，或向政府申請社會救助、接受國民教育，這屬於哪一項權利？", "options": ["服兵役義務", "自由權", "受益權", "參政權"], "ans": 2, "hint": "人民主動向國家請求提供服務或救濟的權利。", "explain": "受益權包含請願、訴願、訴訟權以及受教育與生存工作權。"}, {"stage": 1, "q": "年滿 20 歲的國民依法享有選舉、罷免、創制、複決的權利，這稱為什麼？", "options": ["平等權", "受益權", "自由權", "參政權"], "ans": 3, "hint": "人民參與國家政治決策的權利。", "explain": "透過投票選舉民意代表與公職人員，是民主國家最重要的參政權。"}, {"stage": 2, "q": "我國《憲法》規定人民有哪三大基本義務？", "options": ["納稅、服兵役、受國民教育", "投票、寫文章、開公司", "捐款、當志工、參加社團", "買房子、考駕照、出國旅遊"], "ans": 0, "hint": "其中「受國民教育」同時也是人民的權利。", "explain": "納稅（支應政府建設）、服兵役（保衛國家）、受國民教育（提升國民素質）是三大基本義務。"}, {"stage": 2, "q": "政府向人民徵收所得稅、營業稅等稅金，最主要的用途是什麼？", "options": ["推動公共建設、教育文化、國防安全與社會福利", "存起來永遠不花用", "拿去買私人豪華遊艇", "全部發給公務員當私人獎金"], "ans": 0, "hint": "「取之於民，用之於民」。", "explain": "稅收是政府提供公共服務與建設國家的重要財源。"}, {"stage": 2, "q": "當個人行使自由權（如言論自由）時，應該遵守什麼界線？", "options": ["可以在半夜大聲播放音樂吵醒鄰居", "不得妨礙他人自由、破壞社會秩序或公共利益", "想罵誰就罵誰完全不用負責", "可以隨意散布假消息製造恐慌"], "ans": 1, "hint": "自由是以不侵犯他人權利為前提。", "explain": "民主法治社會中，行使權利同時也要尊重他人並遵守法律規範。"}, {"stage": 2, "q": "「法律之前，人人平等」這句話展現了現代民主國家的哪一項核心精神？", "options": ["法治精神", "人治專制", "特權階級", "弱肉強食"], "ans": 0, "hint": "無論總統或一般民眾都必須遵守相同的法律。", "explain": "法治精神確保政府依法行政、人民依法行事，保障社會公平正義。"}, {"stage": 2, "q": "國家推動 12 年國民基本教育，規定適齡兒童與少年必須入學就讀，其主要目的是什麼？", "options": ["減少工廠工人數量", "讓家長白天有地方寄放小孩", "只為了舉辦全國運動會", "提升全體國民知識水準與公民素養"], "ans": 3, "hint": "受國民教育是權利也是義務。", "explain": "普及教育能培養具備獨立思考與社會責任的現代公民。"}, {"stage": 3, "q": "我國中央政府採「五權分立」制度，除了行政、立法、司法三權外，還包含哪兩權？", "options": ["考試權與監察權", "媒體權與網路權", "財政權與教育權", "軍事權與外交權"], "ans": 0, "hint": "孫中山先生結合西方三權與中國傳統制度提出。", "explain": "中央政府設有行政、立法、司法、考試、監察五院，彼此分工制衡。"}, {"stage": 3, "q": "負責制定與修改法律、審查中央政府總預算的中央機關是哪一個？", "options": ["行政院", "立法院", "監察院", "司法院"], "ans": 1, "hint": "由人民選出的立法委員組成。", "explain": "立法院代表人民監督行政院施政並掌理立法權。"}, {"stage": 3, "q": "負責審理民事、刑事與行政訴訟案件，並由大法官解釋憲法的中央機關是哪一個？", "options": ["司法院", "行政院", "考試院", "監察院"], "ans": 0, "hint": "維護公平正義與憲法尊嚴的最高司法機關。", "explain": "司法院透過獨立審判保障人民權益並維護法律秩序。"}, {"stage": 3, "q": "負責糾舉與彈劾違法失職公務人員、審計政府決算的中央機關是哪一個？", "options": ["考試院", "司法院", "立法院", "監察院"], "ans": 3, "hint": "古代御史台精神的現代化身。", "explain": "監察院監督政府官員是否清廉守法。"}, {"stage": 3, "q": "地方居民自己選出縣市長與縣市議員，共同處理地方公共事務（如垃圾清運、公園維護），這稱為什麼制度？", "options": ["中央集權", "海外殖民", "地方自治", "君主專制"], "ans": 2, "hint": "因地制宜解決地方需求的民主制度。", "explain": "地方自治讓地方政府與議會能更貼近居民需求推動建設。"}, {"stage": 4, "q": "年滿 20 歲的公民，無論貧富、性別、學歷高低都擁有投票權，這符合選舉的哪一項原則？", "options": ["平等原則", "直接原則", "無記名原則", "普通原則"], "ans": 3, "hint": "不設財產或教育程度門檻的選舉權。", "explain": "普通原則保障所有符合法定年齡的公民都有參與投票的資格。"}, {"stage": 4, "q": "選舉時「一人一票，每票等值」，不會因為有錢或地位高就擁有兩張選票，這稱為什麼原則？", "options": ["平等原則", "直接原則", "普通原則", "無記名原則"], "ans": 0, "hint": "每位選民的選票影響力完全相同。", "explain": "平等原則體現民主社會人人平等的核心價值。"}, {"stage": 4, "q": "選民親自前往投票所圈選自己支持的候選人，不由他人代為決定，這稱為什麼原則？", "options": ["無記名原則", "直接原則", "平等原則", "間接原則"], "ans": 1, "hint": "選民直接投票選出公職人員。", "explain": "直接原則讓選民能直接表達政治意志。"}, {"stage": 4, "q": "投票時採用秘密投票方式，選票上不寫投票人姓名，防止選民受到威脅或賄選控制，這稱為什麼原則？", "options": ["公開舉手原則", "網路直播原則", "記名原則", "無記名原則（秘密投票）"], "ans": 3, "hint": "圈票處設有遮屏保護選民隱私。", "explain": "無記名原則保障選民能依自由意志安心投票。"}, {"stage": 4, "q": "在民主選舉過程中，候選人透過政見發表會說明施政藍圖，選民應該如何做出明智選擇？", "options": ["只看候選人長相或隨便亂蓋", "理性比較候選人政見與品德，拒絕買票賄選", "誰發送高額現金紅包就投給誰", "完全不去投票放棄公民權利"], "ans": 1, "hint": "選賢與能、反賄選是優質公民的表現。", "explain": "理性投票能選出真正為民服務的代表，提升民主品質。"}, {"stage": 5, "q": "小華想買一雙新球鞋，他應該先分辨這項支出是生活中的「需要」還是「想要」？", "options": ["所有廣告推薦的商品都是必需品", "只要同學有買就一定要買", "評估舊鞋是否已損壞必需更換（需要），還是單純追求流行款式（想要）", "完全不考慮家裡預算直接刷卡"], "ans": 2, "hint": "「需要」是維持基本生活所需，「想要」是提升享受的慾望。", "explain": "區分需要與想要能幫助我們避免衝動購物、養成理性消費習慣。"}, {"stage": 5, "q": "小明週末下午只有兩小時空閒，他選擇去「打籃球」而放棄了「看電影」，那麼「看電影」就是他這次選擇的什麼？", "options": ["商品售價", "營業稅", "機會成本", "銀行利息"], "ans": 2, "hint": "在多個選擇中，為了得到某項選擇而放棄的最高價值選項。", "explain": "資源（時間與金錢）有限，每一次選擇都會伴隨機會成本。"}, {"stage": 5, "q": "購物時優先選擇具有「環保標章」、「節能標章」或在地生產減少碳足跡的商品，這種行為稱為什麼？", "options": ["奢侈消費", "衝動消費", "過度包裝消費", "綠色消費"], "ans": 3, "hint": "兼顧生活需求與環境保護的永續消費方式。", "explain": "綠色消費能減少能源浪費與環境污染，愛護地球資源。"}, {"stage": 5, "q": "購買食品或飲料時，養成查看包裝上的「有效日期」、「成分標示」與「營養標示」有什麼好處？", "options": ["只是為了練習背誦英文字母", "可以讓商品自動打五折", "可以增加塑膠垃圾量", "確保食品安全衛生並維護自身健康"], "ans": 3, "hint": "聰明消費者在購買前的自我把關。", "explain": "確認標示能避免買到過期或含有過敏原的食品。"}, {"stage": 5, "q": "下列哪一種消費行為最符合聰明理財與理性消費原則？", "options": ["為了贈品買了一大堆過期食品", "購物前列好清單、貨比三家並索取統一發票", "看到網路限時搶購就立刻買十件不需要的東西", "從不記帳也不看價格標籤"], "ans": 1, "hint": "有計畫的消費才能把錢花在刀口上。", "explain": "列購物清單與記帳能有效控制開銷並累積儲蓄。"}, {"stage": 6, "q": "依據我國《消費者保護法》，透過網路購物或電視購物買到的商品，消費者在收到商品後幾天內可以無條件退貨解除契約？", "options": ["365 天", "30 天", "1 天", "7 天（7 日猶豫期）"], "ans": 3, "hint": "因為無法事先親自檢視商品而設的保護規定（部分生鮮易腐品除外）。", "explain": "網購享有 7 天猶豫期，消費者無須說明理由及負擔費用即可退貨。"}, {"stage": 6, "q": "當發生消費糾紛（例如買到瑕疵品業者卻拒絕處理）時，可以撥打全國統一的哪一支消費者服務專線求助？", "options": ["165", "1950", "110", "119"], "ans": 1, "hint": "各縣市政府消費者服務中心專線。", "explain": "記住「1950（一究我就靈）」消保專線，能獲得專業申訴諮詢。"}, {"stage": 6, "q": "購買高價電器或商品時，除了索取統一發票外，還應該妥善保存哪一份文件以確保日後維修權益？", "options": ["超商集點貼紙", "商品保證書（保固卡）", "商店廣告傳單", "公車乘車票根"], "ans": 1, "hint": "證明購買日期與保固期限的重要憑證。", "explain": "保留發票與保證書能在消費爭議發生時作為有力證據。"}, {"stage": 6, "q": "食品業者如果在商品廣告中宣稱「吃一顆就能立刻長高 10 公分」，這違反了哪一項原則？", "options": ["誠實信用原則（涉及誇大不實廣告）", "自由貿易原則", "交通優先原則", "環保回收原則"], "ans": 0, "hint": "《消保法》要求企業經營者應確保廣告內容真實。", "explain": "不實廣告會誤導消費者並受法律裁罰，消費者應保持警覺。"}, {"stage": 6, "q": "165 反詐騙專線主要用來協助民眾防範哪一類問題？", "options": ["預約醫院掛號", "網路購物詐騙、假冒客服或投資詐騙等金錢詐騙", "查詢高鐵時刻表", "申請護照換發"], "ans": 1, "hint": "接到要求操作 ATM 解除分期付款的電話就是詐騙！", "explain": "遇可疑網購或電話指示匯款時，應立即撥打 165 查證。"}, {"stage": 7, "q": "經濟學上生產商品或提供服務所需的四大「生產要素」包含：自然資源、人力資源、資本以及哪一項？", "options": ["運氣好壞", "星座運勢", "企業才能（企業家精神）", "天氣預報"], "ans": 2, "hint": "負責整合資源、承擔風險並創新經營的能力。", "explain": "自然資源、人力、資本與企業才能共同推動生產活動。"}, {"stage": 7, "q": "麵包店購買的「烤箱、攪拌機與店面廠房」，在生產要素中屬於哪一類？", "options": ["資本", "自然資源", "人力資源", "消費稅"], "ans": 0, "hint": "用來輔助生產的人造機器設備與資金。", "explain": "資本能大幅提升生產效率與產品品質。"}, {"stage": 7, "q": "企業在賺取利潤的同時，也重視環境保護、保障員工安全、回饋社會公益，這稱為什麼？", "options": ["壟斷市場價格", "逃漏稅技巧", "企業社會責任（CSR）", "惡性削價競爭"], "ans": 2, "hint": "現代企業追求永續經營的重要指標。", "explain": "善盡企業社會責任能贏得消費者信賴並促進社會共好。"}, {"stage": 7, "q": "生產者為了提高利潤，下列哪一種做法最正向且能長久經營？", "options": ["苛扣員工法定薪資與休假", "把工業廢水偷排進河川省處理費", "偷工減料使用過期原料", "研發創新產品、提升品質與改善生產效率"], "ans": 3, "hint": "正當競爭與創新才能建立品牌價值。", "explain": "提升技術與品質能降低成本並吸引更多顧客。"}, {"stage": 7, "q": "當一家公司為了降低成本而隨意排放黑煙造成空氣污染，這會產生什麼問題？", "options": ["幫政府省下醫療健保支出", "將污染成本轉嫁給社會大眾（外部成本），損害居民健康", "讓空氣變得更清新", "讓附近農作物長得更健康"], "ans": 1, "hint": "企業不應以犧牲環境來換取利潤。", "explain": "政府透過環保法規與罰則要求企業負起污染防治責任。"}, {"stage": 8, "q": "夏天颱風過後，葉菜類蔬菜大量受損、供給減少，這時市場上的蔬菜價格通常會如何變化？", "options": ["價格永遠固定不變", "價格暴跌", "價格上漲", "完全免費"], "ans": 2, "hint": "物以稀為貴：供給減少而需求不變時價格上升。", "explain": "市場價格受「供給」與「需求」雙方力量共同決定。"}, {"stage": 8, "q": "當某款智慧型手機推出新款後，舊款手機市場需求減少而庫存過多，店家通常會怎麼做？", "options": ["把價格提高十倍", "降價促銷以吸引消費者購買", "強迫每人必須買十台", "直接丟進大海"], "ans": 1, "hint": "價格下降能刺激需求量增加，出清庫存。", "explain": "價格機制能自動調節市場上的商品數量。"}, {"stage": 8, "q": "個人拿到零用錢或壓歲錢後，先規劃「儲蓄」再進行「消費」，這樣的理財習慣有什麼好處？", "options": ["累積緊急預備金並實現未來的學習或圓夢目標", "永遠不能買任何東西", "讓錢在口袋裡很快花光", "需要向同學借錢度日"], "ans": 0, "hint": "「收入 － 儲蓄 ＝ 支出」的聰明理財法。", "explain": "養成儲蓄與記帳習慣是建立個人財務安全的第一步。"}, {"stage": 8, "q": "台灣因為天然資源（如石油、鐵礦）有限，因此經濟發展高度依賴哪一種活動？", "options": ["禁止任何外國貨輪進港", "完全自給自足不與外國往來", "國際貿易（進口原料與能源，出口高科技與精密產品）", "只出口天然石油與鑽石"], "ans": 2, "hint": "台灣半導體、資通訊產品行銷全球。", "explain": "國際貿易讓各國發揮比較利益，互相交換所需商品。"}, {"stage": 8, "q": "下列哪一項產品是目前台灣在國際貿易中最具競爭力的主力出口商品之一？", "options": ["大型遠洋郵輪原料鐵礦砂", "積體電路（半導體晶片）與電子零組件", "天然原油與天然氣", "熱帶可可豆與咖啡生豆"], "ans": 1, "hint": "台灣擁有世界領先的晶圓代工產業鏈。", "explain": "高科技產業帶動台灣經濟成長並在全球供應鏈扮演關鍵角色。"}, {"stage": 9, "q": "人民發現政府機關施政有不當之處，依法向該機關或其上級機關陳述意見、請求改善，這屬於哪一項權利？", "options": ["請願權（受益權的一種）", "服兵役義務", "納稅義務", "刑事審判權"], "ans": 0, "hint": "公民和平表達政策建議的合法管道。", "explain": "民主社會保障人民透過請願、陳情參與公共事務討論。"}, {"stage": 9, "q": "把錢存進銀行或郵局，除了安全性高之外，金融機構還會定期支付我們什麼報酬？", "options": ["營業稅", "關稅", "罰款", "利息"], "ans": 3, "hint": "儲蓄帶來穩定利息收入。", "explain": "將資金存入金融機構既安全又能賺取利息，同時金融機構也能將資金貸放給企業投資。"}, {"stage": 9, "q": "台灣加入「世界貿易組織（WTO）」後，對台灣消費者帶來什麼最直接的影響？", "options": ["更容易買到來自世界各地的多元商品，選擇更豐富", "再也買不到台灣本地水果", "出國旅遊不再需要護照", "所有外國商品都禁止進口"], "ans": 0, "hint": "降低關稅促進國際商品自由流通。", "explain": "加入國際經貿組織有助台灣拓展外銷市場並增加消費者選擇。"}, {"stage": 9, "q": "下列哪一項行為屬於「非法侵害智慧財產權」的行為？", "options": ["自己創作音樂並申請著作權", "未經授權擅自下載盜版電影或抄襲他人文章販售", "到書店購買正版漫畫書", "在報告中註明資料引用出處"], "ans": 1, "hint": "尊重原創心血才能鼓勵更多優秀創作。", "explain": "保護智慧財產權是現代法治與知識經濟的重要基石。"}, {"stage": 9, "q": "如果政府想了解全國人口數、年齡結構與教育程度作為政策規劃依據，通常會舉辦哪一項調查？", "options": ["美食小吃評比", "運動會百米賽跑", "戶口及住宅普查", "全國歌唱大賽"], "ans": 2, "hint": "每十年舉辦一次的全國性基礎統計調查。", "explain": "準確的統計資料能幫助政府妥善配置教育、醫療與長照資源。"}, {"stage": 10, "q": "【守護神像考驗 1】在民主國家中，為什麼中央政府要設計「五權分立」彼此制衡，而不是把所有權力交給同一個人？", "options": ["為了增加政府大樓的數量", "因為找不到一個聰明的人當領導者", "防止權力過度集中而產生濫權腐敗，保障人民自由權利", "為了讓公文流程變得越慢越好"], "ans": 2, "hint": "權力分立與制衡是憲政民主的核心。", "explain": "透過行政、立法、司法、考試、監察相互監督制衡，才能確保政府依法為民服務。"}, {"stage": 10, "q": "【守護神像考驗 2】小美在網路上看到限量公仔大特價，下單前她冷靜思考：「這筆錢如果拿去買英文繪本，對我幫助更大！」這展現了哪兩種經濟思維？", "options": ["盲目跟風與衝動購物", "壟斷市場與抬高售價", "區分「需要與想要」以及評估「機會成本」", "違反消保法與逃漏稅"], "ans": 2, "hint": "理性評估不同選擇背後的價值取捨。", "explain": "懂得權衡機會成本與需求優先順序，就能成為金錢的主人。"}, {"stage": 10, "q": "【守護神像考驗 3】台灣的高科技晶片設計由美國研發、晶圓製造在台灣完成、最後組裝行銷全球，這體現了現代經濟的哪一種現象？", "options": ["全球化下的國際分工與跨國合作", "單一國家包辦全世界所有生產", "退回自給自足的石器時代", "各國閉關鎖國互不往來"], "ans": 0, "hint": "各國發揮各自技術與資源優勢共同合作。", "explain": "國際分工提升全球生產效率，也讓台灣在世界經濟舞台占有一席之地。"}, {"stage": 10, "q": "【守護神像考驗 4】當一位候選人承諾「當選後把所有稅金全部取消，同時蓋一百座免費遊樂園」，身為理性公民應該如何判斷？", "options": ["覺得政府印鈔票就永遠花不完", "認為公共建設完全不需要任何經費", "立刻相信並把全家選票都投給他", "發現政見缺乏財源規劃且不切實際，應審慎查證並理性投票"], "ans": 3, "hint": "沒有稅收就無法支應龐大的公共建設與福利支出。", "explain": "具備公民與經濟素養，能幫助我們看穿不實政見，做出負責任的選擇。"}, {"stage": 10, "q": "【守護神像終極試煉】下列哪一句話最能總結六年級社會所學的「優質現代公民」精神？", "options": ["尊重憲法法治、理性參與公共事務、聰明消費並關懷全球永續發展", "享受所有權利但拒絕履行任何國民義務", "遇到問題只會抱怨，從不思考解決方法", "只要自己賺大錢，法律和環境都與我無關"], "ans": 0, "hint": "權利與義務並重、個人與社會共好。", "explain": "恭喜你完成六年級社會全部挑戰，成為具備憲政與經濟智慧的小博士！"}];
+const BADGES = [{"icon": "📕", "name": "憲法法典"}, {"icon": "🗳️", "name": "民主選票"}, {"icon": "⚖️", "name": "五權天平"}, {"icon": "🌱", "name": "綠色消費標章"}, {"icon": "🛡️", "name": "1950 消保盾"}, {"icon": "💰", "name": "理財小金庫"}, {"icon": "🚢", "name": "國際貨櫃輪"}, {"icon": "💻", "name": "半導體晶片"}, {"icon": "🤝", "name": "CSR 愛心企業"}, {"icon": "🏛️", "name": "法治殿堂"}, {"icon": "🌐", "name": "全球好公民"}, {"icon": "👑", "name": "社會小博士"}];
+const AVATARS = ['🧭','🦊','🐱','🐶','🦁','🐼','🐸','🦄','🚀','🧙‍♂️','🧚‍♀️','🐲'];
+const NODE_COORDS = [
+  [135, 375], [265, 360], [395, 335], [535, 350], [655, 300],
+  [580, 225], [445, 235], [310, 210], [215, 150], [395, 105]
+];
 
-            <div class="flex gap-2.5">
-                <button onclick="closeResultModal()" class="flex-1 btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 rounded-2xl">
-                    返回地圖
-                </button>
-                <button id="resultNextStageBtn" onclick="playNextStageFromResult()" class="flex-1 btn-3d bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#be123c]">
-                    挑戰下一關 ▶
-                </button>
-            </div>
+const SoundFX = {
+  enabled: true,
+  ctx: null,
+  play(freq, type = 'sine', dur = 0.12) {
+    if (!this.enabled) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  click() { this.play(520, 'triangle', 0.07); },
+  correct() { this.play(660, 'sine', 0.1); setTimeout(() => this.play(880, 'sine', 0.16), 90); },
+  wrong() { this.play(220, 'sawtooth', 0.18); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.play(f, 'triangle', 0.16), i * 100)); }
+};
+
+let state = {
+  name: '冒險小勇者',
+  avatar: '🧭',
+  score: 0,
+  coins: 50,
+  exp: 0,
+  level: 1,
+  stars: {},       // stageId -> 1..3
+  mistakes: [],    // array of question indices
+  badges: ['🏅'],
+  equippedBadge: '🏅',
+  answeredCount: 0,
+  certificate: false
+};
+
+function loadState() {
+  for (const k of SAVE_KEYS) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+        break;
+      }
+    } catch (e) {}
+  }
+}
+
+function saveState() {
+  state.level = Math.floor(state.exp / 100) + 1;
+  if (Object.keys(state.stars).length >= 10) state.certificate = true;
+  const serialized = JSON.stringify(state);
+  for (const k of SAVE_KEYS) {
+    try { localStorage.setItem(k, serialized); } catch (e) {}
+  }
+  updateHUD();
+}
+
+function toggleSound() {
+  SoundFX.enabled = !SoundFX.enabled;
+  document.getElementById('soundBtn').textContent = SoundFX.enabled ? '🔊' : '🔇';
+  if (SoundFX.enabled) SoundFX.click();
+}
+
+let selectedStage = 1;
+let quizQueue = [];
+let quizIdx = 0;
+let quizCorrectCount = 0;
+let combo = 0;
+let isMistakePractice = false;
+let currentShuffledOptions = [];
+let currentCorrectLetterIdx = 0;
+let answeredCurrent = false;
+
+function fisherYatesShuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function updateHUD() {
+  document.getElementById('hudName').textContent = state.name;
+  document.getElementById('hudAvatar').textContent = state.avatar;
+  document.getElementById('heroSvgEmoji').textContent = state.avatar;
+  document.getElementById('hudBadge').textContent = state.equippedBadge || '';
+  document.getElementById('hudLevel').textContent = state.level;
+  document.getElementById('hudExpBar').style.width = `${state.exp % 100}%`;
+  document.getElementById('hudScore').textContent = state.score;
+  document.getElementById('hudCoins').textContent = state.coins;
+
+  const mBadge = document.getElementById('mistakeCountBadge');
+  if (state.mistakes.length > 0) {
+    mBadge.textContent = state.mistakes.length;
+    mBadge.classList.remove('hidden');
+  } else {
+    mBadge.classList.add('hidden');
+  }
+  renderMapNodes();
+  selectStage(selectedStage, false);
+}
+
+function renderMapNodes() {
+  const layer = document.getElementById('stageNodesLayer');
+  layer.innerHTML = '';
+  STAGES.forEach((st, idx) => {
+    const [cx, cy] = NODE_COORDS[idx];
+    const stars = state.stars[st.id] || 0;
+    const isBoss = st.id === 10;
+    const isSelected = selectedStage === st.id;
+    const fill = stars > 0 ? '#10b981' : (isBoss ? '#ef4444' : '#f59e0b');
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${cx}, ${cy})`);
+    g.setAttribute('class', `cursor-pointer ${isSelected ? 'node-active' : ''}`);
+    g.onclick = () => { SoundFX.click(); selectStage(st.id, true); };
+
+    g.innerHTML = `
+      <ellipse cx="0" cy="8" rx="${isBoss ? 28 : 22}" ry="${isBoss ? 16 : 13}" fill="rgba(15,23,42,0.28)" />
+      <circle cx="0" cy="0" r="${isBoss ? 24 : 19}" fill="${fill}" stroke="#ffffff" stroke-width="3.5" />
+      <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="${isBoss ? 16 : 14}">${isBoss ? '🐉' : st.id}</text>
+      <text x="0" y="29" text-anchor="middle" font-size="11" font-weight="900" fill="#1e293b">${stars > 0 ? '⭐'.repeat(stars) : ''}</text>
+    `;
+    layer.appendChild(g);
+  });
+}
+
+function selectStage(stageId, moveHero = true) {
+  selectedStage = stageId;
+  const st = STAGES.find(s => s.id === stageId) || STAGES[0];
+  const stars = state.stars[stageId] || 0;
+  document.getElementById('selStageBadge').textContent = stageId === 10 ? '🐉' : stageId;
+  document.getElementById('selStageTitle').textContent = `第 ${stageId} 關：${st.title}`;
+  document.getElementById('selStageDesc').textContent = st.desc;
+  document.getElementById('selStageStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+  const [hx, hy] = NODE_COORDS[stageId - 1];
+  document.getElementById('heroMarker').setAttribute('transform', `translate(${hx}, ${hy})`);
+  if (moveHero) renderMapNodes();
+}
+
+function startSelectedStage() {
+  SoundFX.click();
+  isMistakePractice = false;
+  const stageQuestions = QUESTIONS
+    .map((q, idx) => ({ ...q, _globalIdx: idx }))
+    .filter(q => q.stage === selectedStage);
+  quizQueue = fisherYatesShuffle(stageQuestions);
+  quizIdx = 0;
+  quizCorrectCount = 0;
+  combo = 0;
+  document.getElementById('quizModal').classList.remove('hidden');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  answeredCurrent = false;
+  const q = quizQueue[quizIdx];
+  const total = quizQueue.length;
+  document.getElementById('quizStageTag').textContent = isMistakePractice ? '📕 錯題重練' : `第 ${selectedStage} 關`;
+  document.getElementById('quizProgressText').textContent = `第 ${quizIdx + 1} / ${total} 題`;
+
+  const comboEl = document.getElementById('quizComboBadge');
+  if (combo >= 2) {
+    comboEl.textContent = `🔥 連勝 x${combo}`;
+    comboEl.classList.remove('hidden');
+  } else {
+    comboEl.classList.add('hidden');
+  }
+
+  // Boss HP bar
+  const bossWrap = document.getElementById('bossBarWrap');
+  if (!isMistakePractice && selectedStage === 10) {
+    bossWrap.classList.remove('hidden');
+    const hpLeft = Math.max(0, total - quizCorrectCount);
+    document.getElementById('bossHpText').textContent = `HP ${hpLeft} / ${total}`;
+    document.getElementById('bossHpBar').style.width = `${(hpLeft / total) * 100}%`;
+  } else {
+    bossWrap.classList.add('hidden');
+  }
+
+  // Optional SVG diagram
+  const svgBox = document.getElementById('quizSvgBox');
+  if (q.svg) {
+    svgBox.innerHTML = q.svg;
+    svgBox.classList.remove('hidden');
+  } else {
+    svgBox.innerHTML = '';
+    svgBox.classList.add('hidden');
+  }
+
+  document.getElementById('quizQuestionText').textContent = q.q;
+  document.getElementById('hintBox').classList.add('hidden');
+  document.getElementById('hintBox').textContent = `🧚‍♀️ 小精靈提示：${q.hint}`;
+  document.getElementById('feedbackBox').classList.add('hidden');
+
+  // Dynamically shuffle options A, B, C, D every time so answer position is genuinely randomized!
+  const indexedOpts = q.options.map((text, idx) => ({
+    text,
+    isCorrect: idx === q.ans
+  }));
+  currentShuffledOptions = fisherYatesShuffle(indexedOpts);
+  currentCorrectLetterIdx = currentShuffledOptions.findIndex(o => o.isCorrect);
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optBox = document.getElementById('quizOptionsBox');
+  optBox.innerHTML = '';
+  currentShuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-card w-full text-left bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 rounded-2xl p-3.5 flex items-center gap-3 font-bold text-sm sm:text-base text-slate-800';
+    btn.innerHTML = `
+      <span class="w-8 h-8 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center font-black text-slate-700 shrink-0">${letters[i]}</span>
+      <span class="flex-1">${opt.text}</span>
+    `;
+    btn.onclick = () => submitAnswer(i, btn);
+    optBox.appendChild(btn);
+  });
+}
+
+function toggleHint() {
+  SoundFX.click();
+  document.getElementById('hintBox').classList.toggle('hidden');
+}
+
+function submitAnswer(chosenIdx, clickedBtn) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+  const q = quizQueue[quizIdx];
+  const letters = ['A', 'B', 'C', 'D'];
+  const allBtns = document.querySelectorAll('#quizOptionsBox button');
+  allBtns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === currentCorrectLetterIdx) {
+      b.classList.remove('bg-slate-50', 'border-slate-200');
+      b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+    } else if (idx === chosenIdx) {
+      b.classList.remove('bg-slate-50', 'border-slate-200');
+      b.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+    }
+  });
+
+  const fbBox = document.getElementById('feedbackBox');
+  const fbTitle = document.getElementById('feedbackTitle');
+  const fbExplain = document.getElementById('feedbackExplain');
+  fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+  state.answeredCount += 1;
+
+  if (chosenIdx === currentCorrectLetterIdx) {
+    SoundFX.correct();
+    quizCorrectCount += 1;
+    combo += 1;
+    const bonus = combo >= 2 ? 10 : 0;
+    state.score += 20 + bonus;
+    state.coins += 10;
+    state.exp += 20;
+
+    // Remove from mistakes if mastered
+    state.mistakes = state.mistakes.filter(mIdx => mIdx !== q._globalIdx);
+
+    fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+    fbTitle.className = 'font-black text-base mb-1 text-emerald-800';
+    fbTitle.textContent = `🎉 答對了！（正解：${letters[currentCorrectLetterIdx]}） +${20 + bonus} 積分`;
+  } else {
+    SoundFX.wrong();
+    combo = 0;
+    if (!state.mistakes.includes(q._globalIdx)) {
+      state.mistakes.push(q._globalIdx);
+    }
+    fbBox.classList.add('bg-rose-50', 'border-rose-300');
+    fbTitle.className = 'font-black text-base mb-1 text-rose-800';
+    fbTitle.textContent = `💡 再接再厲！正確答案是 (${letters[currentCorrectLetterIdx]}) ${currentShuffledOptions[currentCorrectLetterIdx].text}`;
+  }
+
+  fbExplain.textContent = `解析：${q.explain}`;
+  document.getElementById('nextQBtn').textContent = quizIdx + 1 < quizQueue.length ? '下一題 ➔' : '查看結算 🏆';
+  saveState();
+}
+
+function nextQuestion() {
+  SoundFX.click();
+  quizIdx += 1;
+  if (quizIdx < quizQueue.length) {
+    renderQuizQuestion();
+  } else {
+    finishStage();
+  }
+}
+
+function finishStage() {
+  document.getElementById('quizModal').classList.add('hidden');
+  SoundFX.win();
+  const total = quizQueue.length;
+  const ratio = quizCorrectCount / total;
+  const earnedStars = ratio === 1 ? 3 : (ratio >= 0.6 ? 2 : (quizCorrectCount > 0 ? 1 : 0));
+
+  if (!isMistakePractice && earnedStars > 0) {
+    const prev = state.stars[selectedStage] || 0;
+    if (earnedStars > prev) state.stars[selectedStage] = earnedStars;
+    state.coins += 20;
+    saveState();
+  }
+
+  document.getElementById('clearEmoji').textContent = earnedStars === 3 ? '🏆' : (earnedStars >= 1 ? '🎉' : '💪');
+  document.getElementById('clearTitle').textContent = isMistakePractice ? '錯題重練完成！' : `第 ${selectedStage} 關挑戰結束！`;
+  document.getElementById('clearStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+  document.getElementById('clearStats').textContent = `本次答對 ${quizCorrectCount} / ${total} 題！累積總積分：${state.score} 分`;
+  document.getElementById('clearModal').classList.remove('hidden');
+}
+
+function closeClearModal() {
+  SoundFX.click();
+  document.getElementById('clearModal').classList.add('hidden');
+  if (!isMistakePractice && selectedStage < 10 && (state.stars[selectedStage] || 0) > 0) {
+    selectStage(selectedStage + 1, true);
+  }
+}
+
+function closeQuizModal() {
+  SoundFX.click();
+  document.getElementById('quizModal').classList.add('hidden');
+}
+
+function openModal(id) {
+  SoundFX.click();
+  if (id === 'questModal') renderQuests();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  SoundFX.click();
+  document.getElementById(id).classList.add('hidden');
+}
+
+function openMistakeModal() {
+  SoundFX.click();
+  const list = document.getElementById('mistakeList');
+  const retryBtn = document.getElementById('retryAllBtn');
+  if (state.mistakes.length === 0) {
+    retryBtn.classList.add('hidden');
+    list.innerHTML = '<div class="text-center py-10 text-slate-400 font-bold">目前沒有錯題紀錄，繼續保持滿分表現！🌟</div>';
+  } else {
+    retryBtn.classList.remove('hidden');
+    list.innerHTML = state.mistakes.map(gIdx => {
+      const q = QUESTIONS[gIdx];
+      return `
+        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
+          <div class="text-xs font-black text-rose-600 mb-1">第 ${q.stage} 關題目</div>
+          <div class="font-bold text-sm text-slate-800 mb-1">${q.q}</div>
+          <div class="text-xs font-black text-emerald-700">✔ 正確答案：${q.options[q.ans]}</div>
+          <div class="text-xs text-slate-600 mt-1">${q.explain}</div>
         </div>
+      `;
+    }).join('');
+  }
+  document.getElementById('mistakeModal').classList.remove('hidden');
+}
+
+function retryAllMistakes() {
+  SoundFX.click();
+  document.getElementById('mistakeModal').classList.add('hidden');
+  isMistakePractice = true;
+  quizQueue = fisherYatesShuffle(state.mistakes.map(idx => ({ ...QUESTIONS[idx], _globalIdx: idx })));
+  quizIdx = 0;
+  quizCorrectCount = 0;
+  combo = 0;
+  document.getElementById('quizModal').classList.remove('hidden');
+  renderQuizQuestion();
+}
+
+function openGachaModal() {
+  SoundFX.click();
+  renderBadges();
+  document.getElementById('gachaModal').classList.remove('hidden');
+}
+
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  grid.innerHTML = BADGES.map(b => {
+    const owned = state.badges.includes(b.icon);
+    const equipped = state.equippedBadge === b.icon;
+    return `
+      <button onclick="equipBadge('${b.icon}')" ${owned ? '' : 'disabled'}
+        class="p-2.5 rounded-2xl border-2 text-center transition ${equipped ? 'border-purple-500 bg-purple-100' : (owned ? 'border-slate-200 bg-white hover:bg-purple-50' : 'border-slate-100 bg-slate-100 opacity-45')}">
+        <div class="text-2xl">${owned ? b.icon : '❓'}</div>
+        <div class="text-[11px] font-black mt-1 truncate">${owned ? b.name : '未解鎖'}</div>
+      </button>
+    `;
+  }).join('');
+}
+
+function equipBadge(icon) {
+  if (!state.badges.includes(icon)) return;
+  SoundFX.click();
+  state.equippedBadge = icon;
+  saveState();
+  renderBadges();
+  document.getElementById('gachaMsg').textContent = `已裝備徽章：${icon}`;
+}
+
+function pullGacha() {
+  if (state.coins < 50) {
+    SoundFX.wrong();
+    document.getElementById('gachaMsg').textContent = '🪙 金幣不足 50 枚，快去闖關賺金幣吧！';
+    return;
+  }
+  SoundFX.win();
+  state.coins -= 50;
+  const pick = BADGES[Math.floor(Math.random() * BADGES.length)];
+  const isNew = !state.badges.includes(pick.icon);
+  if (isNew) state.badges.push(pick.icon);
+  state.equippedBadge = pick.icon;
+  saveState();
+  renderBadges();
+  document.getElementById('gachaMsg').textContent = isNew
+    ? `🎊 恭喜抽到全新徽章「${pick.icon} ${pick.name}」！`
+    : `✨ 抽到「${pick.icon} ${pick.name}」（已自動裝備）！`;
+}
+
+function renderQuests() {
+  const cleared = Object.keys(state.stars).length;
+  const quests = [
+    { title: '初試身手：完成任意 1 個關卡', done: cleared >= 1, reward: '+30 🪙' },
+    { title: '勤學小勇者：累積答題達 15 題', done: state.answeredCount >= 15, reward: '+50 🪙' },
+    { title: '半程征服者：通過第 5 關挑戰', done: (state.stars[5] || 0) >= 1, reward: '+80 🪙' },
+    { title: '終極守護者：擊敗第 10 關 BOSS', done: (state.stars[10] || 0) >= 1, reward: '小博士證書 🎓' }
+  ];
+  document.getElementById('questList').innerHTML = quests.map(q => `
+    <div class="flex items-center justify-between p-3 rounded-2xl border ${q.done ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
+      <div class="font-bold text-xs sm:text-sm ${q.done ? 'text-emerald-900' : 'text-slate-700'}">${q.done ? '✅' : '⬜'} ${q.title}</div>
+      <span class="text-xs font-black px-2 py-0.5 rounded-lg ${q.done ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-100 text-amber-800'}">${q.reward}</span>
     </div>
-
-    <!-- ==================== 📋 每日任務視窗 ==================== -->
-    <div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-indigo-300 flex flex-col max-h-[85dvh] overflow-hidden">
-            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📋</span>
-                    <h3 class="font-black text-lg">公民探險每日任務</h3>
-                </div>
-                <button onclick="closeModal('questModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div id="questList" class="p-4 overflow-y-auto space-y-3"></div>
-        </div>
-    </div>
-
-    <!-- ==================== 📕 錯題本視窗 ==================== -->
-    <div id="wrongBookModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-rose-200 flex flex-col max-h-[88dvh] overflow-hidden">
-            <div class="bg-rose-500 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📕</span>
-                    <h3 class="font-black text-lg">六年級社會錯題筆記本</h3>
-                </div>
-                <button onclick="closeModal('wrongBookModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div id="wrongBookList" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
-            <div class="p-3 bg-slate-50 border-t flex justify-between items-center">
-                <span class="text-xs text-slate-500 font-bold">答錯題目會自動收錄，點「我學會了」可消除喔！</span>
-                <button onclick="clearWrongBook()" class="text-xs font-bold text-rose-600 hover:underline px-2 py-1">清空紀錄</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 📜 重點小抄視窗 ==================== -->
-    <div id="cheatSheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-emerald-200 flex flex-col max-h-[88dvh] overflow-hidden">
-            <div class="bg-emerald-600 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📜</span>
-                    <h3 class="font-black text-lg">翰林六上社會・精華重點小抄</h3>
-                </div>
-                <button onclick="closeModal('cheatSheetModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-sm">
-                <div class="bg-indigo-50 p-3.5 rounded-2xl border border-indigo-200">
-                    <div class="font-black text-indigo-800 mb-1">⚖️ 一、民主憲法與人民權利義務</div>
-                    <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">
-                        <li><b>憲法三大特性</b>：最高性（位階最高，法律命令不可抵觸）、固定性、原則性。</li>
-                        <li><b>四大基本權利</b>：平等權、自由權（言論/居住/宗教/秘密通訊）、受益權（受教/訴訟/請願）、參政權（選舉/罷免/創制/複決/公投）。</li>
-                        <li><b>人民基本義務</b>：納稅、服兵役、受國民教育（既是權利也是義務）。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
-                    <div class="font-black text-sky-800 mb-1">🏛️ 二、中央政府五權分立與選舉原則</div>
-                    <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">
-                        <li><b>行政院</b>：最高行政機關，規劃執行政策、編列預算。</li>
-                        <li><b>立法院</b>：最高立法機關，制定修改法律、審查預算、質詢官員。</li>
-                        <li><b>司法院</b>：最高司法機關，審理民刑事與行政訴訟、憲法法庭釋憲。</li>
-                        <li><b>考試院</b>：負責國家公務人員考試、任用與退休撫卹。</li>
-                        <li><b>監察院</b>：監督政府與公務員，行使彈劾、糾舉、糾正與審計權。</li>
-                        <li><b>選舉四原則</b>：普通、平等（一人一票、票票等值）、直接、無記名（秘密投票）。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
-                    <div class="font-black text-amber-800 mb-1">🛒 三、理性消費與消費者保護</div>
-                    <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">
-                        <li><b>需要 vs 想要</b>：「需要」是維持基本生活不可或缺；「想要」是提升享受或慾望。</li>
-                        <li><b>機會成本</b>：做選擇時，所放棄的其他選項中價值最高的那一項。</li>
-                        <li><b>消費者保護法</b>：網購或訪問交易享有 <b>7 天猶豫期</b>（無條件退貨）；消費爭議可撥打 <b>1950</b> 消保專線申訴。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
-                    <div class="font-black text-emerald-800 mb-1">📈 四、生產者、供需價格與全球貿易</div>
-                    <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">
-                        <li><b>四大生產要素</b>：自然資源、人力資源、資本、企業才能。</li>
-                        <li><b>市場供需法則</b>：<b>供不應求</b> ➔ 價格上漲；<b>供過於求</b> ➔ 價格下跌。</li>
-                        <li><b>理財與風險</b>：先儲蓄後消費，投資秉持「高報酬高風險」與「分散風險（雞蛋不放同個籃子）」原則。</li>
-                        <li><b>國際貿易</b>：台灣缺乏天然資源，主要進口農工原料，出口高科技產品（如半導體晶圓）與精密機械。</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 🥚 寶島扭蛋機視窗 ==================== -->
-    <div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[90dvh] overflow-hidden">
-            <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">🥚</span>
-                    <h3 class="font-black text-lg">公民與經濟徽章扭蛋機</h3>
-                </div>
-                <button onclick="closeModal('gachaModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-
-            <div class="p-5 overflow-y-auto flex-1 flex flex-col items-center text-center">
-                <div class="text-xs font-bold text-slate-500 mb-3">
-                    目前擁有寶島金幣：<span id="gachaCoinDisplay" class="text-amber-600 font-black text-base">0</span> 枚（每次抽獎需 50 金幣）
-                </div>
-
-                <!-- 扭蛋機圖示 -->
-                <div id="gachaMachine" class="w-32 h-32 rounded-full bg-gradient-to-b from-indigo-100 to-amber-100 border-4 border-amber-400 flex items-center justify-center text-6xl shadow-inner mb-3">
-                    🎁
-                </div>
-
-                <div id="gachaResultText" class="min-h-[44px] flex items-center justify-center text-sm font-black text-indigo-800 bg-indigo-50 px-4 py-2 rounded-xl w-full mb-3 border border-indigo-200">
-                    轉動扭蛋，收集六年級憲政與經濟Q版徽章！
-                </div>
-
-                <button id="spinGachaBtn" onclick="spinGacha()" class="btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#c2410c] text-base mb-4">
-                    🎲 花費 50 金幣抽寶島扭蛋！
-                </button>
-
-                <!-- 徽章圖鑑牆 -->
-                <div class="w-full text-left">
-                    <div class="text-xs font-black text-slate-600 mb-2 flex justify-between">
-                        <span>公民經濟徽章圖鑑（點擊可佩戴在頭像旁）</span>
-                        <span id="badgeCollectionCount">0/8</span>
-                    </div>
-                    <div id="badgeGrid" class="grid grid-cols-4 gap-2"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 🏆 榮譽榜與探險家檔案視窗 ==================== -->
-    <div id="rankModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-indigo-300 p-5 text-center max-h-[90dvh] overflow-y-auto">
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="font-black text-lg text-slate-800">🏆 小小公民榮譽成就榜</h3>
-                <button onclick="closeModal('rankModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-            </div>
-
-            <!-- 切換角色頭像造型 -->
-            <div class="text-xs font-bold text-slate-500 mb-2">點擊切換你的公民代表造型</div>
-            <div class="flex justify-center gap-3 mb-4">
-                <button onclick="setPlayerAvatar('🧑‍🎓')" class="w-12 h-12 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-2xl border-2 border-indigo-300">🧑‍🎓</button>
-                <button onclick="setPlayerAvatar('👩‍⚖️')" class="w-12 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 text-2xl border-2 border-sky-300">👩‍⚖️</button>
-                <button onclick="setPlayerAvatar('🧑‍💼')" class="w-12 h-12 rounded-2xl bg-amber-100 hover:bg-amber-200 text-2xl border-2 border-amber-300">🧑‍💼</button>
-                <button onclick="setPlayerAvatar('🦉')" class="w-12 h-12 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-2xl border-2 border-emerald-300">🦉</button>
-            </div>
-
-            <!-- 成績統計卡 -->
-            <div class="bg-indigo-50/70 rounded-2xl p-3.5 border border-indigo-200 space-y-2 text-sm mb-4">
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">目前榮譽稱號</span>
-                    <span id="rankTitleDisplay" class="font-black text-indigo-800">Lv.1 憲法見習生</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">累積總積分</span>
-                    <span id="rankScoreDisplay" class="font-black text-slate-800">0 分</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">星星收集進度</span>
-                    <span id="rankStarsDisplay" class="font-black text-amber-500">0 / 30 顆 ⭐</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">已征服關卡數</span>
-                    <span id="rankClearedDisplay" class="font-black text-emerald-600">0 / 10 關</span>
-                </div>
-            </div>
-
-            <!-- 稱號進階表 -->
-            <div class="text-left bg-slate-50 p-3 rounded-2xl border border-slate-200 mb-4 text-xs space-y-1">
-                <div class="font-black text-slate-700 mb-1">🎖️ 稱號晉升階梯：</div>
-                <div class="flex justify-between text-slate-600"><span>Lv.1 憲法見習生</span><span>0 分</span></div>
-                <div class="flex justify-between text-slate-600"><span>Lv.2 理性消費達人</span><span>250 分</span></div>
-                <div class="flex justify-between text-slate-600"><span>Lv.3 國家棟樑代表</span><span>700 分</span></div>
-                <div class="flex justify-between text-indigo-700 font-bold"><span>Lv.4 憲政經濟大博士</span><span>1300 分</span></div>
-            </div>
-
-            <!-- 便利測試/重置區 -->
-            <div class="pt-2 border-t border-slate-100 flex flex-col items-center gap-2">
-                <button id="showResetBtn" onclick="document.getElementById('resetRealBtn').classList.remove('hidden'); this.classList.add('hidden');" class="text-xs text-slate-400 hover:text-rose-500 font-bold underline">
-                    重置所有冒險進度
-                </button>
-                <button id="resetRealBtn" onclick="resetAllProgress()" class="hidden bg-rose-500 text-white text-xs font-black px-4 py-2 rounded-xl">
-                    ⚠️ 確定要清空所有積分與關卡紀錄嗎？（點此確認）
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 漂浮提示訊息 Toast (頂部不遮擋主要操作) -->
-    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-300">
-        提示訊息
-    </div>
-
-    <script>
-        // ==========================================
-        // 1. Web Audio API 音效合成器 + 可開關背景音樂
-        // ==========================================
-        const SoundFX = {
-            ctx: null,
-            muted: false,
-            bgmTimer: null,
-            bgmStep: 0,
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            },
-            playTone(freq, type, duration, delay = 0, vol = 0.14) {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(this.ctx.currentTime + delay);
-                osc.stop(this.ctx.currentTime + delay + duration);
-            },
-            click() {
-                this.startBgmIfNeeded();
-                this.playTone(660, 'sine', 0.08, 0, 0.11);
-            },
-            correct() {
-                this.playTone(523.25, 'triangle', 0.12, 0, 0.18);    // C5
-                this.playTone(659.25, 'triangle', 0.12, 0.09, 0.18); // E5
-                this.playTone(783.99, 'triangle', 0.22, 0.18, 0.2);  // G5
-            },
-            wrong() {
-                this.playTone(250, 'sawtooth', 0.16, 0, 0.12);
-                this.playTone(190, 'sawtooth', 0.24, 0.14, 0.12);
-            },
-            victory() {
-                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-                const times = [0, 0.11, 0.22, 0.34, 0.5, 0.64];
-                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, times[i], 0.2));
-            },
-            gacha() {
-                for (let i = 0; i < 6; i++) {
-                    this.playTone(440 + i * 85, 'sine', 0.08, i * 0.08, 0.14);
-                }
-            },
-            startBgmIfNeeded() {
-                if (this.muted || this.bgmTimer) return;
-                const melody = [523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25];
-                this.bgmTimer = setInterval(() => {
-                    if (this.muted) return;
-                    const freq = melody[this.bgmStep % melody.length];
-                    this.playTone(freq, 'sine', 0.28, 0, 0.025);
-                    this.bgmStep++;
-                }, 650);
-            },
-            stopBgm() {
-                if (this.bgmTimer) {
-                    clearInterval(this.bgmTimer);
-                    this.bgmTimer = null;
-                }
-            }
-        };
-
-        function toggleSound() {
-            SoundFX.muted = !SoundFX.muted;
-            document.getElementById('soundToggleBtn').textContent = SoundFX.muted ? '🔇' : '🔊';
-            if (SoundFX.muted) {
-                SoundFX.stopBgm();
-            } else {
-                SoundFX.click();
-                showToast('🎵 已開啟音效與背景音樂');
-            }
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toastMsg');
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
-        }
-
-        // ==========================================
-        // 2. 翰林版國小六年級上學期社會 10關共50題完整題庫
-        // ==========================================
-        const STAGES = [
-            {
-                id: 1,
-                title: "民主與憲法基礎",
-                unit: "第1單元｜憲法的最高性與人民四大基本權利",
-                icon: "📜",
-                color: "from-indigo-500 to-blue-600",
-                x: 18.75, y: 63.0,
-                questions: [
-                    {
-                        topic: "憲法的最高性",
-                        text: "在民主法治國家中，號稱「國家的根本大法」、位階最高，任何法律與命令都不可與它抵觸的是哪一部法典？",
-                        svg: `<svg width="210" height="115" viewBox="0 0 210 115">
-                                <polygon points="105,12 35,98 175,98" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
-                                <line x1="78" y1="45" x2="132" y2="45" stroke="#4f46e5" stroke-width="2"/>
-                                <line x1="56" y1="72" x2="154" y2="72" stroke="#4f46e5" stroke-width="2"/>
-                                <text x="85" y="38" fill="#312e81" font-size="12" font-weight="bold">？(最高)</text>
-                                <text x="92" y="64" fill="#3730a3" font-size="12" font-weight="bold">法律</text>
-                                <text x="92" y="90" fill="#4338ca" font-size="12" font-weight="bold">命令</text>
-                              </svg>`,
-                        options: ["憲法", "民法", "道路交通管理處罰條例", "學生獎懲辦法"],
-                        answer: 0,
-                        hint: "法律金字塔的最頂端，保障全體人民基本權利與規範政府組織的根本大法！",
-                        explanation: "憲法具有「最高性」，是國家的根本大法，所有法律與政府命令若抵觸憲法都會無效。"
-                    },
-                    {
-                        topic: "平等權的真諦",
-                        text: "我國憲法保障人民的「平等權」，強調法律之前人人平等。下列哪一種做法最符合「實質平等」的精神？",
-                        options: ["不論性別、族群或宗教，工作能力相同就應獲得相同待遇", "規定只有男生才能當班長", "禁止身心障礙者參加公務人員考試", "依家庭財富多寡決定投票權票數"],
-                        answer: 0,
-                        hint: "平等權不因性別、宗教、種族、階級、黨派而受到歧視，且會針對弱勢提供合理協助！",
-                        explanation: "憲法第7條保障人民無分男女、宗教、種族、階級、黨派，在法律上一律平等。"
-                    },
-                    {
-                        topic: "自由權的內涵",
-                        text: "小宇在個人社群媒體上發表對學校營養午餐菜色的改善建議，這是行使憲法保障的哪一項自由權？",
-                        options: ["言論與表現自由", "遷徙自由", "宗教信仰自由", "秘密通訊自由"],
-                        answer: 0,
-                        hint: "只要不造謠誹謗或侵害他人權利，人民可以自由表達意見與想法！",
-                        explanation: "人民有言論、講學、著作及出版之自由，透過合理管道表達意見正是言論自由的展現。"
-                    },
-                    {
-                        topic: "受益權與生活保障",
-                        text: "當人民的權利受到不法侵害時，可以向法院提起訴訟請求公正審判；生活陷入困難時可申請社會救助。這些都屬於憲法保障的哪一種權利？",
-                        options: ["受益權", "參政權", "服兵役義務", "納稅義務"],
-                        answer: 0,
-                        hint: "人民可以主動向國家請求提供服務、教育、救濟或司法審判，從國家獲得利益！",
-                        explanation: "受益權包括受國民教育權、工作權、生存權、請願、訴願及訴訟權等，是人民請求國家保障利益的權利。"
-                    },
-                    {
-                        topic: "參政權的行使",
-                        text: "年滿 20 歲的國民在選舉日前往投票所投下神聖一票，選出心目中理想的縣市長，這是行使哪一項基本權利？",
-                        options: ["參政權", "秘密通訊自由", "受國民教育權", "居住遷徙自由"],
-                        answer: 0,
-                        hint: "參與國家政治事務的權利，包括選舉、罷免、創制、複決與參加公職考試！",
-                        explanation: "選舉、罷免、創制、複決以及應考試服公職之權，皆屬於憲法保障的「參政權」。"
-                    }
-                ]
-            },
-            {
-                id: 2,
-                title: "人民的義務與公民責任",
-                unit: "第1單元｜納稅、服兵役、受國民教育與公德心",
-                icon: "🛡️",
-                color: "from-sky-500 to-cyan-600",
-                x: 31.25, y: 63.0,
-                questions: [
-                    {
-                        topic: "憲法規定的三大基本義務",
-                        text: "享受憲法保障的權利同時，國民也必須盡基本義務。下列哪一項「不是」我國憲法明文規定的國民基本義務？",
-                        options: ["依法律納稅", "依法律服兵役", "受國民教育", "出國觀光旅遊"],
-                        answer: 3,
-                        hint: "憲法規定的三大基本義務是：納稅、服兵役、受國民教育！",
-                        explanation: "依法律納稅、依法律服兵役與受國民教育是憲法規定的國民三大基本義務；出國旅遊是自由選擇而非義務。"
-                    },
-                    {
-                        topic: "納稅義務的重要性",
-                        text: "政府興建高速公路、捷運、公園綠地以及維護治安與消防救災，這些公共建設與服務的經費主要來自哪裡？",
-                        options: ["全體國民依法繳納的稅金", "向國外銀行無條件借錢", "學校福利社的營利所得", "博物館門票收入"],
-                        answer: 0,
-                        hint: "「取之於民，用之於民」，大家繳交所得稅、營業稅等稅收來支持國家運作！",
-                        explanation: "國民依法納稅是政府推動各項公共建設、社會福利與國防治安的最重要財源。"
-                    },
-                    {
-                        topic: "既是權利又是義務",
-                        text: "憲法規定「受國民教育」這件事非常特別，因為它具有什麼樣的雙重性質？",
-                        options: ["既是人民的權利，也是人民的義務", "只有男生需要受教育", "只有考上大學才算國民教育", "完全不需要家長或國家負擔責任"],
-                        answer: 0,
-                        hint: "國家提供受教機會保障你的學習權，同時法律也規定學齡兒童必須入學！",
-                        explanation: "受國民教育既是人民享有的「受益權」，也是國家為提升國民素質而規定的「基本義務」。"
-                    },
-                    {
-                        topic: "自由的界線與守法精神",
-                        text: "小豪認為自己有「言論自由」，於是在網路聊天室隨意辱罵同學並散布不實謠言。小豪的觀念哪裡錯了？",
-                        options: ["行使自由必須以不妨害他人自由、不違反法律為前提", "網路上說話永遠不會觸法", "只有大人需要遵守法律", "自由權比其他人的名譽權更重要"],
-                        answer: 0,
-                        hint: "自由並不是為所欲為，一旦侵害別人的名譽或隱私，就必須負起法律責任！",
-                        explanation: "憲法第23條指出，自由權利的行使不得妨害他人自由或破壞社會秩序，網路誹謗仍須承擔民刑事責任。"
-                    },
-                    {
-                        topic: "現代公民的公德心",
-                        text: "搭乘捷運或公車時，主動將博愛座讓給有需要的長輩或孕婦，且在車廂內輕聲細語、不飲食，這展現了哪一種公民素養？",
-                        options: ["公德心與尊重他人的自律精神", "行使參政權", "履行服兵役義務", "爭取消費賠償"],
-                        answer: 0,
-                        hint: "在公共場所為他人著想、維護共同生活環境的良好品德！",
-                        explanation: "遵守公共規範與禮讓他人是現代公民「公德心」的具體表現，能讓社會更和諧友善。"
-                    }
-                ]
-            },
-            {
-                id: 3,
-                title: "政府的組織與五權分立",
-                unit: "第2單元｜中央政府五院職權與地方自治",
-                icon: "🏛️",
-                color: "from-teal-500 to-emerald-600",
-                x: 43.1, y: 55.0,
-                questions: [
-                    {
-                        topic: "中央政府五院分工",
-                        text: "我國中央政府採「五權分立」制度，由總統與五院組成，避免權力過度集中。請問負責「制定與修改法律、審查中央政府總預算」的是哪一院？",
-                        svg: `<svg width="230" height="115" viewBox="0 0 230 115">
-                                <rect x="75" y="10" width="80" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-                                <text x="98" y="26" fill="#92400e" font-size="12" font-weight="bold">總統</text>
-                                <rect x="10" y="52" width="38" height="45" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
-                                <text x="16" y="78" fill="#1e40af" font-size="11" font-weight="bold">行政</text>
-                                <rect x="53" y="52" width="38" height="45" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-                                <text x="58" y="78" fill="#991b1b" font-size="11" font-weight="bold">？院</text>
-                                <rect x="96" y="52" width="38" height="45" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-                                <text x="102" y="78" fill="#166534" font-size="11" font-weight="bold">司法</text>
-                                <rect x="139" y="52" width="38" height="45" rx="5" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
-                                <text x="145" y="78" fill="#6b21a8" font-size="11" font-weight="bold">考試</text>
-                                <rect x="182" y="52" width="38" height="45" rx="5" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
-                                <text x="188" y="78" fill="#9a3412" font-size="11" font-weight="bold">監察</text>
-                              </svg>`,
-                        options: ["立法院", "行政院", "司法院", "考試院"],
-                        answer: 0,
-                        hint: "由人民選出的「立法委員」所組成的最高立法機關！",
-                        explanation: "立法院是國家最高立法機關，由立法委員行使制定法律、審查預算及質詢行政院官員等職權。"
-                    },
-                    {
-                        topic: "行政院的職責",
-                        text: "為了推動全民健康保險、興建公共工程並執行立法院通過的法律，最高行政機關應該由哪一院負責？",
-                        options: ["行政院", "司法院", "監察院", "考試院"],
-                        answer: 0,
-                        hint: "旗下設有教育部、衛福部、交通部、經濟部等各部會，負責實際執行國家政務！",
-                        explanation: "行政院為國家最高行政機關，負責規劃政策、編列預算與執行法律。"
-                    },
-                    {
-                        topic: "司法院與法官審判",
-                        text: "當民眾發生民事糾紛、刑事案件或認為法律抵觸憲法時，負責公正審判與解釋憲法的是哪一個機關？",
-                        options: ["司法院（各級法院與憲法法庭）", "考試院", "監察院", "立法院"],
-                        answer: 0,
-                        hint: "象徵「正義天平」，法官依據法律獨立審判，不受任何干涉！",
-                        explanation: "司法院為國家最高司法機關，掌理民事、刑事、行政訴訟之審判及憲法法庭釋憲業務。"
-                    },
-                    {
-                        topic: "考試院與監察院的功能",
-                        text: "如果某位政府高官涉嫌貪污違法失職，哪一個機關可以對他提出「彈劾」或「糾舉」，以整肅官箴？",
-                        options: ["監察院", "考試院", "行政院", "立法院"],
-                        answer: 0,
-                        hint: "專門「監督察看」政府機關與公務人員有沒有違法失職的機關！",
-                        explanation: "監察院為國家最高監察機關，行使彈劾、糾舉及審計權；考試院則負責公務人員考試與任用。"
-                    },
-                    {
-                        topic: "地方自治：行政與立法對應",
-                        text: "在台灣的地方自治制度中，由市民直選產生的「市長」負責推動市政，那麼負責監督市政府並審查市預算的民意機關是什麼？",
-                        options: ["市議會（市議員）", "地方法院", "國稅局", "戶政事務所"],
-                        answer: 0,
-                        hint: "地方政府就像小型的行政院，而地方的「市議會／縣議會」就像小型的立法院！",
-                        explanation: "地方自治採行政與立法分立，縣市政府負責執行政策，縣市議會（議員）負責監督政府與審查地方預算。"
-                    }
-                ]
-            },
-            {
-                id: 4,
-                title: "選舉與公民參與",
-                unit: "第2單元｜選舉四大原則與多元民主參與管道",
-                icon: "🗳️",
-                color: "from-amber-500 to-orange-600",
-                x: 34.4, y: 43.0,
-                questions: [
-                    {
-                        topic: "選舉的四大基本原則",
-                        text: "我國公職人員選舉採「普通、平等、直接、無記名」四大原則。請問選票上「不能寫上投票人自己的姓名或蓋私章」，是為了落實哪一項原則？",
-                        options: ["無記名原則（秘密投票）", "普通原則", "平等原則", "直接原則"],
-                        answer: 0,
-                        hint: "不讓別人知道你投給誰，才能避免受到威脅或人情壓力，安心自由投票！",
-                        explanation: "無記名原則（秘密投票）規定選票不得留下任何可辨識投票者身分的記號，否則會成為無效票。"
-                    },
-                    {
-                        topic: "平等選舉原則的意義",
-                        text: "無論是身價百億的企業家，還是一般基層勞工，每個人在同一次選舉中都只能投一張票，且每張選票的效力完全相同，這稱為什麼原則？",
-                        options: ["平等原則（一人一票、票票等值）", "無記名原則", "直接原則", "間接原則"],
-                        answer: 0,
-                        hint: "強調每位公民的政治影響力完全相等！",
-                        explanation: "平等原則指每位合格選民在同一次選舉中各有一票，且每張票的價值相等（一人一票、票票等值）。"
-                    },
-                    {
-                        topic: "拒絕賄選與乾淨選風",
-                        text: "某位候選人私下發放現金紅包給里民，拜託大家投票支持他。這種行為屬於嚴重的「賄選」，公民應該怎麼做才正確？",
-                        options: ["堅決拒絕收受，並撥打檢舉專線向檢調機關檢舉", "先收下紅包再隨便投給別人", "幫候選人多拉幾票賺取更多紅包", "假裝沒看到並幫他保密"],
-                        answer: 0,
-                        hint: "買票當選的官員上任後容易貪污收回扣，損害全體市民的福利！",
-                        explanation: "賄選嚴重破壞民主公平性，公民應拒絕買票並勇於檢舉，共同守護乾淨的選舉風氣。"
-                    },
-                    {
-                        topic: "年滿18歲的公民投票權",
-                        text: "除了定期選舉公職人員外，年滿 18 歲的我國國民還可以針對重大公共政策或法律複決，透過哪一種方式直接表達贊成或反對？",
-                        options: ["公民投票（公投）", "寫信給外國總統", "在網路上發起肉搜", "直接衝進立法院代替立委開會"],
-                        answer: 0,
-                        hint: "針對「政策或法律」本身進行全民投票決定，台灣目前年滿 18 歲即可參與！",
-                        explanation: "依《公民投票法》，中華民國國民年滿 18 歲即具有公民投票權，可直接決定重大公共政策。"
-                    },
-                    {
-                        topic: "小学生也能參與公共事務",
-                        text: "六年級的小學生雖然還未滿 20 歲不能投選舉票，但發現學校附近的通學步道被機車違規停滿，可以透過哪種合法管道參與改善？",
-                        options: ["寫信給市長信箱、向里長或民意代表陳情反映", "自己拿噴漆把機車全部噴掉", "號召同學把機車推倒在馬路中央", "因為不能投票所以完全無法發聲"],
-                        answer: 0,
-                        hint: "民主社會提供陳情、請願、投書媒體與參與社區會議等多元發聲管道！",
-                        explanation: "未達投票年齡的學生，仍可透過市長信箱、向民意代表陳情或參與公共政策網路參與平台提出建議。"
-                    }
-                ]
-            },
-            {
-                id: 5,
-                title: "生活中的消費與選擇",
-                unit: "第3單元｜需要與想要、機會成本與綠色消費",
-                icon: "🛒",
-                color: "from-emerald-500 to-green-600",
-                x: 46.25, y: 37.0,
-                questions: [
-                    {
-                        topic: "區分「需要」與「想要」",
-                        text: "小晴原本有一雙完好無缺的運動鞋，但看到偶像代言最新款的限量球鞋，又想花 4500 元買一雙。這雙限量球鞋對小晴來說屬於什麼？",
-                        options: ["想要（提升慾望與喜好，非生活必需）", "需要（沒有就無法維持基本生活）", "強制納稅義務", "公共財產"],
-                        answer: 0,
-                        hint: "問問自己：「如果沒有買這樣東西，生活會不會出現困難？」",
-                        explanation: "「需要」是維持基本生活必需品；「想要」則是超出基本需求、追求流行或額外享受的慾望。"
-                    },
-                    {
-                        topic: "經濟學重要概念：機會成本",
-                        text: "阿哲存了 300 元零用錢，他在書店考慮買「①自然百科全書（300元）」、「②益智桌遊（300元）」或「③漫畫套書（300元）」，最後他決定買了①自然百科全書。請問阿哲這次選擇的「機會成本」是什麼？",
-                        options: ["他所放棄的②益智桌遊或③漫畫套書中價值較高的那一項", "他花掉的 300 元加上①自然百科全書", "書店老闆賺到的利潤", "他存錢所花的時間加上三本書的總價"],
-                        answer: 0,
-                        hint: "資源有限，魚與熊掌不可兼得！做決定時「放棄的選項中價值最高的那一個」就是機會成本！",
-                        explanation: "機會成本是指在多個選項中做出選擇時，所放棄的其他選擇中價值最高者。"
-                    },
-                    {
-                        topic: "辨識綠色消費環保標章",
-                        text: "購買冷氣、冰箱或洗衣機等家電時，優先選擇貼有「節能標章」與「環保標章」的產品，這符合哪一種現代消費理念？",
-                        svg: `<svg width="160" height="110" viewBox="0 0 160 110">
-                                <circle cx="80" cy="48" r="32" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
-                                <path d="M66,56 Q80,26 94,56 Q80,48 66,56 Z" fill="#22c55e"/>
-                                <circle cx="80" cy="60" r="5" fill="#15803d"/>
-                                <text x="32" y="98" fill="#166534" font-size="11" font-weight="bold">可回收・低污染・省資源</text>
-                              </svg>`,
-                        options: ["綠色消費（愛護地球與永續發展）", "衝動性消費", "炫耀性消費", "盲目跟風消費"],
-                        answer: 0,
-                        hint: "選擇對環境友善、省電省水、減少包裝垃圾的消費方式！",
-                        explanation: "綠色消費強調在消費過程中兼顧環境保護，優先選購具環保、節能、省水標章的商品。"
-                    },
-                    {
-                        topic: "廣告媒體識讀能力",
-                        text: "電視與網路廣告常請知名網紅推薦瘦身食品或保健品，宣稱「三天保證見效、無效退費」。身為聰明消費者應該抱持什麼態度？",
-                        options: ["保持懷疑與查證，不輕信誇大不實的廣告詞", "只要網紅推薦就立刻刷卡大量購買", "把所有零用錢都拿去買來試試看", "認為廣告說的每一句話都有法律保證"],
-                        answer: 0,
-                        hint: "廣告目的是吸引購買，常會美化效果，購買前要看清楚成分與政府核准字號！",
-                        explanation: "消費者應具備媒體識讀能力，冷靜評估自身需求與商品真實品質，避免受誇大廣告誘惑而衝動消費。"
-                    },
-                    {
-                        topic: "影響消費行為的因素",
-                        text: "同款包裝的牛奶，超市在晚上 8 點後貼出「即期品 7 折優惠」，吸引許多家庭主婦排隊購買。這主要受到哪一項因素影響？",
-                        options: ["商品價格與促銷折扣", "商品包裝顏色", "商店距離遠近", "電視廣告歌曲"],
-                        answer: 0,
-                        hint: "打折讓價格變便宜了，提升了消費者的購買意願！",
-                        explanation: "商品價格是影響消費選擇最直接的因素之一，折扣促銷能有效吸引精打細算的消費者。"
-                    }
-                ]
-            },
-            {
-                id: 6,
-                title: "消費者權益與保護",
-                unit: "第3單元｜消費者保護法、7天猶豫期與1950專線",
-                icon: "🛡️",
-                color: "from-rose-500 to-pink-600",
-                x: 58.75, y: 45.0,
-                questions: [
-                    {
-                        topic: "網購七天猶豫期保障",
-                        text: "媽媽在網路購物平台買了一件外套，收到貨試穿後發現尺寸與顏色不適合（商品保持全新未剪標）。依《消費者保護法》規定，網購享有幾天內無條件退貨的「猶豫期」？",
-                        options: ["收到商品後 7 日內", "收到商品後 1 小時內", "收到商品後 1 年內", "網路購物一律不准退貨"],
-                        answer: 0,
-                        hint: "因為網購與電視購物在購買前無法親眼看到實物，法律特別給予一星期的考慮時間！",
-                        explanation: "依《消費者保護法》，通訊交易（如網購）或訪問交易之消費者，得於收受商品後 7 日內退回商品，無須說明理由及負擔費用（生鮮或客製化等例外商品除外）。"
-                    },
-                    {
-                        topic: "商品標示與安全把關",
-                        text: "在文具店買兒童玩具或電器用品時，包裝上應該認明經濟部標準檢驗局核發的哪一種標誌，代表通過安全檢驗？",
-                        options: ["商品安全標章（BSMI 箭頭標誌）", "資源回收標誌", "食品營養標示", "禁菸標誌"],
-                        answer: 0,
-                        hint: "沒有經過安全檢驗的黑心玩具可能含有塑化劑或重金屬，認明「商品安全標章」最有保障！",
-                        explanation: "經濟部標準檢驗局的「商品安全標章」代表該玩具或電器已通過國家安全標準檢驗。"
-                    },
-                    {
-                        topic: "索取統一發票的重要性",
-                        text: "結帳時主動索取「統一發票」或載具雲端發票，除了可以對獎外，還有哪兩項重要好處？",
-                        options: ["作為消費憑證以便退換貨申訴，並防止商家逃漏稅", "可以直接當作捷運悠遊卡搭乘", "可以免費兌換任何超市商品", "沒有任何實質用處"],
-                        answer: 0,
-                        hint: "萬一買到瑕疵品要退貨時，發票就是你曾在這家店消費的最佳證明！",
-                        explanation: "索取發票既能保存購買憑證保障退換貨權益，又能監督店家誠實納稅、增加國家稅收。"
-                    },
-                    {
-                        topic: "全國消費者服務專線",
-                        text: "如果遇到不良商家拒絕退還瑕疵品款項，向業者反映也無效時，消費者可以撥打哪一支全國統一的「消費者服務專線」尋求協助？",
-                        options: ["1950", "119", "165", "1999"],
-                        answer: 0,
-                        hint: "記住諧音：「一救我就（1950）」，各縣市政府消保官都會為你解答！",
-                        explanation: "「1950」是全國消費者服務專線（165為反詐騙專線、119為消防救護專線）。"
-                    },
-                    {
-                        topic: "不適用七天猶豫期的例外",
-                        text: "雖然網購一般享有 7 天猶豫期，但下列哪一種網購商品因為性質特殊，依法「不適用」7 天無條件退貨？",
-                        options: ["新鮮草莓蛋糕（易於腐敗、保存期限較短的生鮮食品）", "標準規格的塑膠收納箱", "一般平裝故事書", "未拆封的運動水壺"],
-                        answer: 0,
-                        hint: "生鮮蛋糕如果退回去就壞掉不能再賣了，所以法律列為合理例外情事！",
-                        explanation: "易腐敗之生鮮食品、依消費者要求所為之客製化給付、已拆封之個人衛生用品或影音軟體等，不適用 7 天猶豫期。"
-                    }
-                ]
-            },
-            {
-                id: 7,
-                title: "生產者的經營與責任",
-                unit: "第4單元｜四大生產要素、創新經營與企業社會責任",
-                icon: "🏭",
-                color: "from-orange-500 to-amber-600",
-                x: 53.1, y: 59.0,
-                questions: [
-                    {
-                        topic: "認識四大生產要素",
-                        text: "經濟學將生產商品與服務所需的資源分為「自然資源、人力資源、資本、企業才能」四大要素。請問麵包店裡的「大型烤箱、攪拌機與店面廠房」屬於哪一項生產要素？",
-                        options: ["資本（人造的生產工具與設備）", "自然資源", "人力資源", "企業才能"],
-                        answer: 0,
-                        hint: "不是天然長出來的，而是人類製造出來幫助生產的機器、廠房與資金！",
-                        explanation: "生產過程中使用的機器設備、廠房、工具與資金，在經濟學上統稱為「資本」。"
-                    },
-                    {
-                        topic: "企業才能的角色",
-                        text: "珍珠奶茶店老闆觀察到現代人注重健康，決定研發「無糖燕麥奶珍珠飲」，並重新設計環保杯包裝吸引年輕客群。老闆展現的是哪一項生產要素？",
-                        options: ["企業才能（創新、決策與承擔風險的能力）", "自然資源", "單純體力勞動", "政府稅收"],
-                        answer: 0,
-                        hint: "整合資源、推出新產品、決定經營方向並承擔成敗風險的智慧！",
-                        explanation: "「企業才能」是指經營者統籌各項資源、研發創新並承擔經營風險的能力。"
-                    },
-                    {
-                        topic: "生產者降低成本與提升競爭力",
-                        text: "面對同業激烈競爭，生產者除了透過「研發創新」提升產品品質外，還可以如何合法合理地「降低生產成本」？",
-                        options: ["引進自動化機器設備提高生產效率、減少原料浪費", "偷工減料使用過期黑心原料", "把工廠廢水直接排入河川省去處理費", "拒發員工加班費"],
-                        answer: 0,
-                        hint: "提高效率、批量採購或改良製程，既能維持品質又能降低每件商品的平均成本！",
-                        explanation: "生產者應透過技術改良、自動化設備與有效管理來降低成本，絕不可犧牲食安與環境。"
-                    },
-                    {
-                        topic: "企業社會責任（CSR）",
-                        text: "一家科技大廠不僅合法賺取利潤，還主動設置太陽能板節能減碳、改善員工托育福利，並定期捐助偏鄉學校圖書。這展現了什麼精神？",
-                        options: ["企業社會責任（CSR）與永續發展", "獨占市場壟斷", "違法逃漏稅捐", "過度開發破壞生態"],
-                        answer: 0,
-                        hint: "企業在追求利潤的同時，也兼顧員工福祉、環境保護與回饋社會！",
-                        explanation: "企業社會責任（CSR）強調企業應對環境、消費者、員工與社會大眾負起正向責任，追求永續經營。"
-                    },
-                    {
-                        topic: "合法誠信經營的重要",
-                        text: "曾有不肖食品廠商為了降低成本，在食用油中添加低價劣質油品販售，結果被政府重罰且倒閉。這給生產者帶來什麼啟示？",
-                        options: ["誠信經營與重視商品安全才是企業長久生存之道", "只要不被發現就可以使用劣質原料", "廣告拍得好看比產品安全更重要", "賺錢不需要遵守法律規定"],
-                        answer: 0,
-                        hint: "失去消費者的信任，再大的企業也會一夕崩盤！",
-                        explanation: "生產者必須遵守法令、誠實標示並把關品質，才能贏得消費者長期信賴。"
-                    }
-                ]
-            },
-            {
-                id: 8,
-                title: "市場供需與價格機制",
-                unit: "第4單元｜供給與需求互動、價格變動與政府調節",
-                icon: "📈",
-                color: "from-purple-500 to-indigo-600",
-                x: 66.8, y: 64.0,
-                questions: [
-                    {
-                        topic: "供不應求與價格上漲",
-                        text: "強烈颱風過境後，南部蔬菜產區大量淹水受損，市場上的青菜數量大幅減少，但家庭每天依然需要買菜。此時蔬菜市場會出現什麼現象？",
-                        svg: `<svg width="210" height="110" viewBox="0 0 210 110">
-                                <rect x="15" y="15" width="180" height="80" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
-                                <text x="32" y="45" fill="#991b1b" font-size="13" font-weight="bold">供給量 ↓  ＜  需求量</text>
-                                <text x="45" y="75" fill="#dc2626" font-size="14" font-weight="bold">➔ 價格將會「？」</text>
-                              </svg>`,
-                        options: ["供不應求，蔬菜價格上漲", "供過於求，蔬菜價格暴跌", "價格永遠固定不變", "沒有人願意買蔬菜"],
-                        answer: 0,
-                        hint: "東西變少了、想買的人很多，搶購之下價格就會往上飆升！",
-                        explanation: "當市場「供給量小於需求量（供不應求）」時，商品價格通常會上漲。"
-                    },
-                    {
-                        topic: "供過於求與價格下跌",
-                        text: "今年氣候風調雨順，台南芒果大豐收，市場上芒果數量多到賣不完。果農與攤商為了吸引顧客趕快買完，價格會如何變化？",
-                        options: ["供過於求，芒果價格下跌（降價促銷）", "供不應求，芒果價格大漲", "價格上漲 10 倍", "完全不會影響價格"],
-                        answer: 0,
-                        hint: "東西太多賣不完，降價促銷才能吸引更多消費者購買！",
-                        explanation: "當市場「供給量大於需求量（供過於求）」時，價格通常會下跌以刺激買氣。"
-                    },
-                    {
-                        topic: "價格對消費者的影響",
-                        text: "當高麗菜價格因為盛產而大幅下跌（一顆只要 15 元）時，一般消費者的購買行為通常會出現什麼改變？",
-                        options: ["購買意願提高，需求量增加（多買幾顆回家煮或做泡菜）", "完全不買高麗菜", "改買價格昂貴 10 倍的進口蔬菜", "把高麗菜拿去當燃料燒"],
-                        answer: 0,
-                        hint: "物美價廉時，大家會更願意多買一些！",
-                        explanation: "在其他條件不變下，商品價格下跌會使消費者的需求量增加；價格上漲則使需求量減少。"
-                    },
-                    {
-                        topic: "價格對生產者的引導作用",
-                        text: "近年來台灣養生風氣盛行，紅藜與地瓜需求大增、價格看漲，許多農民看到利潤後紛紛改種紅藜與地瓜。這說明價格具有什麼功能？",
-                        options: ["價格像「無形的手」，引導生產者決定生產什麼商品", "價格是由小學生投票決定的", "價格與生產者利潤完全無關", "價格上漲會讓生產者全部停工"],
-                        answer: 0,
-                        hint: "哪種商品好賺、價格好，生產者就會自動增加該商品的產量！",
-                        explanation: "市場價格的波動能自動傳遞訊息，引導生產者調整生產種類與數量，這就是經濟學所稱「無形的手」。"
-                    },
-                    {
-                        topic: "政府何時需要介入調節市場",
-                        text: "雖然市場價格主要由供需決定，但在下列哪一種特殊情況下，政府應該適度介入調節以安定民生？",
-                        options: ["天災或疫情期間，不肖商人惡意囤積口罩、米糧哄抬物價", "百貨公司週年慶正常打折促銷", "兩家飲料店互相推出新品競爭", "文具店推出開學季原子筆優惠"],
-                        answer: 0,
-                        hint: "當民生必需品遭到惡意囤積壟斷、危害大眾基本生活時，政府必須出手維持公平秩序！",
-                        explanation: "若發生惡意囤積居奇、聯合漲價或天災物資短缺，政府可透過釋出公糧、平準基金或查緝囤積來穩定物價。"
-                    }
-                ]
-            },
-            {
-                id: 9,
-                title: "個人理財與國際貿易",
-                unit: "第5、6單元｜儲蓄投資風險、台灣進出口與全球化",
-                icon: "🚢",
-                color: "from-blue-600 to-indigo-700",
-                x: 78.1, y: 55.0,
-                questions: [
-                    {
-                        topic: "正確的理財第一步：記帳與儲蓄",
-                        text: "小敏每月有 500 元零用錢，她希望年底能存到 3000 元買一台相機。下列哪一種理財習慣最能幫助她達成目標？",
-                        options: ["養成記帳習慣，先將每月儲蓄金額存起來，剩下的才用來消費", "每次領到零用錢就先全部花光，月底有剩再存", "向同學借錢先買相機再說", "把所有零用錢都拿去買高風險投機彩券"],
-                        answer: 0,
-                        hint: "理財黃金公式：「收入 － 儲蓄 ＝ 支出」，先存再花最有效！",
-                        explanation: "透過記帳掌握收支流向，並採取「先儲蓄、後消費」的原則，是建立穩健理財的第一步。"
-                    },
-                    {
-                        topic: "投資風險與分散原則",
-                        text: "理財專家常提醒投資人「不要把所有的雞蛋放在同一個籃子裡」，這句話強調的是投資理財的哪一項重要原則？",
-                        options: ["分散投資風險，避免單一投資失敗導致全部虧損", "把所有錢都買同一支股票才能賺最多", "投資一定穩賺不賠、完全沒有風險", "把雞蛋放進冰箱才不會破"],
-                        answer: 0,
-                        hint: "報酬越高的投資工具，通常伴隨的風險也越高！",
-                        explanation: "投資具有風險，「分散風險」是指將資金分配在儲蓄、基金、股票等不同工具，降低單一虧損的衝擊。"
-                    },
-                    {
-                        topic: "台灣的國際貿易特色",
-                        text: "台灣地狹人稠、缺乏石油與鐵礦等天然資源，但工業與科技技術發達。因此台灣國際貿易的主要型態是什麼？",
-                        options: ["進口農工原料與能源，加工製造後出口高科技產品與精密機械", "大量出口石油、煤炭與天然氣給全世界", "完全不與外國做貿易，自給自足", "只進口外國商品，完全不出口任何東西"],
-                        answer: 0,
-                        hint: "想想台灣最引以為傲的「護國神山」半導體晶圓與電子產品！",
-                        explanation: "台灣採取「進口原料與設備 ➔ 加工研發製造 ➔ 出口高附加價值產品（如半導體、資通訊產品）」的貿易模式。"
-                    },
-                    {
-                        topic: "全球化與國際分工",
-                        text: "一支智慧型手機可能由美國公司設計、採用台灣製造的先進晶片、韓國的螢幕面板，最後組裝銷售到世界各地。這反映了現代經濟的哪一種現象？",
-                        options: ["全球化下的國際分工與跨國合作", "各國完全閉關鎖國", "手工藝時代的家庭代工", "物物交換的原始社會"],
-                        answer: 0,
-                        hint: "各國發揮自己最擅長的技術優勢，共同合作完成一項商品！",
-                        explanation: "全球化促進各國依據自身優勢進行「國際分工」，透過跨國貿易讓全球消費者都能享用優質商品。"
-                    },
-                    {
-                        topic: "公平貿易的理念",
-                        text: "在超級市場買咖啡豆或巧克力時，若看到包裝上印有「公平貿易認證（Fairtrade）」標章，代表這項商品具備什麼意義？",
-                        options: ["保障發展中國家小農獲得合理報酬，並禁止雇用童工與破壞環境", "這項商品完全免費贈送", "價格是全世界最便宜的傾銷商品", "只准在網路上販售"],
-                        answer: 0,
-                        hint: "讓辛苦種植可可豆、咖啡豆的農民也能得到合理收入與尊嚴生活！",
-                        explanation: "公平貿易強調以合理價格直接向生產者採購，改善弱勢農民生活並推動環境永續。"
-                    }
-                ]
-            },
-            {
-                id: 10,
-                title: "👑 終極決戰：憲政經濟守護神像",
-                unit: "最終 BOSS 戰｜六年級上學期全面大考驗",
-                icon: "⚖️",
-                color: "from-rose-600 to-indigo-700",
-                isBoss: true,
-                x: 75.0, y: 39.0,
-                questions: [
-                    {
-                        topic: "BOSS 第一關卡｜五權分立職權配對",
-                        text: "憲政經濟守護神像發出考驗！下列關於我國「中央政府五院與職權」的配對，哪一個是「完全正確」的？",
-                        options: ["立法院 ── 審理民刑事訴訟案件", "行政院 ── 執行國家政策與編列預算", "考試院 ── 彈劾違法失職的公務員", "監察院 ── 制定與修改國家法律"],
-                        answer: 1,
-                        hint: "審判是司法院、彈劾是監察院、立法是立法院，只有行政院是負責執行政策！",
-                        explanation: "行政院掌理全國行政事務與預算編列；立法院立法、司法院審判、考試院考試任用、監察院彈劾糾舉。"
-                    },
-                    {
-                        topic: "BOSS 第二關卡｜選舉原則情境判斷",
-                        text: "村長選舉投票時，阿嬤因為不識字，請站在旁邊的鄰居直接幫忙在選票上蓋章，被選務人員立刻制止。這是為了維護哪兩項選舉原則？",
-                        options: ["秘密（無記名）原則與直接原則（須由本人親自投票）", "普通原則與年齡限制", "公開亮票原則", "網路線上投票原則"],
-                        answer: 0,
-                        hint: "投票必須「親自」進圈票處，而且「不能讓別人看到」投給誰！",
-                        explanation: "選舉採「直接原則」（本人親自投票，不得委託他人代投）與「無記名原則」（秘密圈選不亮票）。"
-                    },
-                    {
-                        topic: "BOSS 第三關卡｜生活機會成本計算",
-                        text: "週六下午小凱有 2 小時空檔，他排出的活動優先順序為：①去打籃球（最想去）、②看電影（第二想去）、③在家寫評量（第三想去）。最後小凱選擇了「①去打籃球」，請問他的機會成本是什麼？",
-                        options: ["②看電影", "③在家寫評量", "②看電影 ＋ ③在家寫評量", "完全沒有任何機會成本"],
-                        answer: 0,
-                        hint: "機會成本只算「被放棄的選項中，價值最高（排名最前面）的那一個」！",
-                        explanation: "在放棄的②看電影與③寫評量之中，②看電影對小凱價值最高，因此機會成本為「②看電影」。"
-                    },
-                    {
-                        topic: "BOSS 第四關卡｜供需變動綜合推論",
-                        text: "寒流來襲氣溫驟降，民眾紛紛搶購電暖器，同時電暖器工廠也加班趕工增加產量。下列哪一種情況會讓電暖器價格「明顯上漲」？",
-                        options: ["消費者的搶購需求量遠大於工廠能供應的數量（供不應求）", "工廠生產數量遠超過想買的人數（供過於求）", "天氣突然變得像夏天一樣炎熱", "所有店家同時舉辦半價清倉拍賣"],
-                        answer: 0,
-                        hint: "寒流讓大家急著買，如果工廠來不及供應，就會變成「供不應求」而漲價！",
-                        explanation: "當需求增加幅度大於供給增加幅度，導致市場供不應求時，商品價格便會上漲。"
-                    },
-                    {
-                        topic: "BOSS 最終必殺｜公民權利與消費維權",
-                        text: "給予神像最後一擊！陳先生網購一台空氣清淨機，到貨第 3 天插電發現無法運轉，客服卻要求他自付 1000 元維修費才肯處理。陳先生可以依據哪部法律要求全額退貨，並撥打哪支專線申訴？",
-                        options: ["依《消費者保護法》主張 7 天猶豫期退貨，並撥打 1950 專線申訴", "依《道路交通管理處罰條例》，撥打 110 報案", "網購自認倒楣，花錢請人修理", "依《國民教育法》，寫信給學校校長"],
-                        answer: 0,
-                        hint: "網購 7 日內無條件退貨保障，加上消保專線 1950！",
-                        explanation: "依《消費者保護法》，網購商品 7 日內可無條件退貨，遇消費爭議可撥打 1950 尋求消保官協助。恭喜榮獲「六年級社會小博士」！"
-                    }
-                ]
-            }
-        ];
-
-        // 六年級憲政與經濟主題 Q 版扭蛋徽章
-        const GACHA_BADGES = [
-            { id: 'b1', icon: '⚖️', name: '正義天平', rarity: '普通' },
-            { id: 'b2', icon: '🗳️', name: '神聖選票箱', rarity: '普通' },
-            { id: 'b3', icon: '♻️', name: '綠色環保標章', rarity: '普通' },
-            { id: 'b4', icon: '🏛️', name: '五權憲政殿堂', rarity: '稀有' },
-            { id: 'b5', icon: '🐖', name: '理財小金豬', rarity: '稀有' },
-            { id: 'b6', icon: '🏙️', name: '台北101地標', rarity: '史詩' },
-            { id: 'b7', icon: '🚢', name: '台灣貿易貨輪', rarity: '史詩' },
-            { id: 'b8', icon: '🎓', name: '六年級社會博士', rarity: '傳說' }
-        ];
-
-        // 每日任務定義
-        const DAILY_QUESTS = [
-            { id: 'q1', title: '憲法小尖兵：累積答對 5 題六年級社會題目', target: 5, getProgress: s => s.correctTotal, rewardCoins: 30, rewardScore: 50 },
-            { id: 'q2', title: '公民知識王：累積答對 15 題六年級社會題目', target: 15, getProgress: s => s.correctTotal, rewardCoins: 50, rewardScore: 100 },
-            { id: 'q3', title: '經濟大富翁：通過至少 3 座冒險關卡', target: 3, getProgress: s => Object.keys(s.stageStars).length, rewardCoins: 60, rewardScore: 120 },
-            { id: 'q4', title: '徽章收藏家：收集 3 個以上公民經濟徽章', target: 3, getProgress: s => s.ownedBadges.length, rewardCoins: 50, rewardScore: 100 }
-        ];
-
-        // ==========================================
-        // 3. 遊戲狀態管理與 LocalStorage 自動存檔
-        // ==========================================
-        const DEFAULT_STATE = {
-            avatar: '🧑‍🎓',
-            score: 0,
-            coins: 60, // 初始贈送 60 金幣體驗扭蛋
-            unlockedStage: 1,
-            selectedStage: 1,
-            stageStars: {},
-            correctTotal: 0,
-            wrongQuestions: [],
-            ownedBadges: ['b1'],
-            equippedBadge: '⚖️',
-            claimedQuests: []
-        };
-
-        let gameState = loadState();
-
-        function loadState() {
-            try {
-                const saved = localStorage.getItem('formosa_castle_g6_v1');
-                if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
-            } catch (e) {
-                console.warn('讀取進度失敗', e);
-            }
-            return { ...DEFAULT_STATE };
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem('formosa_castle_g6_v1', JSON.stringify(gameState));
-            } catch (e) {
-                console.warn('儲存進度失敗', e);
-            }
-        }
-
-        function getPlayerRank(score) {
-            if (score >= 1300) return { lv: 4, title: 'Lv.4 憲政經濟大博士', pct: 100 };
-            if (score >= 700)  return { lv: 3, title: 'Lv.3 國家棟樑代表', pct: ((score - 700) / 600) * 100 };
-            if (score >= 250)  return { lv: 2, title: 'Lv.2 理性消費達人', pct: ((score - 250) / 450) * 100 };
-            return { lv: 1, title: 'Lv.1 憲法見習生', pct: Math.max(12, (score / 250) * 100) };
-        }
-
-        // ==========================================
-        // 4. 畫面渲染 (HUD、浮空島關卡台座、底部資訊卡)
-        // ==========================================
-        function renderAll() {
-            renderHUD();
-            renderMapNodes();
-            renderBottomCard();
-        }
-
-        function renderHUD() {
-            const rank = getPlayerRank(gameState.score);
-            document.getElementById('hudAvatar').textContent = gameState.avatar;
-            document.getElementById('hudBadgeIcon').textContent = gameState.equippedBadge || '⚖️';
-            document.getElementById('hudLevelText').textContent = rank.title;
-            document.getElementById('hudExpBar').style.width = `${Math.min(100, rank.pct)}%`;
-            document.getElementById('hudScore').textContent = gameState.score;
-            document.getElementById('hudCoins').textContent = gameState.coins;
-
-            const clearedCount = Object.keys(gameState.stageStars).length;
-            document.getElementById('hudProgressCount').textContent = `${clearedCount}/10`;
-
-            const wrongBadge = document.getElementById('wrongCountBadge');
-            if (gameState.wrongQuestions.length > 0) {
-                wrongBadge.textContent = gameState.wrongQuestions.length;
-                wrongBadge.classList.remove('hidden');
-            } else {
-                wrongBadge.classList.add('hidden');
-            }
-
-            const gachaDot = document.getElementById('gachaDot');
-            if (gameState.coins >= 50) {
-                gachaDot.classList.remove('hidden');
-            } else {
-                gachaDot.classList.add('hidden');
-            }
-
-            const hasClaimableQuest = DAILY_QUESTS.some(q => !gameState.claimedQuests.includes(q.id) && q.getProgress(gameState) >= q.target);
-            const questDot = document.getElementById('questDot');
-            if (hasClaimableQuest) {
-                questDot.classList.remove('hidden');
-            } else {
-                questDot.classList.add('hidden');
-            }
-        }
-
-        function renderMapNodes() {
-            const container = document.getElementById('nodesContainer');
-            container.innerHTML = '';
-
-            STAGES.forEach(stage => {
-                const isUnlocked = stage.id <= gameState.unlockedStage;
-                const stars = gameState.stageStars[stage.id] || 0;
-                const isCleared = stars > 0;
-                const isSelected = stage.id === gameState.selectedStage;
-                const isCurrentFrontier = stage.id === gameState.unlockedStage;
-
-                const nodeBtn = document.createElement('button');
-                nodeBtn.style.left = `${stage.x}%`;
-                nodeBtn.style.top = `${stage.y}%`;
-                nodeBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none transition-transform duration-200 ${isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'}`;
-
-                nodeBtn.onclick = () => {
-                    SoundFX.click();
-                    if (!isUnlocked) {
-                        showToast(`🔒 請先完成第 ${stage.id - 1} 關「${STAGES[stage.id - 2].title}」才能解鎖喔！`);
-                        return;
-                    }
-                    gameState.selectedStage = stage.id;
-                    saveState();
-                    renderMapNodes();
-                    renderBottomCard();
-                };
-
-                // Q版公民代表公仔站在當前選中關卡上方上下彈跳
-                let explorerHTML = '';
-                if (isSelected) {
-                    explorerHTML = `
-                        <div class="avatar-bounce -mb-1.5 z-20 flex flex-col items-center pointer-events-none">
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-indigo-600 shadow-md flex items-center justify-center text-lg sm:text-xl">
-                                ${gameState.avatar}
-                            </div>
-                            <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-indigo-600 -mt-0.5"></div>
-                        </div>
-                    `;
-                }
-
-                // 立體圓形關卡台座樣式
-                let discClass = '';
-                let innerContent = '';
-
-                if (!isUnlocked) {
-                    discClass = 'bg-slate-300 border-slate-400 shadow-[0_4px_0_#94a3b8] text-slate-500';
-                    innerContent = `<span class="text-xs sm:text-sm">🔒</span>`;
-                } else if (stage.isBoss) {
-                    discClass = `bg-gradient-to-b from-rose-500 to-indigo-700 border-amber-200 shadow-[0_5px_0_#312e81] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
-                    innerContent = `<span class="text-base sm:text-lg">⚖️</span>`;
-                } else if (isCleared) {
-                    discClass = 'bg-gradient-to-b from-amber-300 to-amber-500 border-white shadow-[0_4px_0_#b45309] text-white';
-                    innerContent = `<span class="font-black text-xs sm:text-sm drop-shadow">${stage.id}</span>`;
-                } else {
-                    discClass = `bg-gradient-to-b from-indigo-400 to-blue-600 border-white shadow-[0_4px_0_#1e3a8a] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
-                    innerContent = `<span class="font-black text-xs sm:text-sm">${stage.id}</span>`;
-                }
-
-                const starLabel = isCleared
-                    ? `<div class="mt-0.5 bg-slate-800/85 text-amber-300 text-[9px] sm:text-[10px] px-1.5 rounded-full leading-tight">${'★'.repeat(stars)}</div>`
-                    : '';
-
-                nodeBtn.innerHTML = `
-                    ${explorerHTML}
-                    <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full border-[3px] flex items-center justify-center ${discClass}">
-                        ${innerContent}
-                    </div>
-                    ${starLabel}
-                `;
-
-                container.appendChild(nodeBtn);
-            });
-        }
-
-        function renderBottomCard() {
-            const stage = STAGES.find(s => s.id === gameState.selectedStage) || STAGES[0];
-            const stars = gameState.stageStars[stage.id] || 0;
-
-            const iconEl = document.getElementById('cardStageIcon');
-            iconEl.className = `w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${stage.color} text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0`;
-            iconEl.textContent = stage.icon;
-
-            document.getElementById('cardStageBadge').textContent = stage.isBoss ? '最終 BOSS 決戰' : `第 ${stage.id} 關`;
-            document.getElementById('cardStageStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-            document.getElementById('cardStageTitle').textContent = stage.title;
-            document.getElementById('cardStageDesc').textContent = stage.unit;
-        }
-
-        // ==========================================
-        // 5. 闖關答題互動邏輯與漂浮加分動畫
-        // ==========================================
-        let currentQuiz = {
-            stage: null,
-            qIndex: 0,
-            hearts: 3,
-            combo: 0,
-            correctCount: 0,
-            scoreEarned: 0,
-            coinsEarned: 0,
-            answered: false
-        };
-
-        function triggerFloatingScore(pts, coins) {
-            const layer = document.getElementById('floatingScoreLayer');
-            const badge = document.createElement('div');
-            badge.className = 'score-pop-anim absolute top-1/3 left-1/2 bg-amber-400 text-slate-900 font-black text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg border-2 border-white whitespace-nowrap';
-            badge.textContent = `✨ +${pts} 分  🪙 +${coins} 金幣`;
-            layer.appendChild(badge);
-            setTimeout(() => badge.remove(), 1100);
-        }
-
-        function startSelectedStage() {
-            SoundFX.click();
-            const stage = STAGES.find(s => s.id === gameState.selectedStage);
-            if (!stage) return;
-
-            currentQuiz = {
-                stage: stage,
-                qIndex: 0,
-                hearts: 3,
-                combo: 0,
-                correctCount: 0,
-                scoreEarned: 0,
-                coinsEarned: 0,
-                answered: false
-            };
-
-            document.getElementById('quizStageName').textContent = stage.title;
-            const bossBanner = document.getElementById('bossBanner');
-            if (stage.isBoss) {
-                bossBanner.classList.remove('hidden');
-                updateBossHP();
-            } else {
-                bossBanner.classList.add('hidden');
-            }
-
-            document.getElementById('quizModal').classList.remove('hidden');
-            renderQuestion();
-        }
-
-        function updateBossHP() {
-            const totalQ = currentQuiz.stage.questions.length;
-            const remaining = Math.max(0, totalQ - currentQuiz.correctCount);
-            const hp = remaining * 100;
-            const maxHp = totalQ * 100;
-            document.getElementById('bossHpText').textContent = `${hp} / ${maxHp}`;
-            document.getElementById('bossHpBar').style.width = `${(hp / maxHp) * 100}%`;
-        }
-
-        function renderQuestion() {
-            const { stage, qIndex, hearts, combo } = currentQuiz;
-            const q = stage.questions[qIndex];
-            const total = stage.questions.length;
-            currentQuiz.answered = false;
-
-            document.getElementById('quizQuestionCounter').textContent = `第 ${qIndex + 1} / ${total} 題`;
-            document.getElementById('quizProgressBar').style.width = `${((qIndex + 1) / total) * 100}%`;
-            document.getElementById('quizHearts').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(3 - hearts);
-
-            const comboBadge = document.getElementById('quizComboBadge');
-            if (combo >= 2) {
-                comboBadge.textContent = `🔥 ${combo}連勝!`;
-                comboBadge.classList.remove('hidden');
-            } else {
-                comboBadge.classList.add('hidden');
-            }
-
-            document.getElementById('questionTopicTag').textContent = q.topic;
-            document.getElementById('questionText').innerHTML = q.text;
-            document.getElementById('hintText').innerHTML = q.hint;
-            document.getElementById('hintBox').classList.add('hidden');
-            document.getElementById('feedbackBox').classList.add('hidden');
-
-            const svgBox = document.getElementById('questionSvgBox');
-            if (q.svg) {
-                svgBox.innerHTML = q.svg;
-                svgBox.classList.remove('hidden');
-            } else {
-                svgBox.classList.add('hidden');
-                svgBox.innerHTML = '';
-            }
-
-            const grid = document.getElementById('optionsGrid');
-            grid.innerHTML = '';
-            const labels = ['A', 'B', 'C', 'D'];
-
-            q.options.forEach((optText, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn btn-3d bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-3.5 text-left flex items-center gap-3 shadow-sm transition';
-                btn.innerHTML = `
-                    <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-black flex items-center justify-center shrink-0 text-sm">${labels[idx]}</span>
-                    <span class="font-bold text-slate-800 text-sm sm:text-base">${optText}</span>
-                `;
-                btn.onclick = () => handleAnswer(idx);
-                grid.appendChild(btn);
-            });
-        }
-
-        function toggleHintBox() {
-            SoundFX.click();
-            document.getElementById('hintBox').classList.toggle('hidden');
-        }
-
-        function handleAnswer(selectedIndex) {
-            if (currentQuiz.answered) return;
-            currentQuiz.answered = true;
-
-            const q = currentQuiz.stage.questions[currentQuiz.qIndex];
-            const isCorrect = selectedIndex === q.answer;
-            const allBtns = document.querySelectorAll('.option-btn');
-
-            allBtns.forEach((btn, idx) => {
-                btn.disabled = true;
-                if (idx === q.answer) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-300');
-                } else if (idx === selectedIndex && !isCorrect) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-rose-500', 'bg-rose-50');
-                }
-            });
-
-            const fbBox = document.getElementById('feedbackBox');
-            const fbTitle = document.getElementById('feedbackTitle');
-            const fbPoints = document.getElementById('feedbackPoints');
-            const fbExp = document.getElementById('feedbackExplanation');
-
-            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
-
-            if (isCorrect) {
-                SoundFX.correct();
-                currentQuiz.combo++;
-                currentQuiz.correctCount++;
-                gameState.correctTotal++;
-
-                const bonus = currentQuiz.combo >= 2 ? 15 : 0;
-                const pts = 30 + bonus;
-                const coins = 8 + (currentQuiz.stage.isBoss ? 7 : 0);
-
-                currentQuiz.scoreEarned += pts;
-                currentQuiz.coinsEarned += coins;
-                gameState.score += pts;
-                gameState.coins += coins;
-
-                triggerFloatingScore(pts, coins);
-
-                if (currentQuiz.stage.isBoss) {
-                    updateBossHP();
-                    const bossSprite = document.getElementById('bossSprite');
-                    bossSprite.classList.add('shake-anim');
-                    setTimeout(() => bossSprite.classList.remove('shake-anim'), 500);
-                }
-
-                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
-                fbTitle.innerHTML = `<span class="text-emerald-700">${currentQuiz.stage.isBoss ? '💥 暴擊命中憲政經濟神像！' : '🎉 答對了！真有公民智慧！'}</span>`;
-                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
-                fbPoints.textContent = `+${pts} 積分  +${coins} 金幣`;
-            } else {
-                SoundFX.wrong();
-                currentQuiz.combo = 0;
-                currentQuiz.hearts = Math.max(0, currentQuiz.hearts - 1);
-                document.getElementById('quizHearts').textContent = '❤️'.repeat(currentQuiz.hearts) + '🖤'.repeat(3 - currentQuiz.hearts);
-
-                const quizCard = document.getElementById('quizCard');
-                quizCard.classList.add('shake-anim');
-                setTimeout(() => quizCard.classList.remove('shake-anim'), 500);
-
-                // 自動收錄進錯題本
-                const exists = gameState.wrongQuestions.some(w => w.text === q.text);
-                if (!exists) {
-                    gameState.wrongQuestions.unshift({
-                        stageTitle: currentQuiz.stage.title,
-                        topic: q.topic,
-                        text: q.text,
-                        explanation: q.explanation
-                    });
-                }
-
-                fbBox.classList.add('bg-rose-50', 'border-rose-300');
-                fbTitle.innerHTML = `<span class="text-rose-700">💡 再接再厲！已收錄至錯題本</span>`;
-                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-200 text-rose-900';
-                fbPoints.textContent = `生命 -1`;
-            }
-
-            fbExp.innerHTML = `<b>【詳細解析】</b>${q.explanation}`;
-
-            const nextBtn = document.getElementById('nextQuestionBtn');
-            const isLast = currentQuiz.qIndex >= currentQuiz.stage.questions.length - 1;
-            if (currentQuiz.hearts <= 0) {
-                nextBtn.textContent = '查看挑戰結果 ➔';
-            } else {
-                nextBtn.textContent = isLast ? '完成闖關結算 🏆' : '下一題 ➔';
-            }
-
-            saveState();
-            renderHUD();
-        }
-
-        function nextQuestion() {
-            SoundFX.click();
-            const isLast = currentQuiz.qIndex >= currentQuiz.stage.questions.length - 1;
-            if (currentQuiz.hearts <= 0 || isLast) {
-                finishStage();
-            } else {
-                currentQuiz.qIndex++;
-                renderQuestion();
-            }
-        }
-
-        function exitQuiz() {
-            SoundFX.click();
-            document.getElementById('quizModal').classList.add('hidden');
-            renderAll();
-        }
-
-        function finishStage() {
-            document.getElementById('quizModal').classList.add('hidden');
-            const { stage, hearts, correctCount, scoreEarned, coinsEarned } = currentQuiz;
-            const passed = hearts > 0 && correctCount >= 3;
-
-            const resultModal = document.getElementById('resultModal');
-            const unlockMsg = document.getElementById('resultUnlockMsg');
-            const nextStageBtn = document.getElementById('resultNextStageBtn');
-            const certBox = document.getElementById('doctorCertificate');
-
-            if (passed) {
-                SoundFX.victory();
-                const earnedStars = hearts === 3 ? 3 : (hearts === 2 ? 2 : 1);
-                const prevStars = gameState.stageStars[stage.id] || 0;
-                if (earnedStars > prevStars) {
-                    gameState.stageStars[stage.id] = earnedStars;
-                }
-
-                const clearBonusCoins = stage.isBoss ? 100 : 25;
-                gameState.coins += clearBonusCoins;
-
-                let unlockedNew = false;
-                if (stage.id === gameState.unlockedStage && stage.id < STAGES.length) {
-                    gameState.unlockedStage = stage.id + 1;
-                    gameState.selectedStage = stage.id + 1;
-                    unlockedNew = true;
-                }
-
-                // 擊敗最終 BOSS 頒發「六年級社會小博士」徽章與證書
-                if (stage.isBoss) {
-                    certBox.classList.remove('hidden');
-                    if (!gameState.ownedBadges.includes('b8')) {
-                        gameState.ownedBadges.push('b8');
-                        gameState.equippedBadge = '🎓';
-                    }
-                } else {
-                    certBox.classList.add('hidden');
-                }
-
-                document.getElementById('resultEmoji').textContent = stage.isBoss ? '👑' : '🎉';
-                document.getElementById('resultTitle').textContent = stage.isBoss ? '恭喜擊敗憲政經濟守護神像！' : '關卡挑戰成功！';
-                document.getElementById('resultSubtitle').textContent = `答對 ${correctCount} / ${stage.questions.length} 題，表現太優秀了！`;
-                document.getElementById('resultStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
-                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
-                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned + clearBonusCoins}`;
-
-                if (unlockedNew) {
-                    unlockMsg.classList.remove('hidden');
-                } else {
-                    unlockMsg.classList.add('hidden');
-                }
-
-                if (stage.id < STAGES.length) {
-                    nextStageBtn.classList.remove('hidden');
-                } else {
-                    nextStageBtn.classList.add('hidden');
-                }
-            } else {
-                SoundFX.wrong();
-                certBox.classList.add('hidden');
-                document.getElementById('resultEmoji').textContent = '💪';
-                document.getElementById('resultTitle').textContent = '差一點就過關了！';
-                document.getElementById('resultSubtitle').textContent = '先去看看「重點小抄」或「錯題」複習一下再來挑戰吧！';
-                document.getElementById('resultStars').textContent = '☆☆☆';
-                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
-                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned}`;
-                unlockMsg.classList.add('hidden');
-                nextStageBtn.classList.add('hidden');
-            }
-
-            saveState();
-            renderAll();
-            resultModal.classList.remove('hidden');
-        }
-
-        function closeResultModal() {
-            SoundFX.click();
-            document.getElementById('resultModal').classList.add('hidden');
-        }
-
-        function playNextStageFromResult() {
-            document.getElementById('resultModal').classList.add('hidden');
-            startSelectedStage();
-        }
-
-        // ==========================================
-        // 6. 五大底部功能視窗邏輯
-        // ==========================================
-        function closeModal(id) {
-            SoundFX.click();
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // 1. 每日任務
-        function openQuestModal() {
-            SoundFX.click();
-            const list = document.getElementById('questList');
-            list.innerHTML = DAILY_QUESTS.map(q => {
-                const current = Math.min(q.target, q.getProgress(gameState));
-                const isDone = current >= q.target;
-                const isClaimed = gameState.claimedQuests.includes(q.id);
-                const pct = Math.round((current / q.target) * 100);
-
-                let btnHTML = '';
-                if (isClaimed) {
-                    btnHTML = `<span class="text-xs font-black text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">已領取 ✓</span>`;
-                } else if (isDone) {
-                    btnHTML = `<button onclick="claimQuest('${q.id}')" class="btn-3d text-xs font-black bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl shadow-[0_3px_0_#3730a3] animate-pulse">領取獎勵</button>`;
-                } else {
-                    btnHTML = `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">進行中</span>`;
-                }
-
-                return `
-                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                        <div class="flex-1 min-w-0">
-                            <div class="font-black text-slate-800 text-sm">${q.title}</div>
-                            <div class="text-xs text-indigo-700 font-bold mt-0.5">獎勵：🪙 +${q.rewardCoins} 金幣 ｜ ⚔️ +${q.rewardScore} 積分</div>
-                            <div class="mt-2 flex items-center gap-2">
-                                <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
-                                    <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
-                                </div>
-                                <span class="text-[11px] font-black text-slate-600">${current}/${q.target}</span>
-                            </div>
-                        </div>
-                        <div class="shrink-0">${btnHTML}</div>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('questModal').classList.remove('hidden');
-        }
-
-        function claimQuest(questId) {
-            const q = DAILY_QUESTS.find(item => item.id === questId);
-            if (!q || gameState.claimedQuests.includes(questId)) return;
-            SoundFX.victory();
-            gameState.claimedQuests.push(questId);
-            gameState.coins += q.rewardCoins;
-            gameState.score += q.rewardScore;
-            saveState();
-            renderHUD();
-            openQuestModal();
-            showToast(`🎉 領取任務獎勵：+${q.rewardCoins} 金幣、+${q.rewardScore} 積分！`);
-        }
-
-        // 2. 錯題本
-        function openWrongBookModal() {
-            SoundFX.click();
-            const list = document.getElementById('wrongBookList');
-            if (gameState.wrongQuestions.length === 0) {
-                list.innerHTML = `
-                    <div class="text-center py-10 text-slate-400">
-                        <div class="text-5xl mb-2">✨</div>
-                        <div class="font-black text-base text-slate-600">太厲害了！目前沒有錯題紀錄</div>
-                        <div class="text-xs mt-1">繼續保持全對的完美紀錄吧！</div>
-                    </div>
-                `;
-            } else {
-                list.innerHTML = gameState.wrongQuestions.map((item, idx) => `
-                    <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
-                        <div class="flex justify-between items-center mb-1">
-                            <span class="text-[11px] font-black bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full">${item.stageTitle}｜${item.topic}</span>
-                            <button onclick="removeWrongItem(${idx})" class="text-xs text-emerald-600 font-bold hover:underline">✓ 我學會了</button>
-                        </div>
-                        <div class="font-bold text-slate-800 text-sm my-1.5">${item.text}</div>
-                        <div class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-rose-100 leading-relaxed">
-                            <b>解析：</b>${item.explanation}
-                        </div>
-                    </div>
-                `).join('');
-            }
-            document.getElementById('wrongBookModal').classList.remove('hidden');
-        }
-
-        function removeWrongItem(idx) {
-            SoundFX.correct();
-            gameState.wrongQuestions.splice(idx, 1);
-            saveState();
-            renderHUD();
-            openWrongBookModal();
-        }
-
-        function clearWrongBook() {
-            SoundFX.click();
-            gameState.wrongQuestions = [];
-            saveState();
-            renderHUD();
-            openWrongBookModal();
-        }
-
-        // 3. 重點小抄
-        function openCheatSheetModal() {
-            SoundFX.click();
-            document.getElementById('cheatSheetModal').classList.remove('hidden');
-        }
-
-        // 4. 寶島扭蛋機
-        function openGachaModal() {
-            SoundFX.click();
-            renderGachaUI();
-            document.getElementById('gachaModal').classList.remove('hidden');
-        }
-
-        function renderGachaUI() {
-            document.getElementById('gachaCoinDisplay').textContent = gameState.coins;
-            document.getElementById('badgeCollectionCount').textContent = `${gameState.ownedBadges.length}/${GACHA_BADGES.length}`;
-
-            const grid = document.getElementById('badgeGrid');
-            grid.innerHTML = GACHA_BADGES.map(b => {
-                const owned = gameState.ownedBadges.includes(b.id);
-                const equipped = gameState.equippedBadge === b.icon;
-                return `
-                    <button onclick="equipBadge('${b.id}')" class="p-2 rounded-2xl border-2 flex flex-col items-center justify-center transition ${
-                        owned
-                            ? (equipped ? 'bg-indigo-100 border-indigo-500 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-indigo-300')
-                            : 'bg-slate-100 border-slate-200 opacity-45 cursor-not-allowed'
-                    }">
-                        <span class="text-2xl">${owned ? b.icon : '❓'}</span>
-                        <span class="text-[10px] font-black text-slate-700 mt-1 truncate w-full">${owned ? b.name : '未解鎖'}</span>
-                        ${equipped ? '<span class="text-[9px] text-indigo-600 font-black">佩戴中</span>' : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function equipBadge(badgeId) {
-            const badge = GACHA_BADGES.find(b => b.id === badgeId);
-            if (!badge || !gameState.ownedBadges.includes(badgeId)) return;
-            SoundFX.click();
-            gameState.equippedBadge = badge.icon;
-            saveState();
-            renderHUD();
-            renderGachaUI();
-            showToast(`已佩戴徽章：${badge.icon} ${badge.name}`);
-        }
-
-        function spinGacha() {
-            if (gameState.coins < 50) {
-                SoundFX.wrong();
-                showToast('🪙 金幣不足 50 枚，快去闖關或領任務獎勵吧！');
-                return;
-            }
-
-            SoundFX.gacha();
-            gameState.coins -= 50;
-            saveState();
-            renderHUD();
-            renderGachaUI();
-
-            const machine = document.getElementById('gachaMachine');
-            const resText = document.getElementById('gachaResultText');
-            const spinBtn = document.getElementById('spinGachaBtn');
-
-            spinBtn.disabled = true;
-            machine.classList.add('gacha-shaking');
-            resText.textContent = '✨ 扭蛋轉動中...會開出哪個公民經濟寶物呢？';
-
-            setTimeout(() => {
-                machine.classList.remove('gacha-shaking');
-                spinBtn.disabled = false;
-
-                const unowned = GACHA_BADGES.filter(b => !gameState.ownedBadges.includes(b.id));
-                const pool = unowned.length > 0 ? unowned : GACHA_BADGES;
-                const won = pool[Math.floor(Math.random() * pool.length)];
-
-                machine.textContent = won.icon;
-                if (!gameState.ownedBadges.includes(won.id)) {
-                    gameState.ownedBadges.push(won.id);
-                    gameState.equippedBadge = won.icon;
-                    SoundFX.victory();
-                    resText.innerHTML = `🎉 獲得新徽章【${won.rarity}】<b>${won.icon} ${won.name}</b>！`;
-                } else {
-                    gameState.coins += 20;
-                    SoundFX.correct();
-                    resText.innerHTML = `抽到重複的 <b>${won.icon} ${won.name}</b>，自動兌換 20 枚金幣！`;
-                }
-
-                saveState();
-                renderHUD();
-                renderGachaUI();
-            }, 680);
-        }
-
-        // 5. 榮譽榜與探險家檔案
-        function openRankModal() {
-            SoundFX.click();
-            const rank = getPlayerRank(gameState.score);
-            const totalStars = Object.values(gameState.stageStars).reduce((a, b) => a + b, 0);
-
-            document.getElementById('rankTitleDisplay').textContent = rank.title;
-            document.getElementById('rankScoreDisplay').textContent = `${gameState.score} 分`;
-            document.getElementById('rankStarsDisplay').textContent = `${totalStars} / 30 顆 ⭐`;
-            document.getElementById('rankClearedDisplay').textContent = `${Object.keys(gameState.stageStars).length} / 10 關`;
-
-            document.getElementById('showResetBtn').classList.remove('hidden');
-            document.getElementById('resetRealBtn').classList.add('hidden');
-            document.getElementById('rankModal').classList.remove('hidden');
-        }
-
-        function setPlayerAvatar(emoji) {
-            SoundFX.click();
-            gameState.avatar = emoji;
-            saveState();
-            renderAll();
-            showToast(`已更換公民代表造型為 ${emoji}`);
-        }
-
-        function resetAllProgress() {
-            SoundFX.wrong();
-            localStorage.removeItem('formosa_castle_g6_v1');
-            gameState = {
-                ...DEFAULT_STATE,
-                stageStars: {},
-                wrongQuestions: [],
-                ownedBadges: ['b1'],
-                claimedQuests: []
-            };
-            saveState();
-            renderAll();
-            closeModal('rankModal');
-            showToast('🔄 已重置所有冒險進度！');
-        }
-
-        // 初始化渲染
-        window.addEventListener('DOMContentLoaded', () => {
-            renderAll();
-        });
-    </script>
+  `).join('');
+}
+
+function openCertModal() {
+  SoundFX.click();
+  const cleared = Object.keys(state.stars).length;
+  document.getElementById('certHeroName').textContent = state.name;
+  document.getElementById('certStatusText').textContent = cleared >= 10
+    ? '🎊 恭喜全數通關 10 大關卡！正式榮獲小博士榮譽！'
+    : `目前進度：已完成 ${cleared} / 10 關（全部通關即可正式加冕！）`;
+  document.getElementById('certModal').classList.remove('hidden');
+}
+
+function openProfileModal() {
+  SoundFX.click();
+  document.getElementById('nameInput').value = state.name;
+  const box = document.getElementById('avatarChoices');
+  box.innerHTML = AVATARS.map(av => `
+    <button onclick="selectAvatar('${av}')" class="p-2 rounded-xl border-2 ${state.avatar === av ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}">${av}</button>
+  `).join('');
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function selectAvatar(av) {
+  SoundFX.click();
+  state.avatar = av;
+  openProfileModal();
+}
+
+function saveProfile() {
+  const val = document.getElementById('nameInput').value.trim();
+  if (val) state.name = val;
+  saveState();
+  closeModal('profileModal');
+}
+
+loadState();
+updateHUD();
+</script>
 </body>
 </html>

@@ -1,2380 +1,843 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>探險叢林・五年級自然冒險島（翰林版國小五年級自然科學）</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        body {
-            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 42%, #ede9fe 78%, #ddd6fe 100%);
-            height: 100dvh;
-            width: 100vw;
-        }
-
-        /* 雲朵飄動動畫 */
-        @keyframes floatCloud {
-            0% { transform: translateX(-20vw); }
-            100% { transform: translateX(115vw); }
-        }
-        .cloud-drift-1 { animation: floatCloud 52s linear infinite; }
-        .cloud-drift-2 { animation: floatCloud 68s linear infinite; animation-delay: -24s; }
-        .cloud-drift-3 { animation: floatCloud 58s linear infinite; animation-delay: -38s; }
-
-        /* 浮空島嶼緩慢上下懸浮 */
-        @keyframes islandHover {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-        }
-        .island-float {
-            animation: islandHover 4.6s ease-in-out infinite;
-        }
-        .island-float-delay {
-            animation: islandHover 5.4s ease-in-out infinite;
-            animation-delay: -2.2s;
-        }
-
-        /* 閃爍微粒 */
-        @keyframes twinkleSpark {
-            0%, 100% { opacity: 0.25; transform: scale(0.8); }
-            50% { opacity: 1; transform: scale(1.25); }
-        }
-        .sparkle-1 { animation: twinkleSpark 2.4s ease-in-out infinite; }
-        .sparkle-2 { animation: twinkleSpark 3.1s ease-in-out infinite; animation-delay: -1.1s; }
-        .sparkle-3 { animation: twinkleSpark 2.7s ease-in-out infinite; animation-delay: -1.8s; }
-
-        /* 小自然探險家公仔跳動 */
-        @keyframes bounceExplorer {
-            0%, 100% { transform: translateY(0) scale(1, 1); }
-            40% { transform: translateY(-14px) scale(0.94, 1.06); }
-            60% { transform: translateY(-14px) scale(1.03, 0.97); }
-            85% { transform: translateY(2px) scale(1.07, 0.91); }
-        }
-        .avatar-bounce {
-            animation: bounceExplorer 1.25s ease-in-out infinite;
-        }
-
-        /* 當前可挑戰關卡發光脈衝環 */
-        @keyframes pulseEmeraldRing {
-            0% { transform: scale(0.95); opacity: 0.95; }
-            75% { transform: scale(1.42); opacity: 0; }
-            100% { transform: scale(1.42); opacity: 0; }
-        }
-        .node-pulse::before {
-            content: '';
-            position: absolute;
-            inset: -6px;
-            border-radius: 9999px;
-            border: 4px solid #10b981;
-            animation: pulseEmeraldRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-            pointer-events: none;
-        }
-
-        /* BOSS 呼吸與受傷震動 */
-        @keyframes bossIdle {
-            0%, 100% { transform: scale(1) translateY(0); }
-            50% { transform: scale(1.06) translateY(-3px); }
-        }
-        .boss-idle {
-            animation: bossIdle 2.5s ease-in-out infinite;
-        }
-        @keyframes shakeHit {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-10px) rotate(-3deg); }
-            40% { transform: translateX(10px) rotate(3deg); }
-            60% { transform: translateX(-6px); }
-            80% { transform: translateX(6px); }
-        }
-        .shake-anim {
-            animation: shakeHit 0.45s ease-in-out;
-        }
-
-        /* 漂浮加分動畫 */
-        @keyframes floatScorePop {
-            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
-            50% { opacity: 1; transform: translate(-50%, -26px) scale(1.1); }
-            100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
-        }
-        .score-pop-anim {
-            animation: floatScorePop 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* 彩帶慶祝飄落 */
-        @keyframes confettiFall {
-            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(340px) rotate(540deg); opacity: 0; }
-        }
-        .confetti-piece {
-            position: absolute;
-            top: 0;
-            width: 9px;
-            height: 14px;
-            border-radius: 2px;
-            animation: confettiFall 2.2s ease-out forwards;
-            pointer-events: none;
-        }
-
-        /* 扭蛋搖晃 */
-        @keyframes gachaShake {
-            0%, 100% { transform: rotate(0deg) scale(1); }
-            20% { transform: rotate(-16deg) scale(1.08); }
-            40% { transform: rotate(16deg) scale(1.08); }
-            60% { transform: rotate(-12deg) scale(1.05); }
-            80% { transform: rotate(12deg) scale(1.05); }
-        }
-        .gacha-shaking {
-            animation: gachaShake 0.65s ease-in-out;
-        }
-
-        /* 3D 遊戲立體按鈕 */
-        .btn-3d {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-
-        /* 滾動條美化 */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.45); border-radius: 10px; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>探險叢林・五年級自然冒險島</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+  body {
+    font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    overflow-x: hidden;
+  }
+  .btn-3d {
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+  }
+  .btn-3d:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+  }
+  .btn-3d:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22);
+  }
+  @keyframes floatIsland {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  .island-float {
+    animation: floatIsland 4.2s ease-in-out infinite;
+  }
+  @keyframes hopHero {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-10px) scale(1.06); }
+  }
+  .hero-hop {
+    animation: hopHero 1.1s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.8)); }
+    50% { filter: drop-shadow(0 0 12px rgba(250, 204, 21, 1)); }
+  }
+  .node-active {
+    animation: pulseGlow 1.6s infinite;
+  }
+  .option-card {
+    transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .option-card:hover:not(:disabled) {
+    transform: translateX(4px);
+  }
+</style>
 </head>
-<body class="relative flex flex-col justify-between select-none">
+<body class="min-h-screen bg-gradient-to-b from-teal-100 via-emerald-50 to-green-100 text-slate-800 pb-24">
 
-    <!-- ==================== 背景夢幻天空、暖陽光芒與飄動雲海 ==================== -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <!-- 暖陽柔光與光芒 -->
-        <div class="absolute -top-16 right-6 w-64 h-64 bg-amber-200/55 rounded-full blur-3xl"></div>
-        <div class="absolute top-14 left-1/2 -translate-x-1/2 w-[92vw] h-[45vh] bg-white/45 rounded-full blur-3xl"></div>
-
-        <!-- 飄動卡通白雲 SVG -->
-        <svg class="absolute top-[10%] left-0 w-44 h-24 opacity-85 cloud-drift-1" viewBox="0 0 200 100">
-            <path d="M35,80 Q15,80 15,62 Q15,45 33,43 Q40,20 68,20 Q92,20 102,38 Q112,30 128,32 Q148,35 150,55 Q172,56 172,70 Q172,82 152,82 Z" fill="#ffffff"/>
-            <path d="M25,80 Q152,82 165,74 Q155,86 35,85 Z" fill="#ede9fe"/>
-        </svg>
-        <svg class="absolute top-[28%] left-0 w-56 h-28 opacity-80 cloud-drift-2" viewBox="0 0 200 100">
-            <path d="M30,82 Q12,82 12,65 Q12,48 30,46 Q38,22 66,22 Q90,22 100,40 Q112,32 130,34 Q150,37 152,57 Q175,58 175,72 Q175,84 155,84 Z" fill="#ffffff"/>
-        </svg>
-        <svg class="absolute bottom-[25%] left-0 w-64 h-32 opacity-90 cloud-drift-3" viewBox="0 0 220 110">
-            <path d="M35,90 Q14,90 14,70 Q14,50 35,48 Q45,22 76,22 Q104,22 115,42 Q128,33 148,36 Q170,39 172,62 Q198,63 198,78 Q198,92 175,92 Z" fill="#ffffff"/>
-        </svg>
-
-        <!-- 閃爍星光微粒 -->
-        <div class="absolute top-24 left-[18%] text-amber-300 text-lg sparkle-1">✦</div>
-        <div class="absolute top-36 right-[20%] text-purple-300 text-xl sparkle-2">✦</div>
-        <div class="absolute bottom-36 left-[14%] text-emerald-300 text-lg sparkle-3">✦</div>
-
-        <!-- 底部雲海裝飾 -->
-        <div class="absolute -bottom-8 -left-10 w-64 h-32 bg-white/90 rounded-full blur-sm"></div>
-        <div class="absolute -bottom-10 left-1/4 w-80 h-36 bg-white/95 rounded-full"></div>
-        <div class="absolute -bottom-8 right-1/4 w-72 h-32 bg-white/90 rounded-full"></div>
-        <div class="absolute -bottom-10 -right-10 w-64 h-36 bg-white/95 rounded-full"></div>
+<!-- Top HUD -->
+<header class="sticky top-0 z-30 px-3 pt-3 pb-2 pointer-events-none">
+  <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+      <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-emerald-300 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
+        <span>🏝️</span>
+        <span class="hidden sm:inline">返回群島總大廳</span>
+        <span class="sm:hidden">總大廳</span>
+      </a>
+      <button onclick="openProfileModal()" class="btn-3d bg-white/95 border-2 border-emerald-300 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-2 min-w-0">
+        <span id="hudAvatar" class="text-xl sm:text-2xl">🧭</span>
+        <div class="text-left min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="hudName" class="font-black text-xs sm:text-sm truncate max-w-[82px] sm:max-w-[120px]">冒險小勇者</span>
+            <span id="hudBadge" class="text-sm" title="裝備徽章"></span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+            <span class="bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-md">Lv.<span id="hudLevel">1</span></span>
+            <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="hudExpBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+      </button>
     </div>
 
-    <!-- ==================== 頂部 HUD 狀態欄 ==================== -->
-    <header class="relative z-20 px-3 pt-2.5 sm:px-6 sm:pt-3.5 flex flex-col gap-2 pointer-events-none">
-        <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
-            <!-- 左側：探險家頭像、裝備徽章、名稱「小自然探險家」、等級與經驗條 -->
-            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-emerald-300 hover:bg-emerald-50 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
-                    <span>🏝️</span>
-                    <span class="hidden sm:inline">返回群島總大廳</span>
-                    <span class="sm:hidden">總大廳</span>
-                </a>
-                <button onclick="openRankModal()" class="flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-emerald-300 hover:scale-[1.02] transition text-left">
-                <div id="hudAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-2xl shadow-inner border-2 border-white shrink-0">
-                    🧪
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-black text-slate-800 text-xs sm:text-sm truncate">小自然探險家</span>
-                        <span id="hudBadgeIcon" class="text-sm" title="目前裝備徽章">🧪</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                        <span id="hudLevelText" class="text-[11px] font-black text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-md">Lv.1 叢林見習生</span>
-                        <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
-                            <div id="hudExpBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-500" style="width: 15%"></div>
-                        </div>
-                    </div>
-                </div>
-            </button>
-            </div>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="bg-white/95 border-2 border-amber-300 px-2.5 py-1.5 rounded-2xl shadow flex items-center gap-1 text-xs sm:text-sm font-black text-amber-700">
+        <span>⭐</span><span id="hudScore">0</span>
+      </div>
+      <div class="bg-white/95 border-2 border-yellow-300 px-2.5 py-1.5 rounded-2xl shadow flex items-center gap-1 text-xs sm:text-sm font-black text-yellow-700">
+        <span>🪙</span><span id="hudCoins">0</span>
+      </div>
+      <button onclick="toggleSound()" id="soundBtn" class="btn-3d bg-white/95 border-2 border-slate-200 p-2 rounded-2xl shadow text-sm sm:text-base" title="音效開關">🔊</button>
+    </div>
+  </div>
+</header>
 
-            <!-- 右側：累積積分、金幣數量與音效/BGM開關 -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- 累積積分 -->
-                <div class="flex items-center gap-1.5 bg-slate-800/90 text-white px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border border-slate-600/60" title="累積冒險積分">
-                    <span class="text-xs sm:text-sm">⭐</span>
-                    <span id="hudScore" class="font-black text-xs sm:text-base tracking-wide">0</span>
-                </div>
+<!-- Title Banner -->
+<section class="max-w-5xl mx-auto px-3 pt-1 pb-2 text-center">
+  <div class="inline-flex items-center gap-2 bg-white/90 backdrop-blur border-2 border-emerald-300 px-4 py-1.5 rounded-full shadow-sm">
+    <span class="text-lg">🧪</span>
+    <h1 class="font-black text-sm sm:text-lg text-emerald-800">探險叢林・五年級自然冒險島</h1>
+    <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">翰林版五上自然第3～4單元</span>
+  </div>
+</section>
 
-                <!-- 金幣數量 -->
-                <div class="flex items-center gap-1.5 bg-white/95 text-slate-800 px-2.5 sm:px-3 py-1.5 rounded-full shadow-md border-2 border-amber-300" title="科學金幣（可抽扭蛋）">
-                    <span class="text-xs sm:text-sm">🪙</span>
-                    <span id="hudCoins" class="font-black text-xs sm:text-base text-amber-600">0</span>
-                </div>
+<!-- Main Isometric Island Map -->
+<main class="max-w-5xl mx-auto px-3">
+  <div class="relative bg-white/75 backdrop-blur-md border-4 border-white rounded-3xl shadow-xl p-2 sm:p-4 overflow-hidden">
+    <!-- Decorative Clouds -->
+    <div class="pointer-events-none select-none opacity-65 text-4xl sm:text-5xl absolute top-4 left-6">☁️</div>
+    <div class="pointer-events-none select-none opacity-55 text-3xl sm:text-4xl absolute top-10 right-8">☁️</div>
+    <div class="pointer-events-none select-none opacity-50 text-4xl absolute bottom-16 left-10">☁️</div>
 
-                <!-- 音效與BGM開關按鈕 -->
-                <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 shadow-md border-2 border-emerald-300 flex items-center justify-center text-base sm:text-lg hover:bg-emerald-50 active:scale-95 transition" title="切換音效與背景音樂">
-                    🔊
-                </button>
-            </div>
-        </div>
-
-        <!-- 第二排：課程範圍標籤與探索進度 -->
-        <div class="max-w-5xl w-full mx-auto flex items-center justify-center gap-2 pointer-events-auto">
-            <div class="bg-emerald-900/90 text-emerald-50 text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
-                <span>🌿 翰林版國小五年級上學期自然科學</span>
-                <span class="text-amber-300 hidden sm:inline">（單元3神奇的水溶液 ➔ 單元4力與運動）</span>
-            </div>
-            <div class="bg-white/90 text-emerald-800 border border-emerald-300 text-xs font-black px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                <span>🚩 探索進度</span>
-                <span id="hudProgressCount">0/10</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== 中央浮空島嶼冒險地圖：「探險叢林・五年級自然冒險島」 ==================== -->
-    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto flex flex-col items-center justify-center px-2 overflow-hidden">
+    <!-- Interactive Island SVG -->
+    <div class="w-full max-w-3xl mx-auto island-float">
+      <svg id="islandSvg" viewBox="0 0 800 500" class="w-full h-auto drop-shadow-xl">
         
-        <!-- 島嶼標題招牌 -->
-        <div class="relative z-20 -mb-3 sm:-mb-5 pointer-events-none flex flex-col items-center">
-            <div class="bg-white/95 border-4 border-emerald-500 px-5 py-1.5 sm:px-8 sm:py-2 rounded-full shadow-lg">
-                <h1 class="text-lg sm:text-2xl md:text-3xl font-black text-slate-800 tracking-wider flex items-center gap-2">
-                    <span>🍄 探險叢林・五年級自然冒險島</span>
-                </h1>
-            </div>
-            <span class="text-xs sm:text-sm font-black text-emerald-700 bg-white/90 px-3 py-0.5 rounded-full mt-1 shadow-sm border border-emerald-200">
-                探險叢林・五年級
-            </span>
+  <defs>
+    <linearGradient id="jRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#57534e"/><stop offset="100%" stop-color="#292524"/></linearGradient>
+    <linearGradient id="jLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+  </defs>
+  <ellipse cx="400" cy="435" rx="310" ry="42" fill="rgba(5,150,105,0.18)"/>
+  <polygon points="105,310 400,455 695,310 640,395 400,485 160,395" fill="url(#jRock)"/>
+  <polygon points="105,310 400,175 695,310 400,455" fill="url(#jLand)" stroke="#047857" stroke-width="4"/>
+  <!-- Waterfall & Jungle Canopy -->
+  <path d="M 445 145 Q 475 215 460 295" stroke="#38bdf8" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <circle cx="385" cy="115" r="36" fill="#15803d"/>
+  <circle cx="420" cy="122" r="28" fill="#16a34a"/>
+  <rect x="392" y="135" width="16" height="36" fill="#78350f"/>
+  <!-- Giant Mushroom -->
+  <rect x="210" y="255" width="12" height="22" fill="#fef3c7"/>
+  <ellipse cx="216" cy="255" rx="22" ry="12" fill="#ef4444"/>
+
+        <!-- Path connecting 10 nodes -->
+        <path d="M 135 375 Q 205 395 265 360 T 395 335 T 535 350 T 655 300 T 580 225 T 445 235 T 310 210 T 215 150 T 395 105"
+              fill="none" stroke="#fef3c7" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 10" opacity="0.9"/>
+        <g id="stageNodesLayer"></g>
+        <g id="heroMarker" class="hero-hop" pointer-events="none">
+          <circle cx="0" cy="-34" r="18" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+          <text id="heroSvgEmoji" x="0" y="-27" text-anchor="middle" font-size="20">🧭</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Selected Stage Action Card -->
+    <div class="max-w-2xl mx-auto mt-2 bg-white/95 border-2 border-emerald-300 rounded-2xl p-3.5 sm:p-4 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <div id="selStageBadge" class="w-12 h-12 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow">1</div>
+        <div>
+          <div class="flex items-center justify-center sm:justify-start gap-2">
+            <h2 id="selStageTitle" class="font-black text-base sm:text-lg text-slate-800">第 1 關</h2>
+            <span id="selStageStars" class="text-sm">☆☆☆</span>
+          </div>
+          <p id="selStageDesc" class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">準備好開始冒險了嗎？</p>
         </div>
+      </div>
+      <button onclick="startSelectedStage()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black px-6 py-3 rounded-2xl text-sm sm:text-base shadow-md w-full sm:w-auto shrink-0 flex items-center justify-center gap-2">
+        <span>⚔️</span><span>開始闖關</span>
+      </button>
+    </div>
+  </div>
+</main>
 
-        <!-- 浮空島嶼互動舞台 -->
-        <div class="relative w-full h-full max-h-[540px] flex items-center justify-center">
-            
-            <!-- 遠景左側小浮空島：石蕊試紙與酸鹼燒杯小島 -->
-            <svg class="hidden md:block absolute left-2 top-1/4 w-44 h-44 island-float-delay pointer-events-none opacity-95" viewBox="0 0 200 200">
-                <polygon points="35,95 165,95 140,155 95,180 55,145" fill="#78350f"/>
-                <polygon points="35,95 95,95 95,180 55,145" fill="#5c280a"/>
-                <ellipse cx="100" cy="95" rx="68" ry="26" fill="#bef264"/>
-                <ellipse cx="100" cy="92" rx="64" ry="22" fill="#4ade80"/>
-                <!-- 紅色與藍色酸鹼燒杯 -->
-                <rect x="65" y="56" width="24" height="32" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-                <rect x="67" y="70" width="20" height="16" fill="#f43f5e"/>
-                <rect x="108" y="56" width="24" height="32" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-                <rect x="110" y="70" width="20" height="16" fill="#3b82f6"/>
-            </svg>
+<!-- Bottom Navigation Dock -->
+<nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t-2 border-slate-200 px-2 py-2 shadow-lg">
+  <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1.5 text-center">
+    <button onclick="openModal('questModal')" class="btn-3d bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">📋</span>
+      <span class="text-[11px] font-black text-amber-900">每日任務</span>
+    </button>
+    <button onclick="openMistakeModal()" class="btn-3d bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl py-1.5 px-1 flex flex-col items-center relative">
+      <span class="text-lg">📕</span>
+      <span class="text-[11px] font-black text-rose-900">錯題本</span>
+      <span id="mistakeCountBadge" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
+    </button>
+    <button onclick="openModal('cheatModal')" class="btn-3d bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">📜</span>
+      <span class="text-[11px] font-black text-sky-900">重點小抄</span>
+    </button>
+    <button onclick="openGachaModal()" class="btn-3d bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">🥚</span>
+      <span class="text-[11px] font-black text-purple-900">獎勵扭蛋</span>
+    </button>
+    <button onclick="openCertModal()" class="btn-3d bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">🏆</span>
+      <span class="text-[11px] font-black text-emerald-900">榮譽證書</span>
+    </button>
+  </div>
+</nav>
 
-            <!-- 遠景右側小浮空島：彈簧秤與力學砝碼小島 -->
-            <svg class="hidden md:block absolute right-2 bottom-16 w-44 h-44 island-float pointer-events-none opacity-95" viewBox="0 0 200 200">
-                <polygon points="40,95 160,95 135,155 98,175 60,145" fill="#78350f"/>
-                <ellipse cx="100" cy="95" rx="64" ry="24" fill="#86efac"/>
-                <!-- 迷你支架與彈簧秤 -->
-                <rect x="78" y="34" width="6" height="58" fill="#475569"/>
-                <rect x="78" y="34" width="38" height="5" fill="#475569"/>
-                <rect x="108" y="39" width="12" height="24" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
-                <circle cx="114" cy="75" r="9" fill="#f97316"/>
-            </svg>
+<!-- Quiz Modal -->
+<div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+  <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-emerald-300 overflow-hidden my-auto">
+    <!-- Quiz Header -->
+    <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span id="quizStageTag" class="bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-black">第 1 關</span>
+        <span id="quizProgressText" class="font-black text-sm">第 1 / 5 題</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="quizComboBadge" class="hidden bg-yellow-300 text-slate-900 px-2.5 py-0.5 rounded-full text-xs font-black">🔥 連勝 x2</span>
+        <button onclick="closeQuizModal()" class="bg-white/20 hover:bg-white/30 rounded-xl px-2.5 py-1 text-xs font-black">✕ 離開</button>
+      </div>
+    </div>
 
-            <!-- 中央主島：3D等距風格巨大紅白斑點蘑菇、熱帶蕨類、發光化學水晶泉、實驗室瀑布、木橋與10座關卡台座 -->
-            <div id="islandStage" class="relative w-full max-w-[700px] aspect-[16/11] sm:aspect-[16/10] island-float">
-                
-                <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
-                    <defs>
-                        <linearGradient id="soilLeft5" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#92400e"/>
-                            <stop offset="100%" stop-color="#5c280a"/>
-                        </linearGradient>
-                        <linearGradient id="soilRight5" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#b45309"/>
-                            <stop offset="100%" stop-color="#78350f"/>
-                        </linearGradient>
-                        <linearGradient id="jungleGrass5" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#a3e635"/>
-                            <stop offset="45%" stop-color="#4ade80"/>
-                            <stop offset="100%" stop-color="#15803d"/>
-                        </linearGradient>
-                        <linearGradient id="crystalSpring" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#67e8f9"/>
-                            <stop offset="50%" stop-color="#38bdf8"/>
-                            <stop offset="100%" stop-color="#a855f7"/>
-                        </linearGradient>
-                    </defs>
-
-                    <!-- 島嶼下方立體懸浮泥土岩壁 -->
-                    <polygon points="75,275 245,275 215,400 135,360" fill="#78350f"/>
-                    <polygon points="245,275 400,275 400,468 215,400" fill="url(#soilLeft5)"/>
-                    <polygon points="400,275 585,275 595,395 400,468" fill="url(#soilRight5)"/>
-                    <polygon points="585,275 725,275 660,368 595,395" fill="#92400e"/>
-                    <!-- 懸浮小土塊 -->
-                    <polygon points="175,418 198,412 188,435" fill="#92400e"/>
-                    <polygon points="585,422 610,418 598,442" fill="#78350f"/>
-                    <polygon points="392,474 414,472 404,494" fill="#5c280a"/>
-
-                    <!-- 島嶼草地厚度邊緣 -->
-                    <ellipse cx="400" cy="278" rx="332" ry="125" fill="#14532d"/>
-                    <!-- 島嶼主草地表面 -->
-                    <ellipse cx="400" cy="266" rx="330" ry="120" fill="url(#jungleGrass5)"/>
-                    <!-- 草地內層高光 -->
-                    <ellipse cx="400" cy="268" rx="288" ry="98" fill="#bbf7d0" opacity="0.45"/>
-
-                    <!-- 發光化學水晶泉與實驗室瀑布（貫穿右側形成小溪與木橋） -->
-                    <ellipse cx="235" cy="240" rx="44" ry="20" fill="url(#crystalSpring)" opacity="0.9"/>
-                    <!-- 晶瑩紫藍結晶柱 -->
-                    <polygon points="205,232 214,208 223,232" fill="#c084fc" stroke="#7e22ce" stroke-width="1.5"/>
-                    <polygon points="220,236 230,202 240,236" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
-                    <polygon points="238,234 246,214 254,234" fill="#f472b6" stroke="#db2777" stroke-width="1.5"/>
-
-                    <!-- 右下角實驗室瀑布與水潭 -->
-                    <g transform="translate(525, 295)">
-                        <ellipse cx="66" cy="52" rx="56" ry="22" fill="#38bdf8" opacity="0.92"/>
-                        <path d="M44,14 L76,14 L84,52 L36,52 Z" fill="#7dd3fc" opacity="0.88"/>
-                        <!-- 跨越溪流的小木橋 -->
-                        <rect x="26" y="34" width="68" height="14" rx="3" fill="#b45309" stroke="#78350f" stroke-width="2" transform="rotate(-8 26 34)"/>
-                        <line x1="36" y1="33" x2="38" y2="46" stroke="#78350f" stroke-width="2"/>
-                        <line x1="56" y1="31" x2="58" y2="44" stroke="#78350f" stroke-width="2"/>
-                        <line x1="76" y1="28" x2="78" y2="41" stroke="#78350f" stroke-width="2"/>
-                    </g>
-
-                    <!-- 左後方：叢林科學觀察塔與巨大紅白斑點蘑菇 -->
-                    <g transform="translate(105, 130)">
-                        <!-- 紅白斑點雙蘑菇 -->
-                        <rect x="24" y="55" width="18" height="34" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
-                        <path d="M4,58 Q33,18 62,58 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
-                        <circle cx="22" cy="44" r="5" fill="#ffffff"/>
-                        <circle cx="35" cy="34" r="6" fill="#ffffff"/>
-                        <circle cx="46" cy="46" r="5" fill="#ffffff"/>
-                    </g>
-
-                    <!-- 中後方：巨型紅白斑點主蘑菇群 -->
-                    <g transform="translate(495, 36)">
-                        <!-- 黃色亮點小蘑菇 -->
-                        <rect x="115" y="102" width="16" height="34" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-                        <path d="M96,105 Q123,72 150,105 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
-                        <circle cx="114" cy="94" r="4" fill="#ffffff"/>
-                        <circle cx="132" cy="92" r="4" fill="#ffffff"/>
-
-                        <!-- 巨大紅底白點主蘑菇 -->
-                        <rect x="52" y="84" width="32" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-                        <path d="M12,88 Q68,14 124,88 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
-                        <circle cx="44" cy="66" r="8" fill="#ffffff"/>
-                        <circle cx="70" cy="46" r="10" fill="#ffffff"/>
-                        <circle cx="96" cy="68" r="8" fill="#ffffff"/>
-                        <circle cx="68" cy="74" r="6" fill="#ffffff"/>
-                    </g>
-
-                    <!-- 中後方：酸鹼化學燒杯與磁力彈簧地標 -->
-                    <g transform="translate(345, 58)">
-                        <rect x="22" y="25" width="44" height="58" rx="6" fill="#e0f2fe" fill-opacity="0.85" stroke="#0284c7" stroke-width="3"/>
-                        <rect x="25" y="48" width="38" height="32" rx="3" fill="#a855f7" opacity="0.8"/>
-                        <circle cx="38" cy="60" r="3" fill="#ffffff"/>
-                        <circle cx="48" cy="54" r="2.5" fill="#ffffff"/>
-                    </g>
-
-                    <!-- 熱帶蕨類與茂密樹冠群 -->
-                    <g transform="translate(215, 112)">
-                        <rect x="22" y="42" width="10" height="22" fill="#78350f"/>
-                        <polygon points="27,4 2,46 52,46" fill="#15803d"/>
-                        <polygon points="27,18 6,52 48,52" fill="#22c55e"/>
-                    </g>
-                    <g transform="translate(262, 102)">
-                        <rect x="18" y="36" width="8" height="18" fill="#78350f"/>
-                        <circle cx="22" cy="26" r="22" fill="#16a34a"/>
-                        <circle cx="15" cy="20" r="14" fill="#4ade80"/>
-                    </g>
-                    <g transform="translate(432, 125)">
-                        <rect x="14" y="30" width="7" height="16" fill="#78350f"/>
-                        <polygon points="17,2 0,32 34,32" fill="#15803d"/>
-                    </g>
-                    <g transform="translate(658, 195)">
-                        <rect x="14" y="32" width="7" height="16" fill="#78350f"/>
-                        <circle cx="17" cy="22" r="20" fill="#16a34a"/>
-                        <circle cx="23" cy="17" r="12" fill="#4ade80"/>
-                    </g>
-
-                    <!-- 蜿蜒石板踏腳石冒險路徑 (連接 10 個關卡台座) -->
-                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
-                          fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
-                    <path d="M 150,315 Q 205,342 255,315 T 350,275 T 280,215 T 375,185 T 475,225 T 430,295 T 540,315 T 630,270 T 595,195"
-                          fill="none" stroke="#10b981" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
-                </svg>
-
-                <!-- 10 個立體圓形關卡台座按鈕容器 -->
-                <div id="nodesContainer" class="absolute inset-0"></div>
-            </div>
+    <!-- BOSS HP Bar (Stage 10 only) -->
+    <div id="bossBarWrap" class="hidden bg-slate-900 text-white px-4 py-2 flex items-center gap-3">
+      <span class="text-xl">🐉</span>
+      <div class="flex-1">
+        <div class="flex justify-between text-xs font-black text-amber-300 mb-1">
+          <span>元素與力學巨獸</span>
+          <span id="bossHpText">HP 5 / 5</span>
         </div>
-    </main>
+        <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+          <div id="bossHpBar" class="h-full bg-gradient-to-r from-red-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
 
-    <!-- ==================== 底部關卡預覽卡片 & 5大功能導覽列 ==================== -->
-    <footer class="relative z-20 px-3 pb-3 sm:px-6 sm:pb-4 flex flex-col gap-2.5 max-w-2xl w-full mx-auto">
+    <!-- Question Body -->
+    <div class="p-4 sm:p-6">
+      <div id="quizSvgBox" class="hidden mb-4 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 flex justify-center"></div>
+      <h3 id="quizQuestionText" class="text-base sm:text-xl font-black text-slate-800 leading-relaxed mb-4">題目載入中...</h3>
+
+      <!-- Options A, B, C, D -->
+      <div id="quizOptionsBox" class="grid grid-cols-1 gap-2.5"></div>
+
+      <!-- Hint & Explanation Area -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="toggleHint()" id="hintBtn" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black">
+          🧚‍♀️ 小精靈提示
+        </button>
+        <span class="text-[11px] font-bold text-slate-400">選項順序已隨機排列，請仔細思考作答！</span>
+      </div>
+
+      <div id="hintBox" class="hidden mt-3 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-xs sm:text-sm text-amber-900 font-bold"></div>
+
+      <div id="feedbackBox" class="hidden mt-4 rounded-2xl p-4 border-2">
+        <div id="feedbackTitle" class="font-black text-base mb-1"></div>
+        <p id="feedbackExplain" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        <div class="mt-3 text-right">
+          <button onclick="nextQuestion()" id="nextQBtn" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black px-5 py-2 rounded-xl text-sm">下一題 ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stage Clear Modal -->
+<div id="clearModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-300">
+    <div id="clearEmoji" class="text-6xl mb-2">🎉</div>
+    <h3 id="clearTitle" class="text-2xl font-black text-slate-800">關卡挑戰完成！</h3>
+    <div id="clearStars" class="text-4xl my-3">⭐⭐⭐</div>
+    <p id="clearStats" class="text-sm font-bold text-slate-600 mb-4">答對 5 / 5 題！獲得 +100 積分、+50 金幣</p>
+    <button onclick="closeClearModal()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black w-full py-3 rounded-2xl text-base">返回冒險地圖</button>
+  </div>
+</div>
+
+<!-- Mistake Notebook Modal -->
+<div id="mistakeModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-2xl rounded-3xl p-5 shadow-2xl border-4 border-rose-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-rose-700 flex items-center gap-2"><span>📕</span><span>我的專屬錯題筆記本</span></h3>
+      <div class="flex items-center gap-2">
+        <button onclick="retryAllMistakes()" id="retryAllBtn" class="hidden btn-3d bg-rose-600 text-white text-xs font-black px-3 py-1.5 rounded-xl">⚔️ 全部重練</button>
+        <button onclick="closeModal('mistakeModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+      </div>
+    </div>
+    <div id="mistakeList" class="overflow-y-auto py-3 space-y-3 flex-1"></div>
+  </div>
+</div>
+
+<!-- Cheat Sheet Modal -->
+<div id="cheatModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-2xl rounded-3xl p-5 shadow-2xl border-4 border-sky-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-sky-800 flex items-center gap-2"><span>📜</span><span>探險叢林・五年級自然冒險島・精華重點小抄</span></h3>
+      <button onclick="closeModal('cheatModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="overflow-y-auto py-3 space-y-3 text-sm text-slate-700">
+      
+          <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200"><b>1. 酸鹼與導電口訣：</b>酸使藍石蕊變<b>紅</b>（檸檬、醋），鹼使紅石蕊變<b>藍</b>（小蘇打、肥皂），中性不變色（食鹽水、糖水）。<b>食鹽水、酸、鹼可導電</b>，純水與糖水不導電！</div>
+          <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200"><b>2. 力的平衡與彈簧：</b>兩力大小相等、方向相反、作用在同一直線時物體保持靜止平衡；彈簧總長 ＝ <b>原長 ＋ 伸長量</b>。</div>
+          <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200"><b>3. 摩擦力與速率：</b>接觸面越粗糙、物體越重，摩擦力越大；滾動比滑動省力。速率 ＝ <b>距離 ÷ 時間</b>。</div>
         
-        <!-- 關卡預覽白色圓角卡片 -->
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 sm:p-4 shadow-xl border-2 border-emerald-300 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div id="cardStageIcon" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
-                    🧂
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span id="cardStageBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">關卡 1</span>
-                        <span id="cardStageDifficulty" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">入門實驗</span>
-                        <span id="cardStageStars" class="text-xs text-amber-400 tracking-tighter">☆☆☆</span>
-                    </div>
-                    <h2 id="cardStageTitle" class="font-black text-slate-800 text-base sm:text-lg truncate mt-0.5">水溶液與溶解奧秘</h2>
-                    <p id="cardStageDesc" class="text-xs text-slate-500 truncate">單元 3-1｜溶解現象、飽和溶液與分離食鹽水</p>
-                </div>
-            </div>
-
-            <!-- 進入關卡按鈕 -->
-            <button onclick="startSelectedStage()" class="btn-3d shrink-0 bg-gradient-to-b from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-black text-sm sm:text-base px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-[0_4px_0_#9f1239] flex items-center gap-1.5">
-                <span>進入關卡</span>
-                <span>▶</span>
-            </button>
-        </div>
-
-        <!-- 底部導覽列：5個互動功能視窗 (任務、錯題本、自然筆記、科學扭蛋、榮譽榜) -->
-        <nav class="bg-white/95 backdrop-blur-md rounded-2xl px-1.5 py-2 shadow-lg border border-emerald-300 grid grid-cols-5 gap-1 text-center">
-            <button onclick="openQuestModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-emerald-50 active:scale-95 transition">
-                <span class="text-xl">📋</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">任務</span>
-                <span id="questDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-rose-500 rounded-full animate-ping"></span>
-            </button>
-
-            <button onclick="openWrongBookModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-emerald-50 active:scale-95 transition">
-                <span class="text-xl">📕</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">錯題本</span>
-                <span id="wrongCountBadge" class="hidden absolute top-0.5 right-3 sm:right-5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">0</span>
-            </button>
-
-            <button onclick="openCheatSheetModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-emerald-50 active:scale-95 transition">
-                <span class="text-xl">🔬</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">自然筆記</span>
-            </button>
-
-            <button onclick="openGachaModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-emerald-50 active:scale-95 transition">
-                <span class="text-xl">🥚</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">科學扭蛋</span>
-                <span id="gachaDot" class="hidden absolute top-1 right-4 sm:right-6 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
-            </button>
-
-            <button onclick="openRankModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-emerald-50 active:scale-95 transition">
-                <span class="text-xl">🏆</span>
-                <span class="text-[11px] sm:text-xs font-bold text-slate-700 mt-0.5">榮譽榜</span>
-            </button>
-        </nav>
-    </footer>
-
-    <!-- ==================== 闖關答題全螢幕互動視窗 ==================== -->
-    <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-        <div id="quizCard" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-emerald-300 overflow-hidden flex flex-col max-h-[94dvh] relative">
-            
-            <!-- 漂浮加分特效容器 -->
-            <div id="floatingScoreLayer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
-
-            <!-- 答題頂部進度列 -->
-            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-4 py-3 flex items-center justify-between gap-2">
-                <button onclick="exitQuiz()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold transition">
-                    ✕ 返回叢林
-                </button>
-
-                <div class="flex flex-col items-center flex-1 max-w-xs">
-                    <div class="flex items-center gap-2 text-xs font-bold mb-1">
-                        <span id="quizStageName" class="truncate max-w-[140px]">關卡 1</span>
-                        <span>•</span>
-                        <span id="quizQuestionCounter">第 1 / 5 題</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
-                        <div id="quizProgressBar" class="h-full bg-amber-300 transition-all duration-300 rounded-full" style="width: 20%"></div>
-                    </div>
-                </div>
-
-                <!-- 連勝與愛心生命值 -->
-                <div class="flex items-center gap-2">
-                    <div id="quizComboBadge" class="hidden bg-amber-300 text-emerald-950 text-xs font-black px-2 py-0.5 rounded-full animate-bounce">
-                        🔥 2連勝!
-                    </div>
-                    <div id="quizHearts" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️</div>
-                </div>
-            </div>
-
-            <!-- 第10關 BOSS 戰專屬血條橫幅 -->
-            <div id="bossBanner" class="hidden bg-gradient-to-r from-purple-950 via-rose-900 to-amber-950 text-white px-4 py-2.5 flex items-center justify-between gap-3 border-b-2 border-amber-400">
-                <div class="flex items-center gap-2.5">
-                    <div id="bossSprite" class="text-3xl sm:text-4xl boss-idle">🦖</div>
-                    <div>
-                        <div class="text-[11px] font-black text-amber-300">FINAL BOSS｜探險叢林終極考驗</div>
-                        <div class="text-sm font-black">叢林科學守護巨獸</div>
-                    </div>
-                </div>
-                <div class="flex-1 max-w-[200px]">
-                    <div class="flex justify-between text-[11px] font-bold mb-1">
-                        <span>守護巨獸 HP</span>
-                        <span id="bossHpText">500 / 500</span>
-                    </div>
-                    <div class="w-full h-3 bg-black/40 rounded-full overflow-hidden border border-amber-400/50">
-                        <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 題目捲動區 -->
-            <div class="p-4 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
-                
-                <!-- 題目卡片 -->
-                <div class="bg-emerald-50/60 rounded-2xl p-4 sm:p-5 border-2 border-emerald-200/80">
-                    <div class="flex items-center justify-between mb-2">
-                        <span id="questionTopicTag" class="text-xs font-black bg-emerald-200/80 text-emerald-900 px-2.5 py-0.5 rounded-full">
-                            實驗觀念
-                        </span>
-                        <button onclick="toggleHintBox()" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1 rounded-full flex items-center gap-1 transition">
-                            <span>🧚‍♀️ 精靈提示</span>
-                        </button>
-                    </div>
-
-                    <!-- 題目文字 -->
-                    <div id="questionText" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
-                        題目載入中...
-                    </div>
-
-                    <!-- 輔助圖示框 (石蕊試紙圖/導電電路圖/彈簧秤刻度圖 SVG) -->
-                    <div id="questionSvgBox" class="hidden mt-3 flex justify-center items-center bg-white rounded-xl p-3 border border-emerald-200">
-                    </div>
-
-                    <!-- 精靈提示展開區 -->
-                    <div id="hintBox" class="hidden mt-3 bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl text-xs sm:text-sm text-amber-950 flex items-start gap-2">
-                        <span class="text-lg">🧚‍♀️</span>
-                        <div id="hintText" class="leading-relaxed font-medium"></div>
-                    </div>
-                </div>
-
-                <!-- 4 個選項網格 -->
-                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                </div>
-
-                <!-- 答題回饋與詳細解析 -->
-                <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 transition-all">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div id="feedbackTitle" class="font-black text-base sm:text-lg flex items-center gap-1.5"></div>
-                        <span id="feedbackPoints" class="text-xs font-black px-2.5 py-1 rounded-full"></span>
-                    </div>
-                    <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
-                    <div class="mt-3 flex justify-end">
-                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm px-5 py-2.5 rounded-xl shadow-[0_3px_0_#065f46]">
-                            下一題 ➔
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
+  </div>
+</div>
 
-    <!-- ==================== 過關結算 & 五年級自然小博士證書視窗 ==================== -->
-    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div id="resultCard" class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-emerald-400 relative overflow-hidden">
-            <!-- 彩帶慶祝特效容器 -->
-            <div id="confettiLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+<!-- Gacha Modal -->
+<div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl border-4 border-purple-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-purple-800">🥚 冒險徽章扭蛋機（每次 50 🪙）</h3>
+      <button onclick="closeModal('gachaModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="py-4 text-center">
+      <button onclick="pullGacha()" class="btn-3d bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black px-6 py-3 rounded-2xl shadow-lg text-base">
+        🎲 花費 50 金幣抽一枚徽章！
+      </button>
+      <p id="gachaMsg" class="text-xs font-bold text-purple-700 mt-2 min-h-[18px]">點擊徽章可裝備在左上角頭像旁！</p>
+    </div>
+    <div id="badgeGrid" class="grid grid-cols-4 gap-2.5 overflow-y-auto p-1"></div>
+  </div>
+</div>
 
-            <div id="resultEmoji" class="text-6xl mb-2 animate-bounce">🎉</div>
-            <h3 id="resultTitle" class="text-2xl font-black text-slate-800">關卡挑戰成功！</h3>
-            <p id="resultSubtitle" class="text-sm text-slate-500 font-bold mt-1">你成功掌握了水溶液與力學的科學原理！</p>
+<!-- Quest Modal -->
+<div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border-4 border-amber-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-amber-800">📋 每日冒險任務</h3>
+      <button onclick="closeModal('questModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div id="questList" class="py-3 space-y-2.5 text-sm"></div>
+  </div>
+</div>
 
-            <!-- 星星評級 -->
-            <div id="resultStars" class="text-4xl my-3 tracking-widest text-amber-400">⭐⭐⭐</div>
+<!-- Certificate Modal -->
+<div id="certModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-gradient-to-b from-amber-50 to-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border-4 border-amber-400 text-center">
+    <div class="text-5xl mb-2">🎓</div>
+    <h3 class="text-xl font-black text-amber-900">五年級自然小博士榮譽證書</h3>
+    <p class="text-xs font-bold text-slate-500 mt-1">翰林版國小學習冒險群島認證</p>
+    <div class="my-4 bg-white border-2 border-amber-200 rounded-2xl p-4">
+      <p class="text-sm text-slate-600">茲證明小勇者</p>
+      <p id="certHeroName" class="text-2xl font-black text-slate-900 my-1">冒險小勇者</p>
+      <p id="certStatusText" class="text-xs sm:text-sm font-bold text-amber-700 mt-2">目前進度：已完成 0 / 10 關</p>
+    </div>
+    <button onclick="closeModal('certModal')" class="btn-3d bg-amber-500 text-white font-black px-6 py-2.5 rounded-2xl text-sm">太棒了！</button>
+  </div>
+</div>
 
-            <!-- 第10關專屬：五年級自然小博士榮譽證書 -->
-            <div id="doctorCertificate" class="hidden my-3 bg-gradient-to-br from-emerald-50 via-amber-50 to-purple-50 border-2 border-amber-400 rounded-2xl p-3.5 shadow-inner">
-                <div class="text-xs font-black text-emerald-700 tracking-widest">🏅 探險叢林最高榮譽證書 🏅</div>
-                <div class="text-lg font-black text-rose-600 my-1">五年級自然小博士</div>
-                <div class="text-xs text-slate-600 font-bold">特頒此證，表揚「小自然探險家」精通單元3「神奇的水溶液」與單元4「力與運動」！</div>
-            </div>
+<!-- Profile Modal -->
+<div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border-4 border-slate-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-slate-800">🧑‍🚀 勇者檔案設定</h3>
+      <button onclick="closeModal('profileModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="py-4 space-y-4">
+      <div>
+        <label class="block text-xs font-black text-slate-600 mb-1">勇者暱稱</label>
+        <input id="nameInput" type="text" maxlength="12" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm focus:outline-none focus:border-amber-500" placeholder="輸入你的名字" />
+      </div>
+      <div>
+        <label class="block text-xs font-black text-slate-600 mb-1">選擇頭像</label>
+        <div id="avatarChoices" class="grid grid-cols-6 gap-2 text-2xl"></div>
+      </div>
+      <button onclick="saveProfile()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black w-full py-2.5 rounded-2xl text-sm">儲存設定</button>
+    </div>
+  </div>
+</div>
 
-            <!-- 積分與金幣統計 -->
-            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 grid grid-cols-2 gap-3 my-3">
-                <div class="bg-white p-2.5 rounded-xl shadow-sm">
-                    <div class="text-xs text-slate-400 font-bold">獲得積分</div>
-                    <div id="resultScoreEarned" class="text-xl font-black text-emerald-600 mt-0.5">+150</div>
-                </div>
-                <div class="bg-white p-2.5 rounded-xl shadow-sm">
-                    <div class="text-xs text-slate-400 font-bold">獲得金幣</div>
-                    <div id="resultCoinsEarned" class="text-xl font-black text-amber-500 mt-0.5">+30</div>
-                </div>
-            </div>
+<script>
+const SAVE_KEYS = ["explore_jungle_g5_science_v1", "explore_jungle_g5_science_save_v1"];
+const STAGES = [{"id": 1, "title": "水溶液的酸鹼性", "desc": "石蕊試紙變色規律、酸鹼中和與實驗安全"}, {"id": 2, "title": "水溶液的導電性", "desc": "電解質導電檢測、LED 燈應用與防觸電"}, {"id": 3, "title": "力的種類與效應", "desc": "形狀與運動狀態改變、重力磁力與彈簧伸長"}, {"id": 4, "title": "力的測量與平衡", "desc": "彈簧秤歸零讀數、拔河兩力平衡與同向合力"}, {"id": 5, "title": "摩擦力與生活", "desc": "接觸面粗糙度、鞋紋防滑、潤滑油與滾輪"}, {"id": 6, "title": "物體運動的快慢", "desc": "固定距離比時間、固定時間比距離與速率比較"}, {"id": 7, "title": "科學探究與變因", "desc": "操作變因、控制變因、重複測量與數據圖表"}, {"id": 8, "title": "生活中的酸鹼力學", "desc": "清潔劑禁用混用、浴室防滑墊與磁浮列車"}, {"id": 9, "title": "水溶液力學總複習", "desc": "花青素指示劑、彈簧總長計算與雨天煞車"}, {"id": 10, "title": "元素與力學巨獸 BOSS", "desc": "最終試煉！精通水溶液化學與牛頓力學"}];
+const QUESTIONS = [{"stage": 1, "q": "將紅色石蕊試紙滴上「檸檬汁」與「白醋」後，試紙會呈現什麼顏色？", "options": ["變成藍色", "變成黃色", "變成黑色", "維持紅色（酸性水溶液使藍色變紅、紅色不變）"], "ans": 3, "hint": "口訣：酸變紅、鹼變藍。", "explain": "檸檬汁和白醋是酸性水溶液，會使藍色石蕊試紙變紅色，紅色試紙維持紅色。"}, {"stage": 1, "q": "將紅色石蕊試紙滴上「小蘇打水」與「肥皂水」後，試紙會變成什麼顏色？", "options": ["變成藍色（鹼性水溶液使紅色變藍）", "變成透明無色", "維持紅色", "變成紫色"], "ans": 0, "hint": "小蘇打水與肥皂水屬於鹼性水溶液。", "explain": "鹼性水溶液會使紅色石蕊試紙變成藍色。"}, {"stage": 1, "q": "食鹽水與砂糖水滴在紅色與藍色石蕊試紙上都不會變色，這代表它們屬於什麼性質的水溶液？", "options": ["強鹼性水溶液", "中性水溶液", "既有強酸又有強鹼", "強酸性水溶液"], "ans": 1, "hint": "既不使紅試紙變藍，也不使藍試紙變紅。", "explain": "純水、食鹽水、糖水都是中性水溶液。"}, {"stage": 1, "q": "如果不小心在實驗中將酸性或鹼性水溶液噴濺到皮膚上，第一時間應該怎麼處理？", "options": ["假裝沒事繼續做實驗", "直接塗抹濃硫酸中和", "趕快用衛生紙用力擦乾就好", "立刻用大量清水沖洗並報告老師"], "ans": 3, "hint": "大量流動清水稀釋並沖掉藥劑是最安全急救步驟。", "explain": "安全第一！皮膚接觸酸鹼藥品應立即以大量清水沖洗。"}, {"stage": 1, "q": "把「檸檬汁（酸性）」與「小蘇打水（鹼性）」混合在一起時，會觀察到什麼明顯現象？", "options": ["完全沒有任何反應", "產生大量氣泡（二氧化碳）並發生酸鹼中和", "溶液立刻結成固態冰塊", "發出耀眼的雷射光"], "ans": 1, "hint": "酸與碳酸氫鈉（小蘇打）反應釋放二氧化碳氣體。", "explain": "酸鹼混合會進行酸鹼中和，小蘇打遇酸會冒出二氧化碳氣泡。"}, {"stage": 2, "q": "在「水溶液導電性檢測電路」中，將兩端電極放入哪一種水溶液時，LED 燈泡會明顯發亮？", "options": ["砂糖水", "食用沙拉油", "純水（蒸餾水）", "食鹽水、檸檬汁或小蘇打水"], "ans": 3, "hint": "酸、鹼、鹽類水溶液含有可自由移動的離子，容易導電。", "explain": "食鹽水、酸性和鹼性水溶液都是良導體，能讓電路導通使燈泡發亮。"}, {"stage": 2, "q": "將導電檢測器的兩個電極放入「砂糖水」中，發現 LED 燈泡不會亮，原因為何？", "options": ["砂糖把電線全部吃掉了", "燈泡在糖水旁邊會害羞", "砂糖水不容易導電（幾乎不含自由移動的離子）", "電池在糖水裡會自動放電完畢"], "ans": 2, "hint": "糖水雖然透明，但屬於非電解質溶液。", "explain": "並非所有透明水溶液都能導電，糖水與純水導電性極差。"}, {"stage": 2, "q": "在導電檢測電路中串聯一顆「發光二極體（LED）」的主要目的是什麼？", "options": ["用來改變水溶液的酸鹼度", "放大微弱電流訊號，更容易觀察水溶液是否導電", "用來測量水溶液的重量", "用來把水溶液煮沸"], "ans": 1, "hint": "水溶液導電的電流通常較小，傳統鎢絲燈泡不易亮起。", "explain": "LED 只需微弱電流就能發光，非常適合用來檢測水溶液的導電性。"}, {"stage": 2, "q": "為什麼我們絕對不能用「濕手」去觸摸家裡的電源插頭或電器開關？", "options": ["濕手會讓電費變便宜", "濕手會把插頭弄生鏽", "電器遇到水會變成玩具", "自來水含有礦物質雜質能導電，濕手觸摸極易發生觸電危險"], "ans": 3, "hint": "人體與自來水都能導電。", "explain": "保持手部乾燥操作電器是預防觸電的重要安全守則。"}, {"stage": 2, "q": "進行水溶液導電實驗時，每次更換檢測不同杯水溶液前，必須先做哪一個動作？", "options": ["把電極折斷換新的", "用純水（蒸餾水）沖洗兩個電極並擦乾", "用食鹽水浸泡電極", "直接放進下一杯不用清洗"], "ans": 1, "hint": "避免上一杯殘留的溶液污染下一杯而影響實驗結果。", "explain": "清洗並擦乾電極是確保控制變因準確的關鍵步驟。"}, {"stage": 3, "q": "當我們用力捏扁空鋁罐或拉長橡皮筋時，這顯示力對物體產生了哪一種作用？", "options": ["改變物體的「形狀」", "改變物體的氣味", "改變物體的溫度", "改變物體的顏色"], "ans": 0, "hint": "力的兩大效應：改變形狀、改變運動狀態。", "explain": "物體受力後發生形變，鬆手後能恢復原狀的稱為彈性（如橡皮筋）。"}, {"stage": 3, "q": "足球員用力踢向靜止的足球，使足球飛向球門；守門員雙手接住飛來的足球使其停下，這顯示力改變了物體的什麼？", "options": ["運動狀態（快慢或運動方向）", "足球的材質", "球場的面積", "足球的重量"], "ans": 0, "hint": "由靜止變運動、由快變慢或轉彎都是運動狀態改變。", "explain": "力可以使物體啟動、加速、減速、停止或改變行進方向。"}, {"stage": 3, "q": "下列哪一種力不需要接觸物體，隔著一段距離就能產生作用（超距力）？", "options": ["磁鐵的磁力與地球的重力（地心引力）", "鞋子與地面的摩擦力", "推開門的推力", "拉行李箱的拉力"], "ans": 0, "hint": "不接觸就能作用的力量稱為超距力。", "explain": "地球重力、磁力與靜電力都是常見的超距力。"}, {"stage": 3, "q": "成熟蘋果從樹上掉落地面、水往低處流，這些現象都是受到哪一種力的作用？", "options": ["風力", "地球引力（重力）", "磁鐵排斥力", "空氣浮力"], "ans": 1, "hint": "地球吸引地表附近所有物體向地心方向的力量。", "explain": "地球重力使物體具有重量並垂直向下掉落。"}, {"stage": 3, "q": "在彈性限度內，彈簧懸掛的砝碼越重，彈簧會如何變化？", "options": ["完全不會伸長", "變成液態", "變得越短", "伸長量越長（伸長量與外力大小成正比）"], "ans": 3, "hint": "虎克定律在生活中的應用。", "explain": "彈簧秤就是利用「外力越大、彈簧伸長越長」的原理來測量力的大小。"}, {"stage": 4, "q": "下列哪一種工具最適合用來測量物體受力的大小（例如拉力或重量）？", "options": ["指北針", "量筒", "溫度計", "彈簧秤"], "ans": 3, "hint": "內部裝有彈簧並標示刻度（如公克重 gw 或牛頓 N）。", "explain": "彈簧秤利用彈簧伸長量來顯示力的大小。"}, {"stage": 4, "q": "使用彈簧秤測量物體前，應該先檢查並調整哪一個步驟以確保讀數準確？", "options": ["不需要看刻度直接猜測", "先把彈簧用力拉斷", "把彈簧秤泡進熱水裡", "先檢查指針是否對準「0」刻度線（歸零）"], "ans": 3, "hint": "任何測量儀器使用前都須先歸零。", "explain": "歸零後再垂直懸掛物體，待靜止後平視讀取刻度。"}, {"stage": 4, "q": "拔河比賽時，甲隊向右拉 50 公斤重，乙隊向左拉 50 公斤重，此時繩子中央的標記會如何？", "options": ["往上飛向天空", "快速向甲隊移動", "靜止不動（兩力大小相等、方向相反，達成力的平衡）", "快速向乙隊移動"], "ans": 2, "hint": "合力為零時物體維持原來的靜止狀態。", "explain": "當作用在同一直線上的兩力大小相等、方向相反時，物體會保持靜止平衡。"}, {"stage": 4, "q": "推一個放在地面的大紙箱，如果一個人推不動，請另一位同學朝「相同方向」一起推就推動了，原因為何？", "options": ["兩個人的力氣互相抵消了", "紙箱變輕了", "同方向的兩個力會相加，使總推力變大", "地面變成了冰塊"], "ans": 2, "hint": "同方向施力時，合力等於兩力之和。", "explain": "同向施力可以集中力量克服阻力。"}, {"stage": 4, "q": "力的大小通常可以用「公克重（gw）」或「公斤重（kgw）」表示，其中「1 公斤重」等於多少公克重？", "options": ["100 公克重", "10 公克重", "1000 公克重", "500 公克重"], "ans": 2, "hint": "與重量單位換算相同，1 公斤 ＝ 1000 公克。", "explain": "1 kgw ＝ 1000 gw。"}, {"stage": 5, "q": "在地面上滾動的彈珠，沒有人去阻擋它，最後還是會慢慢停下來，主要是受到哪一種力的阻礙？", "options": ["摩擦力", "電力", "地球浮力", "磁力"], "ans": 0, "hint": "兩個接觸面相對運動時產生的阻力。", "explain": "接觸面之間產生的摩擦力會阻礙物體運動，使滾動的球慢慢停下來。"}, {"stage": 5, "q": "將同一塊木塊分別放在「玻璃桌面」、「木板桌面」與「砂紙」上用彈簧秤水平拉動，哪一種表面需要的拉力最大？", "options": ["玻璃桌面", "三種表面拉力完全相同", "砂紙（表面最粗糙，摩擦力最大）", "木板桌面"], "ans": 2, "hint": "接觸面越粗糙，摩擦力越大。", "explain": "表面越光滑（如玻璃），摩擦力越小；越粗糙（如砂紙），摩擦力越大。"}, {"stage": 5, "q": "下列哪一種生活設計是為了「增加摩擦力」以確保安全？", "options": ["在腳踏車鏈條上加潤滑油", "運動鞋底的深紋路與汽車輪胎胎紋", "行李箱底部加裝滾輪", "溜冰鞋底部裝設光滑冰刀"], "ans": 1, "hint": "紋路能增加接觸面粗糙度防止打滑。", "explain": "鞋底紋路、輪胎胎紋與體操選手手抹防滑粉都是為了增加摩擦力。"}, {"stage": 5, "q": "為生鏽的門軸或腳踏車齒輪滴上「潤滑油」，主要目的是什麼？", "options": ["把金屬溶解掉", "減少接觸面之間的摩擦力，使轉動更順暢", "增加摩擦力讓輪子卡死", "增加車身重量"], "ans": 1, "hint": "潤滑油能在金屬表面形成油膜降低摩擦阻力。", "explain": "減少摩擦力能降低零件磨損並節省施力。"}, {"stage": 5, "q": "搬運沉重冰箱時，在底部墊上滾輪推車會比直接在地上拖行省力許多，這應用了什麼原理？", "options": ["地面自動往前移動", "滾輪讓冰箱重量變成零", "滾輪會產生磁力把冰箱吸起來", "以「滾動」代替「滑動」可以大幅減少摩擦力"], "ans": 3, "hint": "輪子的發明是人類減小摩擦力的偉大突破。", "explain": "滾動摩擦力遠小於滑動摩擦力，因此加裝輪子能省力搬運重物。"}, {"stage": 6, "q": "百米賽跑時，四位選手同時起跑，裁判員比較誰跑得最快的方法是什麼？", "options": ["比較誰的身高最高", "比較誰的鞋子顏色最亮", "比較誰花的時間最少（距離相同，時間越短越快）", "比較誰流最多汗"], "ans": 2, "hint": "固定距離比時間。", "explain": "跑相同的 100 公尺，秒數越少的選手速度越快。"}, {"stage": 6, "q": "在限時 1 分鐘投籃或折返跑比賽中，比較誰運動得最快的方法是什麼？", "options": ["比較誰聲音最大", "比較誰在 1 分鐘內移動的距離最長（時間相同，距離越長越快）", "比較誰最晚出發", "比較誰的號碼牌數字最大"], "ans": 1, "hint": "固定時間比距離。", "explain": "相同時間內移動距離越長，代表速率越快。"}, {"stage": 6, "q": "如果兩位同學跑步的「距離不同」且「花的時間也不同」，我們應該如何客觀比較誰跑得比較快？", "options": ["只比較誰跑的距離比較遠", "計算兩人「平均每秒（或每分鐘）移動的距離」（速率 ＝ 距離 ÷ 時間）", "直接猜測誰看起來比較累", "無法用任何數學方法比較"], "ans": 1, "hint": "統一換算成單位時間內移動的距離。", "explain": "透過計算「距離 ÷ 時間」，就能精準比較不同路程的運動快慢。"}, {"stage": 6, "q": "汽車儀表板上的時速表指針指在「60 km/h」，這代表什麼意思？", "options": ["汽車油箱裡還有 60 公升汽油", "如果維持這個速度行駛，汽車 1 小時可以前進 60 公里", "汽車已經開了 60 年", "汽車載了 60 公斤貨物"], "ans": 1, "hint": "km/h 代表「公里 / 小時」。", "explain": "時速 60 公里表示每小時行駛 60 公里的速率。"}, {"stage": 6, "q": "高速鐵路列車行駛時非常平穩快速，下列哪一項交通工具的平均行駛速率最快？", "options": ["腳踏車（時速約 15 公里）", "台灣高鐵（時速約 300 公里）", "市區公車（時速約 30 公里）", "行人步行（時速約 4 公里）"], "ans": 1, "hint": "比較單位時間內前進的距離。", "explain": "高鐵每小時可行駛約 300 公里，遠快於一般陸地交通工具。"}, {"stage": 7, "q": "在進行「接觸面材質對摩擦力大小影響」的實驗時，下列哪一項是唯一需要改變的「操作變因」？", "options": ["拉動木塊的重量", "拉動木塊的速度", "接觸面的材質（如玻璃、木板、砂紙）", "木塊的形狀與大小"], "ans": 2, "hint": "每次實驗只能改變一個想要測試的變因。", "explain": "操作變因是「接觸面材質」，而木塊重量、拉動方式等都必須保持不變（控制變因）。"}, {"stage": 7, "q": "如果想測試「物體重量是否會影響摩擦力大小」，在木板上拉動木塊時，應該怎麼設計實驗？", "options": ["每次用不同的彈簧秤且不歸零", "保持在相同的木板表面，分別放上 1 個、2 個、3 個相同砝碼再測量拉力", "一次在水中拉、一次在空中拉", "同時換成砂紙又增加砝碼"], "ans": 1, "hint": "只改變「重量」，維持「接觸面材質」不變。", "explain": "實驗結果會顯示：物體越重（正向力越大），摩擦力也越大。"}, {"stage": 7, "q": "科學實驗中，為了減少偶然誤差並確認結果是否可靠，通常應該怎麼做？", "options": ["只做一次就立刻下定論", "把不符合預期的數據偷偷改掉", "重複測量 2～3 次並取平均值", "隨便填寫自己喜歡的數字"], "ans": 2, "hint": "重複驗證與客觀記錄是科學精神的核心。", "explain": "多次測量可以避免單次操作失誤造成的偏差。"}, {"stage": 7, "q": "將實驗數據整理成「折線圖」或「長條圖」有什麼主要優點？", "options": ["能一目了然看出變因之間的變化趨勢與大小關係", "只是為了練習畫畫塗顏色", "可以讓報告頁數變少", "可以隱藏錯誤的數據"], "ans": 0, "hint": "圖表視覺化有助於分析數據規律。", "explain": "例如將砝碼重量與彈簧伸長量畫成折線圖，能清楚看出成正比的直線關係。"}, {"stage": 7, "q": "當實驗結果與自己原本的假設不同時，科學家應該抱持什麼態度？", "options": ["把數據撕掉假裝沒做過實驗", "堅持原本的猜測拒絕接受事實", "檢視實驗過程是否有疏漏，並依據真實數據修正假設", "硬說儀器全部都壞掉了"], "ans": 2, "hint": "尊重實驗證據是科學探究最重要的原則。", "explain": "許多偉大的科學發現正是從「意外的實驗結果」中誕生的。"}, {"stage": 8, "q": "蜜蜂蜇人時會注入酸性毒液引起紅腫疼痛，老一輩常會塗抹微鹼性的肥皂水或氨水舒緩，這是應用什麼原理？", "options": ["酸鹼中和作用", "摩擦力增加", "水蒸發冷卻", "光的折射"], "ans": 0, "hint": "用弱鹼性物質中和酸性毒液（嚴重仍須就醫）。", "explain": "酸性與鹼性物質相互作用會減弱彼此原本的酸鹼性質。"}, {"stage": 8, "q": "浴室地板濕滑容易跌倒，在地板鋪設「防滑墊」主要是為了改變什麼？", "options": ["增加鞋底與地面之間的摩擦力", "增加浴室的磁力", "讓水蒸氣更快凝結", "減少地球引力"], "ans": 0, "hint": "凹凸不平的防滑墊能增大摩擦阻力。", "explain": "在潮濕環境增加摩擦力是居家防跌的重要措施。"}, {"stage": 8, "q": "使用天平測量物體質量與使用彈簧秤測量物體重量，兩者都利用了哪一種基本作用力？", "options": ["磁鐵排斥力", "聲波振動力", "靜電力", "地球引力（重力）"], "ans": 3, "hint": "物體受到地球吸引而產生向下的重力。", "explain": "天平比較兩端物體受重力是否平衡，彈簧秤則測量重力使彈簧伸長的程度。"}, {"stage": 8, "q": "清潔馬桶頑強水垢常使用「鹽酸類（酸性）清潔劑」，而疏通水管油脂常使用「氫氧化鈉（鹼性）通樂」，使用時絕對不能將兩者混合的原因是什麼？", "options": ["兩者混合會劇烈酸鹼中和產生高熱，甚至噴濺出有毒氣體造成危險", "混合後會讓水管結冰", "混合後會變成好喝的果汁", "混合後會產生黃金"], "ans": 0, "hint": "清潔劑嚴禁隨意混用！", "explain": "酸鹼清潔劑混用極度危險，使用時也應保持通風並戴手套。"}, {"stage": 8, "q": "磁浮列車行駛時車身會微微浮起離開軌道，這樣設計最大的優點是什麼？", "options": ["讓列車完全不需要電力", "消除車輪與軌道之間的接觸摩擦力，使列車能高速平穩行駛", "增加列車與軌道的摩擦力", "讓列車可以在天空飛翔"], "ans": 1, "hint": "利用磁鐵同極相斥原理使車體懸浮。", "explain": "減少摩擦力就能大幅降低能量損耗並提升行駛速率。"}, {"stage": 9, "q": "下列哪一組水溶液全都屬於「鹼性」水溶液？", "options": ["小蘇打水、石灰水、肥皂水", "汽水、食鹽水、肥皂水", "檸檬汁、白醋、汽水", "食鹽水、砂糖水、純水"], "ans": 0, "hint": "能使紅色石蕊試紙變藍色的水溶液。", "explain": "小蘇打水、石灰水、肥皂水與氨水皆為常見鹼性水溶液。"}, {"stage": 9, "q": "紫色高麗菜汁滴入下列哪一種水溶液後，顏色會偏「紅色系」？", "options": ["肥皂水（鹼性）", "純水（中性）", "白醋（酸性）", "小蘇打水（鹼性）"], "ans": 2, "hint": "紫色高麗菜汁遇酸變紅、遇鹼變藍綠。", "explain": "白醋是酸性水溶液，會讓紫色高麗菜汁變成桃紅色或紅色。"}, {"stage": 9, "q": "拔河比賽時，隊員們都會穿上鞋底刻痕較深的運動鞋，並且身體向後傾斜、重心壓低，主要目的是什麼？", "options": ["減少自己的體重", "讓對方看不見自己的臉", "方便隨時躺在地上休息", "增加腳底與地面的摩擦力並保持身體穩定"], "ans": 3, "hint": "增大摩擦力使自己不容易被對方拉走。", "explain": "深鞋紋增加接觸面粗糙度，重心壓低增加穩定性。"}, {"stage": 9, "q": "一條彈簧原長 10 公分，掛 1 個砝碼變成 12 公分，在彈性限度內掛 3 個相同砝碼時，彈簧總長度會是多少公分？", "options": ["13 公分", "30 公分", "36 公分", "16 公分"], "ans": 3, "hint": "每掛 1 個砝碼伸長 2 公分，掛 3 個伸長 6 公分，加上原長 10 公分。", "explain": "10 ＋ (2 × 3) ＝ 16 公分（注意題目問的是「總長度」而非伸長量）。"}, {"stage": 9, "q": "雨天開車時需要放慢車速並保持較長安全距離，主要是因為雨水在路面形成水膜會造成什麼影響？", "options": ["輪胎與地面之間的摩擦力變小，煞車滑行距離變長", "輪胎變成了吸盤", "車子引擎馬力突然變大", "雨滴會把車子往前推"], "ans": 0, "hint": "水膜降低路面粗糙度，減少摩擦力。", "explain": "雨天摩擦力減小容易打滑，減速慢行才能確保行車安全。"}, {"stage": 10, "q": "【巨獸考驗 1】桌上有三杯標籤脫落的無色透明水溶液：食鹽水、白醋、小蘇打水。如果只用「藍色石蕊試紙」與「紅色石蕊試紙」，最少需要幾張試紙就能完全分辨出三杯？", "options": ["只需要 1 張白色影印紙", "完全無法分辨", "2 張（紅、藍石蕊試紙各 1 張）", "至少需要 10 張"], "ans": 2, "hint": "使藍試紙變紅的是白醋；使紅試紙變藍的是小蘇打水；兩張都不變色的是食鹽水。", "explain": "紅、藍試紙各一張就能精準區分酸性、鹼性與中性三種水溶液！"}, {"stage": 10, "q": "【巨獸考驗 2】在導電性測試中，小明發現「純水」不會讓 LED 燈發亮，但加入一匙「食鹽」攪拌後 LED 燈就亮了，這說明什麼？", "options": ["食鹽溶解在水中解離出帶電離子，使水溶液具備導電能力", "LED 燈泡怕淡喜歡鹹味", "食鹽本身是一顆乾電池", "純水遇到食鹽變成了液態金屬"], "ans": 0, "hint": "電解質溶於水後能傳導電流。", "explain": "純水不導電，但溶入酸、鹼、鹽類後就能成為良好的導電溶液。"}, {"stage": 10, "q": "【巨獸考驗 3】在光滑冰面上，兩位穿著溜冰鞋體重相當的同學面對面站立，當甲同學用力推乙同學一下時，會發生什麼現象？", "options": ["兩人會緊緊吸在一起", "只有乙同學往後滑，甲同學完全不動", "兩人會同時向相反方向滑開（作用力與反作用力）", "兩人同時往上飛起"], "ans": 2, "hint": "施力是相互的，甲推乙的同時乙也給甲一個大小相等、方向相反的反作用力。", "explain": "在摩擦力極小的冰面上，作用力與反作用力效果最為明顯。"}, {"stage": 10, "q": "【巨獸考驗 4】甲車 2 小時行駛 120 公里，乙車 30 分鐘行駛 40 公里，丙車 1 分鐘行駛 1.5 公里，哪一輛車開得最快？", "options": ["甲車（時速 60 公里）", "乙車（時速 80 公里）", "三輛車速度一模一樣", "丙車（時速 90 公里）"], "ans": 3, "hint": "全部換算成時速：甲 60 km/h，乙 80 km/h，丙 1.5×60 ＝ 90 km/h。", "explain": "統一時間單位計算速率，丙車時速 90 公里最快。"}, {"stage": 10, "q": "【巨獸終極試煉】下列關於五年級自然上學期實驗與原理的敘述，哪一項最正確？", "options": ["石蕊試紙可辨識酸鹼、電解質水溶液可導電、力可改變物體形狀與運動狀態、摩擦力與接觸面粗糙度及正向力有關", "物體在沒有任何外力影響下會自己無故轉彎", "彈簧掛越重會縮得越短", "中性水溶液會讓紅色石蕊試紙變成綠色"], "ans": 0, "hint": "完整掌握水溶液與力學核心概念！", "explain": "恭喜你擊敗元素與力學巨獸，榮獲「五年級自然小博士」認證！"}];
+const BADGES = [{"icon": "🧪", "name": "石蕊試紙"}, {"icon": "💡", "name": "導電小燈泡"}, {"icon": "⚖️", "name": "平衡之秤"}, {"icon": "🧲", "name": "超距磁力"}, {"icon": "👟", "name": "防滑運動鞋"}, {"icon": "🏎️", "name": "極速賽車"}, {"icon": "📊", "name": "變因分析師"}, {"icon": "🍋", "name": "天然酸性劑"}, {"icon": "🧼", "name": "鹼性泡泡"}, {"icon": "🚄", "name": "無摩擦磁浮"}, {"icon": "🔬", "name": "實驗室大師"}, {"icon": "👑", "name": "自然小博士"}];
+const AVATARS = ['🧭','🦊','🐱','🐶','🦁','🐼','🐸','🦄','🚀','🧙‍♂️','🧚‍♀️','🐲'];
+const NODE_COORDS = [
+  [135, 375], [265, 360], [395, 335], [535, 350], [655, 300],
+  [580, 225], [445, 235], [310, 210], [215, 150], [395, 105]
+];
 
-            <div id="resultUnlockMsg" class="hidden mb-3 bg-emerald-50 text-emerald-700 text-xs font-black py-2 px-3 rounded-xl border border-emerald-200">
-                🔓 已解鎖下一座叢林實驗關卡！
-            </div>
+const SoundFX = {
+  enabled: true,
+  ctx: null,
+  play(freq, type = 'sine', dur = 0.12) {
+    if (!this.enabled) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  click() { this.play(520, 'triangle', 0.07); },
+  correct() { this.play(660, 'sine', 0.1); setTimeout(() => this.play(880, 'sine', 0.16), 90); },
+  wrong() { this.play(220, 'sawtooth', 0.18); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.play(f, 'triangle', 0.16), i * 100)); }
+};
 
-            <div class="flex gap-2.5 relative z-10">
-                <button onclick="closeResultModal()" class="flex-1 btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 rounded-2xl">
-                    返回叢林
-                </button>
-                <button id="resultNextStageBtn" onclick="playNextStageFromResult()" class="flex-1 btn-3d bg-gradient-to-r from-rose-500 to-pink-600 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#9f1239]">
-                    挑戰下一關 ▶
-                </button>
-            </div>
+let state = {
+  name: '冒險小勇者',
+  avatar: '🧭',
+  score: 0,
+  coins: 50,
+  exp: 0,
+  level: 1,
+  stars: {},       // stageId -> 1..3
+  mistakes: [],    // array of question indices
+  badges: ['🏅'],
+  equippedBadge: '🏅',
+  answeredCount: 0,
+  certificate: false
+};
+
+function loadState() {
+  for (const k of SAVE_KEYS) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+        break;
+      }
+    } catch (e) {}
+  }
+}
+
+function saveState() {
+  state.level = Math.floor(state.exp / 100) + 1;
+  if (Object.keys(state.stars).length >= 10) state.certificate = true;
+  const serialized = JSON.stringify(state);
+  for (const k of SAVE_KEYS) {
+    try { localStorage.setItem(k, serialized); } catch (e) {}
+  }
+  updateHUD();
+}
+
+function toggleSound() {
+  SoundFX.enabled = !SoundFX.enabled;
+  document.getElementById('soundBtn').textContent = SoundFX.enabled ? '🔊' : '🔇';
+  if (SoundFX.enabled) SoundFX.click();
+}
+
+let selectedStage = 1;
+let quizQueue = [];
+let quizIdx = 0;
+let quizCorrectCount = 0;
+let combo = 0;
+let isMistakePractice = false;
+let currentShuffledOptions = [];
+let currentCorrectLetterIdx = 0;
+let answeredCurrent = false;
+
+function fisherYatesShuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function updateHUD() {
+  document.getElementById('hudName').textContent = state.name;
+  document.getElementById('hudAvatar').textContent = state.avatar;
+  document.getElementById('heroSvgEmoji').textContent = state.avatar;
+  document.getElementById('hudBadge').textContent = state.equippedBadge || '';
+  document.getElementById('hudLevel').textContent = state.level;
+  document.getElementById('hudExpBar').style.width = `${state.exp % 100}%`;
+  document.getElementById('hudScore').textContent = state.score;
+  document.getElementById('hudCoins').textContent = state.coins;
+
+  const mBadge = document.getElementById('mistakeCountBadge');
+  if (state.mistakes.length > 0) {
+    mBadge.textContent = state.mistakes.length;
+    mBadge.classList.remove('hidden');
+  } else {
+    mBadge.classList.add('hidden');
+  }
+  renderMapNodes();
+  selectStage(selectedStage, false);
+}
+
+function renderMapNodes() {
+  const layer = document.getElementById('stageNodesLayer');
+  layer.innerHTML = '';
+  STAGES.forEach((st, idx) => {
+    const [cx, cy] = NODE_COORDS[idx];
+    const stars = state.stars[st.id] || 0;
+    const isBoss = st.id === 10;
+    const isSelected = selectedStage === st.id;
+    const fill = stars > 0 ? '#10b981' : (isBoss ? '#ef4444' : '#f59e0b');
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${cx}, ${cy})`);
+    g.setAttribute('class', `cursor-pointer ${isSelected ? 'node-active' : ''}`);
+    g.onclick = () => { SoundFX.click(); selectStage(st.id, true); };
+
+    g.innerHTML = `
+      <ellipse cx="0" cy="8" rx="${isBoss ? 28 : 22}" ry="${isBoss ? 16 : 13}" fill="rgba(15,23,42,0.28)" />
+      <circle cx="0" cy="0" r="${isBoss ? 24 : 19}" fill="${fill}" stroke="#ffffff" stroke-width="3.5" />
+      <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="${isBoss ? 16 : 14}">${isBoss ? '🐉' : st.id}</text>
+      <text x="0" y="29" text-anchor="middle" font-size="11" font-weight="900" fill="#1e293b">${stars > 0 ? '⭐'.repeat(stars) : ''}</text>
+    `;
+    layer.appendChild(g);
+  });
+}
+
+function selectStage(stageId, moveHero = true) {
+  selectedStage = stageId;
+  const st = STAGES.find(s => s.id === stageId) || STAGES[0];
+  const stars = state.stars[stageId] || 0;
+  document.getElementById('selStageBadge').textContent = stageId === 10 ? '🐉' : stageId;
+  document.getElementById('selStageTitle').textContent = `第 ${stageId} 關：${st.title}`;
+  document.getElementById('selStageDesc').textContent = st.desc;
+  document.getElementById('selStageStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+  const [hx, hy] = NODE_COORDS[stageId - 1];
+  document.getElementById('heroMarker').setAttribute('transform', `translate(${hx}, ${hy})`);
+  if (moveHero) renderMapNodes();
+}
+
+function startSelectedStage() {
+  SoundFX.click();
+  isMistakePractice = false;
+  const stageQuestions = QUESTIONS
+    .map((q, idx) => ({ ...q, _globalIdx: idx }))
+    .filter(q => q.stage === selectedStage);
+  quizQueue = fisherYatesShuffle(stageQuestions);
+  quizIdx = 0;
+  quizCorrectCount = 0;
+  combo = 0;
+  document.getElementById('quizModal').classList.remove('hidden');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  answeredCurrent = false;
+  const q = quizQueue[quizIdx];
+  const total = quizQueue.length;
+  document.getElementById('quizStageTag').textContent = isMistakePractice ? '📕 錯題重練' : `第 ${selectedStage} 關`;
+  document.getElementById('quizProgressText').textContent = `第 ${quizIdx + 1} / ${total} 題`;
+
+  const comboEl = document.getElementById('quizComboBadge');
+  if (combo >= 2) {
+    comboEl.textContent = `🔥 連勝 x${combo}`;
+    comboEl.classList.remove('hidden');
+  } else {
+    comboEl.classList.add('hidden');
+  }
+
+  // Boss HP bar
+  const bossWrap = document.getElementById('bossBarWrap');
+  if (!isMistakePractice && selectedStage === 10) {
+    bossWrap.classList.remove('hidden');
+    const hpLeft = Math.max(0, total - quizCorrectCount);
+    document.getElementById('bossHpText').textContent = `HP ${hpLeft} / ${total}`;
+    document.getElementById('bossHpBar').style.width = `${(hpLeft / total) * 100}%`;
+  } else {
+    bossWrap.classList.add('hidden');
+  }
+
+  // Optional SVG diagram
+  const svgBox = document.getElementById('quizSvgBox');
+  if (q.svg) {
+    svgBox.innerHTML = q.svg;
+    svgBox.classList.remove('hidden');
+  } else {
+    svgBox.innerHTML = '';
+    svgBox.classList.add('hidden');
+  }
+
+  document.getElementById('quizQuestionText').textContent = q.q;
+  document.getElementById('hintBox').classList.add('hidden');
+  document.getElementById('hintBox').textContent = `🧚‍♀️ 小精靈提示：${q.hint}`;
+  document.getElementById('feedbackBox').classList.add('hidden');
+
+  // Dynamically shuffle options A, B, C, D every time so answer position is genuinely randomized!
+  const indexedOpts = q.options.map((text, idx) => ({
+    text,
+    isCorrect: idx === q.ans
+  }));
+  currentShuffledOptions = fisherYatesShuffle(indexedOpts);
+  currentCorrectLetterIdx = currentShuffledOptions.findIndex(o => o.isCorrect);
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optBox = document.getElementById('quizOptionsBox');
+  optBox.innerHTML = '';
+  currentShuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-card w-full text-left bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 rounded-2xl p-3.5 flex items-center gap-3 font-bold text-sm sm:text-base text-slate-800';
+    btn.innerHTML = `
+      <span class="w-8 h-8 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center font-black text-slate-700 shrink-0">${letters[i]}</span>
+      <span class="flex-1">${opt.text}</span>
+    `;
+    btn.onclick = () => submitAnswer(i, btn);
+    optBox.appendChild(btn);
+  });
+}
+
+function toggleHint() {
+  SoundFX.click();
+  document.getElementById('hintBox').classList.toggle('hidden');
+}
+
+function submitAnswer(chosenIdx, clickedBtn) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+  const q = quizQueue[quizIdx];
+  const letters = ['A', 'B', 'C', 'D'];
+  const allBtns = document.querySelectorAll('#quizOptionsBox button');
+  allBtns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === currentCorrectLetterIdx) {
+      b.classList.remove('bg-slate-50', 'border-slate-200');
+      b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+    } else if (idx === chosenIdx) {
+      b.classList.remove('bg-slate-50', 'border-slate-200');
+      b.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+    }
+  });
+
+  const fbBox = document.getElementById('feedbackBox');
+  const fbTitle = document.getElementById('feedbackTitle');
+  const fbExplain = document.getElementById('feedbackExplain');
+  fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+  state.answeredCount += 1;
+
+  if (chosenIdx === currentCorrectLetterIdx) {
+    SoundFX.correct();
+    quizCorrectCount += 1;
+    combo += 1;
+    const bonus = combo >= 2 ? 10 : 0;
+    state.score += 20 + bonus;
+    state.coins += 10;
+    state.exp += 20;
+
+    // Remove from mistakes if mastered
+    state.mistakes = state.mistakes.filter(mIdx => mIdx !== q._globalIdx);
+
+    fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+    fbTitle.className = 'font-black text-base mb-1 text-emerald-800';
+    fbTitle.textContent = `🎉 答對了！（正解：${letters[currentCorrectLetterIdx]}） +${20 + bonus} 積分`;
+  } else {
+    SoundFX.wrong();
+    combo = 0;
+    if (!state.mistakes.includes(q._globalIdx)) {
+      state.mistakes.push(q._globalIdx);
+    }
+    fbBox.classList.add('bg-rose-50', 'border-rose-300');
+    fbTitle.className = 'font-black text-base mb-1 text-rose-800';
+    fbTitle.textContent = `💡 再接再厲！正確答案是 (${letters[currentCorrectLetterIdx]}) ${currentShuffledOptions[currentCorrectLetterIdx].text}`;
+  }
+
+  fbExplain.textContent = `解析：${q.explain}`;
+  document.getElementById('nextQBtn').textContent = quizIdx + 1 < quizQueue.length ? '下一題 ➔' : '查看結算 🏆';
+  saveState();
+}
+
+function nextQuestion() {
+  SoundFX.click();
+  quizIdx += 1;
+  if (quizIdx < quizQueue.length) {
+    renderQuizQuestion();
+  } else {
+    finishStage();
+  }
+}
+
+function finishStage() {
+  document.getElementById('quizModal').classList.add('hidden');
+  SoundFX.win();
+  const total = quizQueue.length;
+  const ratio = quizCorrectCount / total;
+  const earnedStars = ratio === 1 ? 3 : (ratio >= 0.6 ? 2 : (quizCorrectCount > 0 ? 1 : 0));
+
+  if (!isMistakePractice && earnedStars > 0) {
+    const prev = state.stars[selectedStage] || 0;
+    if (earnedStars > prev) state.stars[selectedStage] = earnedStars;
+    state.coins += 20;
+    saveState();
+  }
+
+  document.getElementById('clearEmoji').textContent = earnedStars === 3 ? '🏆' : (earnedStars >= 1 ? '🎉' : '💪');
+  document.getElementById('clearTitle').textContent = isMistakePractice ? '錯題重練完成！' : `第 ${selectedStage} 關挑戰結束！`;
+  document.getElementById('clearStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+  document.getElementById('clearStats').textContent = `本次答對 ${quizCorrectCount} / ${total} 題！累積總積分：${state.score} 分`;
+  document.getElementById('clearModal').classList.remove('hidden');
+}
+
+function closeClearModal() {
+  SoundFX.click();
+  document.getElementById('clearModal').classList.add('hidden');
+  if (!isMistakePractice && selectedStage < 10 && (state.stars[selectedStage] || 0) > 0) {
+    selectStage(selectedStage + 1, true);
+  }
+}
+
+function closeQuizModal() {
+  SoundFX.click();
+  document.getElementById('quizModal').classList.add('hidden');
+}
+
+function openModal(id) {
+  SoundFX.click();
+  if (id === 'questModal') renderQuests();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  SoundFX.click();
+  document.getElementById(id).classList.add('hidden');
+}
+
+function openMistakeModal() {
+  SoundFX.click();
+  const list = document.getElementById('mistakeList');
+  const retryBtn = document.getElementById('retryAllBtn');
+  if (state.mistakes.length === 0) {
+    retryBtn.classList.add('hidden');
+    list.innerHTML = '<div class="text-center py-10 text-slate-400 font-bold">目前沒有錯題紀錄，繼續保持滿分表現！🌟</div>';
+  } else {
+    retryBtn.classList.remove('hidden');
+    list.innerHTML = state.mistakes.map(gIdx => {
+      const q = QUESTIONS[gIdx];
+      return `
+        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
+          <div class="text-xs font-black text-rose-600 mb-1">第 ${q.stage} 關題目</div>
+          <div class="font-bold text-sm text-slate-800 mb-1">${q.q}</div>
+          <div class="text-xs font-black text-emerald-700">✔ 正確答案：${q.options[q.ans]}</div>
+          <div class="text-xs text-slate-600 mt-1">${q.explain}</div>
         </div>
+      `;
+    }).join('');
+  }
+  document.getElementById('mistakeModal').classList.remove('hidden');
+}
+
+function retryAllMistakes() {
+  SoundFX.click();
+  document.getElementById('mistakeModal').classList.add('hidden');
+  isMistakePractice = true;
+  quizQueue = fisherYatesShuffle(state.mistakes.map(idx => ({ ...QUESTIONS[idx], _globalIdx: idx })));
+  quizIdx = 0;
+  quizCorrectCount = 0;
+  combo = 0;
+  document.getElementById('quizModal').classList.remove('hidden');
+  renderQuizQuestion();
+}
+
+function openGachaModal() {
+  SoundFX.click();
+  renderBadges();
+  document.getElementById('gachaModal').classList.remove('hidden');
+}
+
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  grid.innerHTML = BADGES.map(b => {
+    const owned = state.badges.includes(b.icon);
+    const equipped = state.equippedBadge === b.icon;
+    return `
+      <button onclick="equipBadge('${b.icon}')" ${owned ? '' : 'disabled'}
+        class="p-2.5 rounded-2xl border-2 text-center transition ${equipped ? 'border-purple-500 bg-purple-100' : (owned ? 'border-slate-200 bg-white hover:bg-purple-50' : 'border-slate-100 bg-slate-100 opacity-45')}">
+        <div class="text-2xl">${owned ? b.icon : '❓'}</div>
+        <div class="text-[11px] font-black mt-1 truncate">${owned ? b.name : '未解鎖'}</div>
+      </button>
+    `;
+  }).join('');
+}
+
+function equipBadge(icon) {
+  if (!state.badges.includes(icon)) return;
+  SoundFX.click();
+  state.equippedBadge = icon;
+  saveState();
+  renderBadges();
+  document.getElementById('gachaMsg').textContent = `已裝備徽章：${icon}`;
+}
+
+function pullGacha() {
+  if (state.coins < 50) {
+    SoundFX.wrong();
+    document.getElementById('gachaMsg').textContent = '🪙 金幣不足 50 枚，快去闖關賺金幣吧！';
+    return;
+  }
+  SoundFX.win();
+  state.coins -= 50;
+  const pick = BADGES[Math.floor(Math.random() * BADGES.length)];
+  const isNew = !state.badges.includes(pick.icon);
+  if (isNew) state.badges.push(pick.icon);
+  state.equippedBadge = pick.icon;
+  saveState();
+  renderBadges();
+  document.getElementById('gachaMsg').textContent = isNew
+    ? `🎊 恭喜抽到全新徽章「${pick.icon} ${pick.name}」！`
+    : `✨ 抽到「${pick.icon} ${pick.name}」（已自動裝備）！`;
+}
+
+function renderQuests() {
+  const cleared = Object.keys(state.stars).length;
+  const quests = [
+    { title: '初試身手：完成任意 1 個關卡', done: cleared >= 1, reward: '+30 🪙' },
+    { title: '勤學小勇者：累積答題達 15 題', done: state.answeredCount >= 15, reward: '+50 🪙' },
+    { title: '半程征服者：通過第 5 關挑戰', done: (state.stars[5] || 0) >= 1, reward: '+80 🪙' },
+    { title: '終極守護者：擊敗第 10 關 BOSS', done: (state.stars[10] || 0) >= 1, reward: '小博士證書 🎓' }
+  ];
+  document.getElementById('questList').innerHTML = quests.map(q => `
+    <div class="flex items-center justify-between p-3 rounded-2xl border ${q.done ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
+      <div class="font-bold text-xs sm:text-sm ${q.done ? 'text-emerald-900' : 'text-slate-700'}">${q.done ? '✅' : '⬜'} ${q.title}</div>
+      <span class="text-xs font-black px-2 py-0.5 rounded-lg ${q.done ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-100 text-amber-800'}">${q.reward}</span>
     </div>
-
-    <!-- ==================== 📋 任務視窗 ==================== -->
-    <div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-emerald-300 flex flex-col max-h-[85dvh] overflow-hidden">
-            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📋</span>
-                    <h3 class="font-black text-lg">科學探索任務清單</h3>
-                </div>
-                <button onclick="closeModal('questModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div id="questList" class="p-4 overflow-y-auto space-y-3"></div>
-        </div>
-    </div>
-
-    <!-- ==================== 📕 錯題本視窗（含單題「重練這題」按鈕） ==================== -->
-    <div id="wrongBookModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-rose-200 flex flex-col max-h-[88dvh] overflow-hidden">
-            <div class="bg-rose-500 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📕</span>
-                    <h3 class="font-black text-lg">五年級自然錯題筆記本</h3>
-                </div>
-                <button onclick="closeModal('wrongBookModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div id="wrongBookList" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
-            <div class="p-3 bg-slate-50 border-t flex justify-between items-center gap-2">
-                <button id="retryAllWrongBtn" onclick="startWrongBookPractice()" class="hidden btn-3d bg-rose-500 hover:bg-rose-600 text-white text-xs font-black px-3.5 py-2 rounded-xl shadow-[0_3px_0_#9f1239]">
-                    🔁 全部重練
-                </button>
-                <span id="wrongEmptyHint" class="text-xs text-slate-500 font-bold">答錯題目會自動收錄，點擊「重練這題」立即複習！</span>
-                <button onclick="clearWrongBook()" class="text-xs font-bold text-rose-600 hover:underline px-2 py-1">清空紀錄</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 🔬 自然筆記（視覺化小抄）視窗 ==================== -->
-    <div id="cheatSheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-purple-300 flex flex-col max-h-[88dvh] overflow-hidden">
-            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">🔬</span>
-                    <h3 class="font-black text-lg">翰林五上自然・單元3＆4 精華筆記</h3>
-                </div>
-                <button onclick="closeModal('cheatSheetModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm">
-                
-                <!-- 單元 3：水溶液酸鹼性與導電性總表 -->
-                <div class="bg-purple-50 p-3.5 rounded-2xl border border-purple-200">
-                    <div class="font-black text-purple-900 mb-2">🧪 單元 3：水溶液的酸鹼性與導電性一覽表</div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden">
-                            <thead>
-                                <tr class="bg-purple-200 text-purple-950">
-                                    <th class="p-2 text-left border border-purple-300">性質分類</th>
-                                    <th class="p-2 text-left border border-purple-300">石蕊試紙</th>
-                                    <th class="p-2 text-left border border-purple-300">紫高麗菜汁</th>
-                                    <th class="p-2 text-left border border-purple-300">常見水溶液與導電性</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-slate-700">
-                                <tr>
-                                    <td class="p-2 font-black border border-purple-200 text-rose-600">酸性水溶液</td>
-                                    <td class="p-2 border border-purple-200">藍色變<b>紅色</b><br>（紅色不變）</td>
-                                    <td class="p-2 border border-purple-200">偏<b>紅色／粉紅</b></td>
-                                    <td class="p-2 border border-purple-200">檸檬汁、食用醋、汽水（多數<b>可導電</b>）</td>
-                                </tr>
-                                <tr>
-                                    <td class="p-2 font-black border border-purple-200 text-slate-700">中性水溶液</td>
-                                    <td class="p-2 border border-purple-200">紅、藍試紙<br><b>皆不變色</b></td>
-                                    <td class="p-2 border border-purple-200">維持<b>紫色</b></td>
-                                    <td class="p-2 border border-purple-200">食鹽水（<b>可導電</b>）、砂糖水、純水（<b>不易導電</b>）</td>
-                                </tr>
-                                <tr>
-                                    <td class="p-2 font-black border border-purple-200 text-blue-600">鹼性水溶液</td>
-                                    <td class="p-2 border border-purple-200">紅色變<b>藍色</b><br>（藍色不變）</td>
-                                    <td class="p-2 border border-purple-200">偏<b>藍綠色／黃綠</b></td>
-                                    <td class="p-2 border border-purple-200">小蘇打水、肥皂水、石灰水（多數<b>可導電</b>）</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="mt-2 text-xs text-purple-800 font-bold">
-                        💡 <b>記憶口訣</b>：「酸紅鹼藍中性不變」；「糖水純水不亮燈，鹽水酸鹼會導電」！
-                    </div>
-                </div>
-
-                <!-- 單元 4：力與運動重點 -->
-                <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
-                    <div class="font-black text-emerald-900 mb-2">🧲 單元 4：力的測量、平衡與摩擦力重點</div>
-                    <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1.5">
-                        <li><b>地球引力（重力）</b>：地球吸引物體的力，方向永遠<b>垂直向下（指向地心）</b>；物體所受地球引力的大小就是「重量」。</li>
-                        <li><b>力的三要素</b>：<b>力的大小</b>、<b>力的方向</b>、<b>力的作用點</b>。</li>
-                        <li><b>彈簧秤與虎克定律</b>：使用前要先「歸零」；在<b>彈性限度內</b>，掛的砝碼越重，彈簧伸長量越長，且成規律比例（例如掛 1 個伸長 2 cm，掛 3 個伸長 6 cm）。</li>
-                        <li><b>兩力平衡</b>：當作用在同一物體上的兩個力<b>大小相等、方向相反、在同一直線上</b>時，物體會保持靜止不動（如拔河僵持不下）。</li>
-                        <li><b>摩擦力</b>：阻礙物體運動的力，方向與運動方向相反。接觸面<b>越粗糙</b>摩擦力越大，<b>與接觸面積大小無關</b>！</li>
-                        <li><b>快慢比較</b>：<b>固定距離</b>比時間（時間越短越快）；<b>固定時間</b>比距離（距離越遠越快）。</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 🥚 科學扭蛋機視窗（12款徽章） ==================== -->
-    <div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[90dvh] overflow-hidden">
-            <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">🥚</span>
-                    <h3 class="font-black text-lg">五年級科學徽章扭蛋機</h3>
-                </div>
-                <button onclick="closeModal('gachaModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-
-            <div class="p-5 overflow-y-auto flex-1 flex flex-col items-center text-center">
-                <div class="text-xs font-bold text-slate-500 mb-3">
-                    目前擁有科學金幣：<span id="gachaCoinDisplay" class="text-amber-600 font-black text-base">0</span> 枚（每次抽獎需 50 金幣）
-                </div>
-
-                <!-- 扭蛋機圖示 -->
-                <div id="gachaMachine" class="w-28 h-28 rounded-full bg-gradient-to-b from-purple-100 to-amber-100 border-4 border-amber-400 flex items-center justify-center text-5xl shadow-inner mb-3">
-                    🎁
-                </div>
-
-                <div id="gachaResultText" class="min-h-[44px] flex items-center justify-center text-sm font-black text-purple-800 bg-purple-50 px-4 py-2 rounded-xl w-full mb-3 border border-purple-200">
-                    轉動扭蛋，收集 12 款酸鹼與力學科學實驗徽章！
-                </div>
-
-                <button id="spinGachaBtn" onclick="spinGacha()" class="btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#c2410c] text-base mb-4">
-                    🎲 花費 50 金幣抽科學扭蛋！
-                </button>
-
-                <!-- 12 款徽章圖鑑牆 -->
-                <div class="w-full text-left">
-                    <div class="text-xs font-black text-slate-600 mb-2 flex justify-between">
-                        <span>科學徽章圖鑑（點擊可裝備在頭像旁）</span>
-                        <span id="badgeCollectionCount">0/12</span>
-                    </div>
-                    <div id="badgeGrid" class="grid grid-cols-4 gap-2"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 🏆 榮譽榜與成就證書視窗 ==================== -->
-    <div id="rankModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-emerald-300 p-5 text-center max-h-[90dvh] overflow-y-auto">
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="font-black text-lg text-slate-800">🏆 小自然探險家榮譽榜</h3>
-                <button onclick="closeModal('rankModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-            </div>
-
-            <!-- 切換探險家頭像造型 -->
-            <div class="text-xs font-bold text-slate-500 mb-2">點擊切換你的科學家造型</div>
-            <div class="flex justify-center gap-3 mb-4">
-                <button onclick="setPlayerAvatar('🧪')" class="w-12 h-12 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-2xl border-2 border-emerald-300">🧪</button>
-                <button onclick="setPlayerAvatar('🧑‍🔬')" class="w-12 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 text-2xl border-2 border-sky-300">🧑‍🔬</button>
-                <button onclick="setPlayerAvatar('👩‍🔬')" class="w-12 h-12 rounded-2xl bg-purple-100 hover:bg-purple-200 text-2xl border-2 border-purple-300">👩‍🔬</button>
-                <button onclick="setPlayerAvatar('🦊')" class="w-12 h-12 rounded-2xl bg-amber-100 hover:bg-amber-200 text-2xl border-2 border-amber-300">🦊</button>
-            </div>
-
-            <!-- 成績統計卡 -->
-            <div class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-200 space-y-2 text-sm mb-4">
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">目前榮譽稱號</span>
-                    <span id="rankTitleDisplay" class="font-black text-emerald-800">Lv.1 叢林見習生</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">累積總積分</span>
-                    <span id="rankScoreDisplay" class="font-black text-slate-800">0 分</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">星星收集進度</span>
-                    <span id="rankStarsDisplay" class="font-black text-amber-500">0 / 30 顆 ⭐</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-bold">已探索關卡數</span>
-                    <span id="rankClearedDisplay" class="font-black text-emerald-600">0 / 10 關</span>
-                </div>
-            </div>
-
-            <!-- 成就證書展示區 -->
-            <div id="rankDiplomaBox" class="mb-4 p-3 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 text-xs">
-                <div class="font-black text-amber-800 mb-1">📜 畢業證書狀態</div>
-                <div id="rankDiplomaStatus" class="text-slate-600 font-bold">尚未取得證書（通關第 10 關擊敗守護巨獸即可獲得「五年級自然小博士」證書！）</div>
-            </div>
-
-            <!-- 稱號進階表 -->
-            <div class="text-left bg-slate-50 p-3 rounded-2xl border border-slate-200 mb-4 text-xs space-y-1">
-                <div class="font-black text-slate-700 mb-1">🎖️ 稱號晉升階梯：</div>
-                <div class="flex justify-between text-slate-600"><span>Lv.1 叢林見習生</span><span>0 分</span></div>
-                <div class="flex justify-between text-slate-600"><span>Lv.2 酸鹼魔法學徒</span><span>250 分</span></div>
-                <div class="flex justify-between text-slate-600"><span>Lv.3 力學實驗大師</span><span>700 分</span></div>
-                <div class="flex justify-between text-emerald-700 font-bold"><span>Lv.4 叢林自然大博士</span><span>1300 分</span></div>
-            </div>
-
-            <!-- 重置進度安全區 -->
-            <div class="pt-2 border-t border-slate-100 flex flex-col items-center gap-2">
-                <button id="showResetBtn" onclick="document.getElementById('resetRealBtn').classList.remove('hidden'); this.classList.add('hidden');" class="text-xs text-slate-400 hover:text-rose-500 font-bold underline">
-                    重置所有冒險進度
-                </button>
-                <button id="resetRealBtn" onclick="resetAllProgress()" class="hidden bg-rose-500 text-white text-xs font-black px-4 py-2 rounded-xl">
-                    ⚠️ 確定要清空所有積分與關卡紀錄嗎？（點此確認）
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 頂部通知橫幅 Toast (不遮擋遊戲畫面) -->
-    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-300">
-        提示訊息
-    </div>
-
-    <script>
-        // ==========================================
-        // 1. Web Audio API 音效合成器 + 可開關背景音樂
-        // ==========================================
-        const SoundFX = {
-            ctx: null,
-            muted: false,
-            bgmTimer: null,
-            bgmStep: 0,
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            },
-            playTone(freq, type, duration, delay = 0, vol = 0.14) {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(this.ctx.currentTime + delay);
-                osc.stop(this.ctx.currentTime + delay + duration);
-            },
-            click() {
-                this.startBgmIfNeeded();
-                this.playTone(680, 'sine', 0.08, 0, 0.11);
-            },
-            correct() {
-                this.playTone(523.25, 'triangle', 0.12, 0, 0.18);    // C5
-                this.playTone(659.25, 'triangle', 0.12, 0.09, 0.18); // E5
-                this.playTone(783.99, 'triangle', 0.22, 0.18, 0.2);  // G5
-            },
-            wrong() {
-                this.playTone(250, 'sawtooth', 0.16, 0, 0.12);
-                this.playTone(190, 'sawtooth', 0.24, 0.14, 0.12);
-            },
-            victory() {
-                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-                const times = [0, 0.11, 0.22, 0.34, 0.5, 0.64];
-                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, times[i], 0.2));
-            },
-            gacha() {
-                for (let i = 0; i < 6; i++) {
-                    this.playTone(440 + i * 85, 'sine', 0.08, i * 0.08, 0.14);
-                }
-            },
-            startBgmIfNeeded() {
-                if (this.muted || this.bgmTimer) return;
-                const melody = [523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25];
-                this.bgmTimer = setInterval(() => {
-                    if (this.muted) return;
-                    const freq = melody[this.bgmStep % melody.length];
-                    this.playTone(freq, 'sine', 0.28, 0, 0.025);
-                    this.bgmStep++;
-                }, 650);
-            },
-            stopBgm() {
-                if (this.bgmTimer) {
-                    clearInterval(this.bgmTimer);
-                    this.bgmTimer = null;
-                }
-            }
-        };
-
-        function toggleSound() {
-            SoundFX.muted = !SoundFX.muted;
-            document.getElementById('soundToggleBtn').textContent = SoundFX.muted ? '🔇' : '🔊';
-            if (SoundFX.muted) {
-                SoundFX.stopBgm();
-            } else {
-                SoundFX.click();
-                showToast('🎵 已開啟音效與背景音樂');
-            }
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toastMsg');
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
-        }
-
-        // ==========================================
-        // 2. 翰林版國小五年級上學期自然科學（單元3、4）10關共50題完整題庫
-        // ==========================================
-        const STAGES = [
-            {
-                id: 1,
-                title: "水溶液與溶解奧秘",
-                unit: "單元 3-1｜溶解現象、飽和溶液、溫度與水量影響、過濾與結晶",
-                difficulty: "★☆☆☆☆ 入門實驗",
-                icon: "🧂",
-                color: "from-emerald-500 to-teal-600",
-                x: 18.75, y: 63.0,
-                questions: [
-                    {
-                        topic: "認識溶質、溶劑與溶液",
-                        text: "小華把一平匙「砂糖」放進一杯「清水」中攪拌，砂糖均勻分散在水中形成透明清澈的糖水。在科學上，被溶解的「砂糖」與用來溶解的「清水」分別稱為什麼？",
-                        options: ["砂糖是溶質，清水是溶劑", "砂糖是溶劑，清水是溶質", "兩者都是沉澱物", "砂糖變成水蒸氣消失了"],
-                        answer: 0,
-                        hint: "被溶解的固體物質叫做「溶質」，負責溶解別人的液體（通常是水）叫做「溶劑」！",
-                        explanation: "在糖水溶液中，被溶解的砂糖稱為「溶質」，水稱為「溶劑」，兩者均勻混合後稱為「水溶液」。"
-                    },
-                    {
-                        topic: "判斷物質是否溶解於水",
-                        text: "下列四種廚房常見粉末各取一平匙，分別加入 100 毫升的水中充分攪拌並靜置 3 分鐘後，哪一杯會出現明顯混濁且杯底有沉澱物（沒有溶解）？",
-                        options: ["地瓜粉（太白粉）", "食鹽", "白砂糖", "小蘇打粉"],
-                        answer: 0,
-                        hint: "食鹽、砂糖和小蘇打粉都能均勻溶於水形成清澈溶液，只有澱粉類粉末會沉澱在杯底喔！",
-                        explanation: "地瓜粉（澱粉）不溶於水，靜置後會沉澱在杯底；食鹽、砂糖與小蘇打粉則能溶解於水。"
-                    },
-                    {
-                        topic: "飽和溶液與溶解量的限制",
-                        text: "在 25℃ 的 50 毫升水中不斷加入食鹽並攪拌，當加到第 5 平匙時，杯底開始出現無法再溶解的食鹽顆粒。這代表此時的水溶液已經達到什麼狀態？",
-                        options: ["飽和狀態（定溫定水量下溶解已達上限）", "蒸發狀態", "酸鹼中和狀態", "過濾完成狀態"],
-                        answer: 0,
-                        hint: "就像肚子吃飽再也吃不下一樣，一定量的水能溶解的食鹽數量是有上限的！",
-                        explanation: "在一定溫度與水量下，水無法再繼續溶解更多溶質的狀態稱為「飽和」，此時的溶液稱為飽和水溶液。"
-                    },
-                    {
-                        topic: "水溫對不同物質溶解量的影響",
-                        text: "如果我們把 50 毫升的冷水加熱變成 70℃ 的熱水，再測量食鹽與砂糖的最大溶解量，會發現哪一種物質在熱水中的溶解量「明顯大幅增加」？",
-                        options: ["砂糖（溫度越高，砂糖的溶解量大幅增加）", "兩種物質在熱水中完全不能溶解", "熱水會讓砂糖立刻變成石頭", "水量會自己變多 10 倍"],
-                        answer: 0,
-                        hint: "泡熱紅茶時可以融化非常多砂糖，但冷飲杯底常會沉澱一大堆糖喔！",
-                        explanation: "提高水溫可以明顯增加「砂糖」的溶解量（食鹽受溫度影響較小，增加幅度有限）。"
-                    },
-                    {
-                        topic: "分離混有泥沙的食鹽水",
-                        text: "探險隊在叢林裡不小心把「泥沙」掉進了「食鹽水」裡，想要把泥沙去除並重新得到純淨的食鹽顆粒，正確的實驗步驟順序是什麼？",
-                        options: ["先用「濾紙過濾」去除泥沙 ➔ 再用「加熱蒸發水分」使食鹽結晶析出", "直接用磁鐵把食鹽吸出來", "放進冰箱冷凍庫結冰就能分開", "用濾紙過濾就能把溶解的食鹽攔截下來"],
-                        answer: 0,
-                        hint: "溶解的食鹽粒子非常小會穿過濾紙，只有顆粒大的泥沙會留在濾紙上；接著再把水燒乾就能拿回食鹽囉！",
-                        explanation: "過濾只能分離「不溶於水」的泥沙；已溶解的食鹽必須透過「加熱蒸發水分（結晶）」才能重新取得。"
-                    }
-                ]
-            },
-            {
-                id: 2,
-                title: "酸鹼變色魔法師",
-                unit: "單元 3-2｜藍色與紅色石蕊試紙變色規則、常見水溶液酸鹼性",
-                difficulty: "★★☆☆☆ 基礎實驗",
-                icon: "🧪",
-                color: "from-rose-500 to-blue-600",
-                x: 31.25, y: 63.0,
-                questions: [
-                    {
-                        topic: "石蕊試紙變色判讀",
-                        text: "觀察下方的實驗圖，小美將「藍色石蕊試紙」與「紅色石蕊試紙」分別沾取同一杯未知水溶液，結果「藍色試紙變成紅色，紅色試紙維持紅色」。請問這杯水溶液屬於什麼性質？",
-                        svg: `<svg width="220" height="120" viewBox="0 0 220 120">
-                                <rect x="65" y="45" width="90" height="62" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
-                                <rect x="68" y="68" width="84" height="36" fill="#fde047" opacity="0.75"/>
-                                <!-- 藍試紙變紅 -->
-                                <rect x="85" y="16" width="14" height="44" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1"/>
-                                <rect x="85" y="60" width="14" height="24" fill="#ef4444"/>
-                                <text x="20" y="34" fill="#1d4ed8" font-size="11" font-weight="bold">藍試紙➔變紅</text>
-                                <!-- 紅試紙不變 -->
-                                <rect x="122" y="16" width="14" height="68" fill="#ef4444" stroke="#b91c1c" stroke-width="1"/>
-                                <text x="142" y="34" fill="#b91c1c" font-size="11" font-weight="bold">紅試紙➔不變</text>
-                              </svg>`,
-                        options: ["酸性水溶液（如檸檬汁、食用醋）", "鹼性水溶液（如肥皂水、小蘇打水）", "中性水溶液（如食鹽水、砂糖水）", "無法判斷性質"],
-                        answer: 0,
-                        hint: "口訣記起來：「酸紅、鹼藍、中性不變」！最後都呈現紅色就是酸性喔！",
-                        explanation: "酸性水溶液會使藍色石蕊試紙變成紅色，紅色石蕊試紙則維持不變。"
-                    },
-                    {
-                        topic: "鹼性水溶液的石蕊試紙反應",
-                        text: "將「紅色石蕊試紙」與「藍色石蕊試紙」同時沾取「小蘇打水」或「肥皂水」，試紙的顏色會發生什麼變化？",
-                        options: ["紅色石蕊試紙變成藍色，藍色石蕊試紙不變色", "藍色石蕊試紙變成紅色，紅色石蕊試紙不變色", "兩張試紙都變成綠色", "兩張試紙完全不變色"],
-                        answer: 0,
-                        hint: "小蘇打水與肥皂水摸起來滑滑的，屬於「鹼性」水溶液，「鹼藍」代表最後會變藍色！",
-                        explanation: "小蘇打水與肥皂水為鹼性水溶液，能使紅色石蕊試紙變成藍色，藍色石蕊試紙維持不變。"
-                    },
-                    {
-                        topic: "中性水溶液的判斷",
-                        text: "阿哲用紅色與藍色石蕊試紙檢驗「食鹽水」與「純水」，發現兩張試紙都沒有變色。下列哪一杯水溶液跟食鹽水一樣屬於「中性」？",
-                        options: ["砂糖水", "檸檬汁", "碳酸汽水", "石灰水"],
-                        answer: 0,
-                        hint: "檸檬汁和汽水喝起來酸酸的是酸性，石灰水是鹼性，只有甜滋滋的砂糖水是中性！",
-                        explanation: "砂糖水、食鹽水與純水皆屬於中性水溶液，不會使紅色或藍色石蕊試紙變色。"
-                    },
-                    {
-                        topic: "汽水與食醋的酸鹼性",
-                        text: "喝起來氣泡滿滿的「雪碧汽水」與廚房調味料「白醋」，用藍色石蕊試紙檢驗時都會變成紅色，這是因為它們都含有哪一種性質？",
-                        options: ["酸性（汽水溶有二氧化碳形成碳酸，白醋含有乙酸）", "鹼性", "中性", "磁性"],
-                        answer: 0,
-                        hint: "汽水把二氧化碳氣體打入水中，會形成弱酸性的「碳酸」喔！",
-                        explanation: "汽水（碳酸）與白醋（乙酸）都是酸性水溶液，能使藍色石蕊試紙變紅。"
-                    },
-                    {
-                        topic: "石蕊試紙使用的正確操作",
-                        text: "使用石蕊試紙檢驗多種水溶液時，為了避免試紙受到汙染而影響實驗準確度，下列哪一種操作方式最正確？",
-                        options: ["用乾淨的玻璃棒沾取少量水溶液，滴在乾燥的石蕊試紙上觀察", "直接用手抓著試紙整張泡進整瓶飲料裡", "用同一張沾過檸檬汁的試紙再去沾肥皂水", "用舌頭舔過試紙再放進水裡"],
-                        answer: 0,
-                        hint: "手指上的汗水也有酸鹼性，而且每種溶液都要用乾淨的玻璃棒與新的試紙分開測試！",
-                        explanation: "使用乾淨玻璃棒沾取液體滴在試紙上，且每次測試後清洗擦乾玻璃棒，才能避免交叉汙染。"
-                    }
-                ]
-            },
-            {
-                id: 3,
-                title: "紫高麗菜汁與酸鹼中和",
-                unit: "單元 3-2｜天然酸鹼指示劑變色、生活酸鹼應用與酸鹼中和安全",
-                difficulty: "★★☆☆☆ 進階實驗",
-                icon: "🥬",
-                color: "from-purple-500 to-fuchsia-600",
-                x: 43.1, y: 55.0,
-                questions: [
-                    {
-                        topic: "天然酸鹼指示劑：紫高麗菜汁",
-                        text: "紫高麗菜葉片含有花青素，熬煮出的紫高麗菜汁是天然的酸鹼指示劑。當把紫高麗菜汁滴入「檸檬汁（酸性）」與「小蘇打水（鹼性）」中，各會呈現什麼顏色？",
-                        options: ["檸檬汁中偏「紅色（粉紅）」；小蘇打水中偏「藍綠色（或黃綠色）」", "檸檬汁中偏「藍色」；小蘇打水中偏「紅色」", "兩杯都變成透明無色", "兩杯都維持深黑色"],
-                        answer: 0,
-                        hint: "紫高麗菜汁遇到「酸」變紅、遇到「中性」維持紫色、遇到「鹼」變藍綠！",
-                        explanation: "紫高麗菜汁在酸性中呈紅（粉紅）色，中性呈紫色，弱鹼性呈藍綠色，強鹼性則偏黃綠色。"
-                    },
-                    {
-                        topic: "其他天然植物酸鹼指示劑",
-                        text: "除了紫高麗菜汁之外，生活中還有許多花朵與蔬果的汁液遇到酸鹼也會變色，下列哪一種「不是」常見的天然酸鹼指示劑？",
-                        options: ["透明無色的純礦泉水", "蝶豆花茶汁", "紅鳳菜汁", "黑豆皮浸泡汁"],
-                        answer: 0,
-                        hint: "含有花青素等天然色素的深紫色或紅色植物汁液才能當指示劑喔！",
-                        explanation: "蝶豆花、紅鳳菜、黑豆皮與葡萄皮皆含有天然花青素，遇酸鹼會變色；純水不含色素無法當指示劑。"
-                    },
-                    {
-                        topic: "酸鹼中和的原理與生活應用",
-                        text: "當「酸性水溶液」與「鹼性水溶液」以適當比例混合時，兩者的酸鹼性會互相抵消，逐漸趨近中性，這個現象稱為什麼？",
-                        options: ["酸鹼中和（例如胃酸過多時服用弱鹼性胃藥緩解）", "飽和結晶", "光的折射", "磁極相斥"],
-                        answer: 0,
-                        hint: "農夫在酸性土壤灑草木灰（鹼性）改良土質、胃酸過多吃胃藥，都是利用這個原理！",
-                        explanation: "酸與鹼混合互相抵消性質的反應稱為「酸鹼中和」，廣泛應用於醫療、農業與廢水處理。"
-                    },
-                    {
-                        topic: "清潔劑混用的安全警訊",
-                        text: "媽媽打掃浴室時，拿了一瓶強酸性的「鹽酸馬桶清潔劑」，又想加入強鹼性的「漂白水」一起刷洗。為什麼這樣做非常危險？",
-                        options: ["不同性質的化學清潔劑混合可能產生劇毒氣體（如氯氣）並噴濺灼傷皮膚", "混合後會變成好喝的汽水", "會讓地板變得太滑無法走路", "清潔劑會立刻變成純水"],
-                        answer: 0,
-                        hint: "清潔劑千萬不可以隨便混用！強酸與漂白水混合會產生刺鼻有毒氣體危害生命！",
-                        explanation: "居家清潔劑不可任意混合使用，尤其是酸性清潔劑與含氯漂白水混合會釋出有毒氯氣，造成嚴重中毒危險。"
-                    },
-                    {
-                        topic: "實驗室酸鹼溶液安全處理",
-                        text: "進行酸鹼實驗時，如果不小心將酸性或鹼性水溶液濺到皮膚或眼睛上，第一時間最正確的緊急處理步驟是什麼？",
-                        options: ["立刻用大量流動的清水沖洗至少 15 分鐘，並立即報告老師就醫", "趕快拿另一瓶強鹼或強酸倒在皮膚上中和", "用手帕擦一擦繼續做實驗", "閉上眼睛忍耐到下課"],
-                        answer: 0,
-                        hint: "千萬不可直接用強酸強鹼倒在皮膚上中和（會放熱燙傷）！大量清水沖洗稀釋才是唯一正解！",
-                        explanation: "化學藥品濺到皮膚或眼睛，必須第一時間以大量流動清水持續沖洗稀釋並通知師長送醫。"
-                    }
-                ]
-            },
-            {
-                id: 4,
-                title: "水溶液的導電小達人",
-                unit: "單元 3-3｜LED燈泡與蜂鳴器通路實驗、可導電與不易導電水溶液、用電安全",
-                difficulty: "★★★☆☆ 電路實驗",
-                icon: "💡",
-                color: "from-amber-400 to-orange-600",
-                x: 34.4, y: 43.0,
-                questions: [
-                    {
-                        topic: "檢驗水溶液導電性的實驗裝置",
-                        text: "觀察下方的「水溶液導電性檢測器」電路圖，當兩根碳棒同時放進「食鹽水」中時，LED 燈泡發亮且蜂鳴器發出聲音，這代表什麼？",
-                        svg: `<svg width="220" height="120" viewBox="0 0 220 120">
-                                <!-- 電池與LED燈泡 -->
-                                <rect x="30" y="18" width="44" height="22" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
-                                <text x="38" y="33" fill="#fff" font-size="11" font-weight="bold">電池組</text>
-                                <circle cx="145" cy="28" r="14" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
-                                <text x="132" y="32" fill="#854d0e" font-size="10" font-weight="bold">LED亮</text>
-                                <!-- 電線連接 -->
-                                <polyline points="74,28 131,28" fill="none" stroke="#ef4444" stroke-width="2.5"/>
-                                <polyline points="159,28 180,28 180,55 130,55 130,85" fill="none" stroke="#334155" stroke-width="2.5"/>
-                                <polyline points="30,28 18,28 18,55 90,55 90,85" fill="none" stroke="#334155" stroke-width="2.5"/>
-                                <!-- 燒杯與水溶液 -->
-                                <rect x="65" y="62" width="90" height="48" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
-                                <rect x="67" y="74" width="86" height="34" fill="#38bdf8" opacity="0.7"/>
-                                <text x="86" y="98" fill="#0c4a6e" font-size="11" font-weight="bold">食鹽水</text>
-                              </svg>`,
-                        options: ["食鹽水能夠導電，讓整個電路形成「通路」", "食鹽水把電線剪斷了", "電池沒有電了", "LED 燈泡壞掉了"],
-                        answer: 0,
-                        hint: "原本兩根碳棒在空氣中分開是「斷路」，放進食鹽水後燈泡亮了，代表食鹽水幫忙把電流接通囉！",
-                        explanation: "食鹽水能導電，使原本斷開的電路連接成完整的「通路」，因此 LED 燈泡發亮。"
-                    },
-                    {
-                        topic: "區分「可導電」與「不易導電」水溶液",
-                        text: "使用相同的導電性檢測器分別測試以下四杯水溶液，哪一杯會讓 LED 燈泡「完全不會亮」（最不易導電）？",
-                        options: ["砂糖水（或純水）", "食鹽水", "小蘇打水", "檸檬汁"],
-                        answer: 0,
-                        hint: "記住特例：酸性和鹼性水溶液大多能導電，中性的食鹽水也能導電，但「砂糖水」和「純水」不易導電！",
-                        explanation: "砂糖水與純水（蒸餾水）在水中不會解離出帶電粒子，因此最不易導電，LED 燈泡不會亮。"
-                    },
-                    {
-                        topic: "為什麼檢驗時要用發光二極體（LED）",
-                        text: "在檢驗水溶液導電性時，實驗課本通常建議使用「發光二極體（LED）」或蜂鳴器，而不使用傳統大燈泡，最主要的原因是什麼？",
-                        options: ["水溶液的導電能力比金屬電線弱，微弱電流就足以讓 LED 發亮", "傳統大燈泡遇到水會爆炸", "LED 燈泡不需要電池就會自己發亮", "LED 燈泡比較重可以壓住燒杯"],
-                        answer: 0,
-                        hint: "水溶液通過的電流很小，敏感的 LED 燈泡只要一點點微弱電流就能發光顯示！",
-                        explanation: "水溶液導電性不如銅線強，透過的電流較微弱，高靈敏度的 LED 與蜂鳴器能清楚顯示微弱電流。"
-                    },
-                    {
-                        topic: "日常用電安全守則",
-                        text: "剛洗完手還沒擦乾時，媽媽請你幫忙把電風扇的插頭拔掉。為什麼老師常提醒「絕對不能用潮濕的手觸摸插頭或電器開關」？",
-                        options: ["自來水與手上的汗水含有礦物質與鹽分能夠導電，容易發生觸電危險", "濕手會把塑膠插頭溶解掉", "濕手會讓電風扇轉得太快飛起來", "只是怕把牆壁弄髒而已"],
-                        answer: 0,
-                        hint: "自來水不是純水，加上皮膚上的汗水有鹽分，導電能力很好，非常容易觸電！",
-                        explanation: "自來水與汗水皆含有電解質能夠導電，濕手碰觸電器極易引起觸電意外，務必先將手擦乾。"
-                    },
-                    {
-                        topic: "檢測不同溶液前的清洗步驟",
-                        text: "小美剛用導電檢測器測完「食鹽水」（LED 大亮），接著馬上把未清洗的碳棒直接插進「純水」裡測試，結果 LED 竟然微亮了！這是什麼原因？",
-                        options: ["碳棒上還殘留著食鹽水，汙染了純水使它變得能導電", "純水自己變成了鹽巴", "LED 燈泡卡住了關不掉", "純水本來就跟食鹽水一樣導電"],
-                        answer: 0,
-                        hint: "每次換測另一杯水溶液前，一定要用純水沖洗碳棒並擦乾喔！",
-                        explanation: "殘留在碳棒上的食鹽水混入純水中會使溶液變得可導電，因此每次測量前都必須洗淨並擦乾電極。"
-                    }
-                ]
-            },
-            {
-                id: 5,
-                title: "Unit 3 神奇水溶液總挑戰",
-                unit: "單元 3 綜合應用｜未知透明水溶液邏輯推理與實驗驗證",
-                difficulty: "★★★☆☆ 推理挑戰",
-                icon: "🕵️",
-                color: "from-indigo-500 to-purple-600",
-                x: 46.25, y: 37.0,
-                questions: [
-                    {
-                        topic: "未知水溶液推理（一）",
-                        text: "實驗桌上有三杯外觀都是透明無色的液體：「白醋、小蘇打水、砂糖水」。小宇滴入紫高麗菜汁後，甲杯變成「粉紅色」、乙杯變成「藍綠色」、丙杯維持「紫色」。請問乙杯是哪一杯？",
-                        options: ["小蘇打水（鹼性，使紫高麗菜汁呈藍綠色）", "白醋（酸性）", "砂糖水（中性）", "無法分辨"],
-                        answer: 0,
-                        hint: "紫高麗菜汁：酸紅（甲白醋）、中紫（丙砂糖水）、鹼藍綠（乙小蘇打水）！",
-                        explanation: "紫高麗菜汁遇鹼呈藍綠色，小蘇打水為鹼性，故乙杯是小蘇打水。"
-                    },
-                    {
-                        topic: "未知水溶液推理（二）",
-                        text: "有兩杯都是「中性」的透明水溶液：「食鹽水」與「砂糖水」，用紅、藍石蕊試紙測試都不變色，且不可以用嘴巴品嘗。請問用什麼科學方法最能準確分辨出哪一杯是食鹽水？",
-                        options: ["用導電性檢測器測試：能讓 LED 燈泡發亮的是食鹽水，不亮的是砂糖水", "用磁鐵吸吸看", "聞聞看哪一杯比較香", "用放大鏡看顏色"],
-                        answer: 0,
-                        hint: "雖然兩杯都是中性，但一個會導電、一個不會導電！",
-                        explanation: "食鹽水可導電使 LED 發亮，砂糖水不易導電使 LED 不亮，利用導電性即可科學辨識。"
-                    },
-                    {
-                        topic: "生活中的酸鹼與氣體反應",
-                        text: "把敲碎的「雞蛋殼」（主要成分為碳酸鈣）放進裝有「食用醋」的杯子裡，會看到蛋殼表面冒出許多小氣泡。這是因為酸性水溶液與碳酸鈣反應產生了什麼氣體？",
-                        options: ["二氧化碳氣泡", "純氧氣泡", "水蒸氣", "氮氣"],
-                        answer: 0,
-                        hint: "大理石或蛋殼遇到酸性液體（如酸雨或食醋）都會冒泡產生二氧化碳並慢慢被腐蝕！",
-                        explanation: "酸性溶液與碳酸鈣（蛋殼、大理石、貝殼）反應會產生二氧化碳氣體。"
-                    },
-                    {
-                        topic: "環保天然清潔劑應用",
-                        text: "熱水瓶使用久了，內膽底部常會附著一層白色的水垢（碳酸鈣等鹼性物質）。爸爸把「檸檬酸」或「白醋」加入熱水瓶浸泡後，水垢就輕鬆清除了，這是利用什麼原理？",
-                        options: ["酸鹼中和與酸性溶解水垢的化學作用", "光的反射原理", "地球引力原理", "飽和結晶原理"],
-                        answer: 0,
-                        hint: "用酸性的檸檬酸去溶解鹼性的水垢，天然又環保！",
-                        explanation: "檸檬酸與白醋為酸性，能與鹼性水垢發生反應使其溶解脫落。"
-                    },
-                    {
-                        topic: "飽和食鹽水的結晶變化",
-                        text: "小晴配製了一杯 70℃ 的飽和砂糖水，然後把杯子放在陰涼處冷卻降溫到 20℃，結果發現杯底慢慢長出了晶瑩剔透的「冰糖結晶」。這是什麼原因？",
-                        options: ["溫度降低使水的溶解上限變小，多餘無法溶解的砂糖就結晶析出了", "空氣中的灰塵掉進去變成的", "砂糖水變成了食鹽水", "水溫變低讓砂糖變重"],
-                        answer: 0,
-                        hint: "熱水能溶解很多糖，變冷之後水裝不下這麼多糖，多出來的糖就會跑出來變成結晶！",
-                        explanation: "溫度下降會降低砂糖的溶解度，超過飽和上限的溶質便會重新結晶析出。"
-                    }
-                ]
-            },
-            {
-                id: 6,
-                title: "地球引力與物體重量",
-                unit: "單元 4-1｜地球引力方向、重量與質量概念、無重力太空差異",
-                difficulty: "★★★☆☆ 力學起步",
-                icon: "🌍",
-                color: "from-sky-500 to-indigo-600",
-                x: 58.75, y: 45.0,
-                questions: [
-                    {
-                        topic: "地球引力的方向",
-                        text: "成熟的蘋果從樹上掉落、跳起來的籃球最終會落回地面、瀑布的水由高處往低處流。這些現象都是因為受到「地球引力（重力）」的作用，請問地球引力的方向永遠指向哪裡？",
-                        options: ["垂直向下（指向地球中心）", "平行地面向東方", "垂直向上飛向天空", "隨著風向四處亂吹"],
-                        answer: 0,
-                        hint: "無論你站在台灣的操場，還是地球另一端的南極，地球引力都把所有物體拉向「地心」！",
-                        explanation: "地球對所有物體都有吸引力（地球引力），方向永遠「垂直向下（指向地心）」。"
-                    },
-                    {
-                        topic: "物體重量的科學意義",
-                        text: "我們平常站上體重計量出的「重量」，在自然科學上其實是在測量什麼力的大小？",
-                        options: ["地球引力吸引該物體的力的大小", "物體所佔空間的大小（體積）", "物體表面溫度的冷熱", "物體顏色深淺"],
-                        answer: 0,
-                        hint: "地球對物體的引力越大，物體量起來就越重！",
-                        explanation: "物體的「重量」就是物體受到地球引力（重力）作用的大小。"
-                    },
-                    {
-                        topic: "地球與月球上的重量差異",
-                        text: "月球對物體的引力大約只有地球的六分之一（1/6）。如果一位太空人在地球上的體重是 60 公斤重，當他穿著太空衣登上月球時，他在月球上量出的重量大約是多少？",
-                        options: ["約 10 公斤重（因為月球引力較小，所以能輕鬆跳得很高）", "依然是 60 公斤重", "變成 360 公斤重", "完全變成 0 公斤重"],
-                        answer: 0,
-                        hint: "60 公斤重 ÷ 6 ＝ 10 公斤重！但太空人本身的物質含量（質量）並沒有變少喔！",
-                        explanation: "月球引力約為地球的 1/6，因此 60 公斤重的物體在月球上重量約為 10 公斤重。"
-                    },
-                    {
-                        topic: "太空站裡的微重力現象",
-                        text: "在繞行地球的國際太空站裡，太空人與水滴都會漂浮在半空中（微重力狀態）。如果太空人在太空站裡使用傳統的「彈簧秤」掛上一顆蘋果，彈簧秤會發生什麼現象？",
-                        options: ["彈簧不會被往下拉長，指針停在 0 刻度", "彈簧會被拉斷", "彈簧會往上縮進去", "指針會瘋狂旋轉"],
-                        answer: 0,
-                        hint: "因為處於微重力漂浮狀態，蘋果不會往下拉扯彈簧秤！",
-                        explanation: "在微重力環境下物體處於失重漂浮狀態，無法向下拉動彈簧，因此傳統彈簧秤讀數為 0。"
-                    },
-                    {
-                        topic: "認識「非接觸力」：超距力",
-                        text: "不需要直接碰觸到物體就能發揮作用的力稱為「超距力（非接觸力）」。除了地球引力之外，下列哪一種力也屬於超距力？",
-                        options: ["磁鐵隔空吸引鐵釘的磁力（以及摩擦後的靜電力）", "用手用力推開木門的推力", "用腳踢足球的力", "用繩子拉動行李箱的拉力"],
-                        answer: 0,
-                        hint: "磁鐵不用碰到迴紋針就能隔空把它吸過來，跟地球引力一樣不需要接觸！",
-                        explanation: "地球引力、磁力與靜電力都不需要直接接觸物體就能產生作用，屬於超距力。"
-                    }
-                ]
-            },
-            {
-                id: 7,
-                title: "彈簧秤與力的測量",
-                unit: "單元 4-2｜虎克定律基礎（掛越重伸長越長且成比例）、歸零與讀取刻度",
-                difficulty: "★★★☆☆ 測量實作",
-                icon: "⚖️",
-                color: "from-amber-500 to-orange-600",
-                x: 53.1, y: 59.0,
-                questions: [
-                    {
-                        topic: "彈簧秤與虎克定律比例計算",
-                        text: "觀察下方的彈簧實驗圖，彈簧原本長度是 10 公分，掛上 1 個 20 公克的砝碼後，彈簧總長度變成 12 公分（伸長了 2 公分）。如果在彈性限度內改掛「3 個」相同的 20 公克砝碼，彈簧的「總長度」會變成多少公分？",
-                        svg: `<svg width="230" height="125" viewBox="0 0 230 125">
-                                <!-- 橫桿 -->
-                                <rect x="20" y="10" width="190" height="6" rx="2" fill="#475569"/>
-                                <!-- 0個砝碼 -->
-                                <line x1="50" y1="16" x2="50" y2="56" stroke="#64748b" stroke-width="3" stroke-dasharray="4,2"/>
-                                <text x="32" y="72" fill="#334155" font-size="10" font-weight="bold">原長10cm</text>
-                                <!-- 1個砝碼 -->
-                                <line x1="115" y1="16" x2="115" y2="66" stroke="#0284c7" stroke-width="3" stroke-dasharray="4,2"/>
-                                <rect x="105" y="66" width="20" height="14" rx="2" fill="#38bdf8"/>
-                                <text x="92" y="96" fill="#0369a1" font-size="10" font-weight="bold">1個➔總長12cm</text>
-                                <!-- 3個砝碼 -->
-                                <line x1="180" y1="16" x2="180" y2="86" stroke="#dc2626" stroke-width="3" stroke-dasharray="4,2"/>
-                                <rect x="170" y="86" width="20" height="24" rx="2" fill="#ef4444"/>
-                                <text x="155" y="120" fill="#b91c1c" font-size="10" font-weight="bold">3個➔總長？cm</text>
-                              </svg>`,
-                        options: ["16 公分（原長 10 cm ＋ 伸長 6 cm）", "6 公分（只算伸長量）", "36 公分（12 cm × 3）", "15 公分"],
-                        answer: 0,
-                        hint: "小心陷阱！1 個砝碼「伸長」2 公分，3 個砝碼就會「伸長」2 × 3 ＝ 6 公分，再加上原長 10 公分就是總長度囉！",
-                        explanation: "在彈性限度內，伸長量與重量成正比：1 個伸長 2 cm，3 個伸長 6 cm，加上原長 10 cm 共 16 公分。"
-                    },
-                    {
-                        topic: "使用彈簧秤的第一步：歸零",
-                        text: "在使用彈簧秤測量筆袋重量之前，小美發現還沒掛東西時，指針卻指在「5 公克重」的位置（沒有對準 0）。她應該先怎麼做？",
-                        options: ["調整彈簧秤頂端的「歸零調整鈕」，讓指針準確對準 0 刻度", "直接掛上筆袋測量，完全不用理會", "用力把彈簧往下拉扯到最底", "把彈簧秤倒過來拿"],
-                        answer: 0,
-                        hint: "就像使用體重計或電子秤前要先歸零一樣，這樣量出來的重量才不會多算喔！",
-                        explanation: "使用彈簧秤前必須先垂直握持並「歸零」，確保未受力時指針指向 0 刻度。"
-                    },
-                    {
-                        topic: "認識「彈性限度」",
-                        text: "如果在一根最大測量上限為 100 公克重的彈簧秤上，硬是掛上一個 500 公克重的大石頭，拿掉石頭後發現彈簧變長縮不回去了。這是因為超過了彈簧的什麼？",
-                        options: ["超過了彈簧的「彈性限度」，造成永久變形損壞", "彈簧變成了磁鐵", "彈簧進入了飽和狀態", "地球引力消失了"],
-                        answer: 0,
-                        hint: "每根彈簧都有承受力的極限，拉過頭就會像拉壞的橡皮筋一樣彈不回來！",
-                        explanation: "當外力超過物體的「彈性限度」時，物體會產生永久形變，無法恢復原狀，也不能再準確測量。"
-                    },
-                    {
-                        topic: "力的三要素",
-                        text: "推開教室的拉門時，手推在「遠離門軸的門把處」比推在「靠近門軸的地方」輕鬆很多；而且往內推或往外拉門移動的方向也不同。這說明力的作用效果與哪「力的三要素」有關？",
-                        options: ["力的大小、力的方向、力的作用點", "力的顏色、力的氣味、力的溫度", "物體的價格、品牌、製造日期", "水溫、水量、攪拌速度"],
-                        answer: 0,
-                        hint: "用力多大（大小）、往哪推（方向）、推在哪個位置（作用點），這三個要素決定了力的效果！",
-                        explanation: "「力的大小、力的方向、力的作用點」合稱為力的三要素，只要改變其中一項，力的效果就會改變。"
-                    },
-                    {
-                        topic: "如何用圖示畫出「力」",
-                        text: "在科學實驗紀錄上，我們常用「帶箭頭的線段」來表示一個力。請問線段的「長度」與「箭頭指向」分別代表什麼意義？",
-                        options: ["線段長度代表「力的大小」，箭頭指向代表「力的方向」", "線段長度代表「時間長短」，箭頭代表「温度高低」", "線段長度代表「物體顏色」，箭頭代表「重量單位」", "只是裝飾用的花邊，沒有任何意義"],
-                        answer: 0,
-                        hint: "力氣越大線段就畫得越長，往右推箭頭就指向右邊！",
-                        explanation: "力的圖示法以起點表示作用點、線段長短表示力的大小、箭頭方向表示力的方向。"
-                    }
-                ]
-            },
-            {
-                id: 8,
-                title: "力的平衡與運動狀態",
-                unit: "單元 4-2｜兩力平衡（大小相等、方向相反、同一直線）、力改變形狀與運動",
-                difficulty: "★★★★☆ 力學進階",
-                icon: "🪢",
-                color: "from-rose-500 to-amber-600",
-                x: 66.8, y: 64.0,
-                questions: [
-                    {
-                        topic: "拔河比賽與「兩力平衡」條件",
-                        text: "五年甲班與五年乙班進行拔河比賽，兩隊各自用 200 公斤重的力氣往相反方向拉扯，結果繩子中央的紅布條「靜止不動」。這是因為作用在繩子上的兩個力達成了什麼狀態？",
-                        options: ["兩力平衡（大小相等、方向相反、作用在同一直線上）", "兩隊完全沒有用力", "地球引力消失了", "繩子變成了橡皮筋"],
-                        answer: 0,
-                        hint: "向左拉 200、向右拉 200，力氣一樣大且方向相反，彼此互相抵消，物體就會保持靜止不動！",
-                        explanation: "當作用在同一物體上的兩個力「大小相等、方向相反、且在同一直線上」時，稱為「兩力平衡」，物體會保持靜止。"
-                    },
-                    {
-                        topic: "桌上靜止書本的受力分析",
-                        text: "一本科學百科全書平放在水平的書桌上靜止不動。請問這本書有沒有受到力的作用？",
-                        options: ["有！書本同時受到向下的「地球引力」與桌面向上「支撐力」，兩力平衡所以靜止", "完全沒有受到任何力的作用", "只受到向上的風力", "只受到磁力作用"],
-                        answer: 0,
-                        hint: "如果沒有桌面撐住，書本就會受地球引力掉下去；正因為桌面向上頂住的力量等於書本重量，兩力平衡才靜止！",
-                        explanation: "靜止在桌面上的物體受到向下的重力與向上的桌面支撐力，兩者大小相等、方向相反，達成兩力平衡。"
-                    },
-                    {
-                        topic: "力對物體產生的兩大效應",
-                        text: "當我們對一個物體施力時，可能產生「形狀改變」或「運動狀態改變」。下列哪一種現象主要屬於「運動狀態改變」？",
-                        options: ["守門員伸手接住飛過來的足球（球由快變靜止）", "用手把黏土捏成小恐龍", "用力把鋁罐踩扁", "雙手把海綿壓扁"],
-                        answer: 0,
-                        hint: "運動狀態改變包括：由靜止變運動、由運動變靜止、變快、變慢或改變前進方向！",
-                        explanation: "接住飛來的球使球的速度由快變慢至靜止，屬於運動狀態改變；捏黏土、踩扁鋁罐與壓海綿則主要是形狀改變。"
-                    },
-                    {
-                        topic: "打擊棒球與力的方向",
-                        text: "投手把棒球快速投向本壘，打擊手揮棒一擊，把球往外野方向高高打飛出去。這主要展現了力可以改變物體的什麼？",
-                        options: ["改變物體的「運動方向」與「運動快慢」", "把棒球溶解成液體", "改變棒球的酸鹼性", "讓棒球失去地球引力"],
-                        answer: 0,
-                        hint: "球原本往本壘飛，被打中後立刻轉向往外野飛去！",
-                        explanation: "球棒對球施加的外力，改變了棒球的運動方向與速度大小。"
-                    },
-                    {
-                        topic: "不平衡力的結果",
-                        text: "承第 1 題的拔河比賽，如果甲班突然增加力氣拉出 220 公斤重，而乙班維持 200 公斤重，繩子中央的紅布條會怎麼移動？",
-                        options: ["向甲班的方向加速移動（因為合力不為零，兩力不再平衡）", "向乙班的方向移動", "依然完全靜止不動", "垂直往天空飛起"],
-                        answer: 0,
-                        hint: "哪一邊力氣大，物體就會往力氣大的那一邊移動！",
-                        explanation: "當兩力大小不相等時，合力不為零，物體會朝著較大力量的方向加速運動。"
-                    }
-                ]
-            },
-            {
-                id: 9,
-                title: "摩擦力與快慢比較",
-                unit: "單元 4-3｜摩擦力與接觸面粗糙程度關係、增減摩擦力應用、速率比較",
-                difficulty: "★★★★☆ 運動科學",
-                icon: "👟",
-                color: "from-blue-600 to-indigo-700",
-                x: 78.1, y: 55.0,
-                questions: [
-                    {
-                        topic: "影響摩擦力大小的關鍵因素",
-                        text: "小華用彈簧秤水平拉動同一個木塊，分別在「光滑的玻璃桌面」、「木頭桌面」與「粗糙的砂紙表面」上移動，發現拉動所需的力氣：砂紙 ＞ 木頭 ＞ 玻璃。這證明摩擦力大小主要與什麼有關？",
-                        options: ["接觸面的「粗糙程度」（越粗糙，摩擦力越大）", "木塊的顏色", "拉動時的時間是早上還是下午", "木塊放在桌上的面積大小"],
-                        answer: 0,
-                        hint: "接觸面越凹凸不平（粗糙），互相卡住阻礙滑動的力量就越大！",
-                        explanation: "摩擦力大小與「接觸面的粗糙程度」及「物體重量（正向力）」有關，與接觸面積大小無關。"
-                    },
-                    {
-                        topic: "增加摩擦力的生活應用",
-                        text: "下雨天浴室地板容易濕滑跌倒，為了避免滑倒，我們常在浴室鋪設防滑墊，且運動鞋底與汽車輪胎都設計有凹凸刻紋。這些設計的目的是什麼？",
-                        options: ["增加接觸面粗糙程度以「增加摩擦力」，防止打滑", "減少摩擦力讓走路像溜冰一樣滑", "讓鞋子變得比較輕", "利用光的折射美化鞋底"],
-                        answer: 0,
-                        hint: "抓地力越好越不容易滑倒，這就是需要「增加摩擦力」的時候！",
-                        explanation: "鞋底刻紋、輪胎胎紋、防滑墊與體操選手手抹止滑粉，都是為了增加摩擦力以防滑。"
-                    },
-                    {
-                        topic: "減少摩擦力的生活應用",
-                        text: "腳踏車騎久了覺得鍊條卡卡的很難踩，爸爸在齒輪與鍊條上滴了幾滴「潤滑油」後，踩起來立刻變得順暢省力。潤滑油發揮了什麼作用？",
-                        options: ["在接觸面形成油膜，有效「減少摩擦力」", "增加齒輪之間的摩擦力", "把鐵鍊條溶解變細", "增加腳踏車的重量"],
-                        answer: 0,
-                        hint: "溜滑梯表面做得很光滑、行李箱裝輪子、機器加潤滑油，都是為了讓移動更順暢！",
-                        explanation: "加潤滑油、使用滾珠軸承（以滾動代替滑動）與流線型設計，都能有效減少摩擦力。"
-                    },
-                    {
-                        topic: "運動快慢比較：固定距離比時間",
-                        text: "校慶運動會 100 公尺決賽（距離固定都是 100 公尺），小宇跑了 15 秒、阿哲跑了 14 秒、小凱跑了 16 秒。請問誰跑得最快？",
-                        options: ["阿哲（跑相同距離，花費的時間越短代表越快）", "小凱（花費時間最多所以最快）", "小宇", "三個人跑得一樣快"],
-                        answer: 0,
-                        hint: "大家跑一樣遠的路程，越早衝過終點線（秒數越少）的人就是冠軍！",
-                        explanation: "在「固定距離」的條件下，所需時間越短，表示運動速度越快（14 秒 ＜ 15 秒 ＜ 16 秒）。"
-                    },
-                    {
-                        topic: "運動快慢比較：固定時間比距離",
-                        text: "在 1 分鐘（固定時間）的遙控車直線計時賽中，紅車跑了 120 公尺，藍車跑了 150 公尺，黃車跑了 135 公尺。請問哪一輛遙控車速度最快？",
-                        options: ["藍車（相同時間內，移動的距離越長代表越快）", "紅車", "黃車", "無法比較"],
-                        answer: 0,
-                        hint: "同樣給你 1 分鐘時間，跑得越遠的車子速度就越快喔！",
-                        explanation: "在「固定時間」的條件下，移動距離越遠，表示運動速度越快（150 公尺 ＞ 135 公尺 ＞ 120 公尺）。"
-                    }
-                ]
-            },
-            {
-                id: 10,
-                title: "🔥 叢林科學守護巨獸 BOSS 戰",
-                unit: "最終 BOSS 戰｜單元3「神奇的水溶液」＆單元4「力與運動」跨單元總決戰",
-                icon: "🦖",
-                color: "from-rose-600 to-purple-700",
-                isBoss: true,
-                x: 75.0, y: 39.0,
-                questions: [
-                    {
-                        topic: "BOSS 第一擊｜酸鹼指示劑與導電大考驗",
-                        text: "叢林科學守護巨獸噴出迷霧考驗！實驗桌上有一杯透明液體，經測試發現：①能使「紅色石蕊試紙變藍」、②滴入紫高麗菜汁呈「藍綠色」、③能讓導電檢測器的「LED 燈泡發亮」。這杯液體最可能是下列哪一種？",
-                        options: ["小蘇打水（鹼性且可導電）", "檸檬汁（酸性）", "砂糖水（中性且不易導電）", "純水（中性且不易導電）"],
-                        answer: 0,
-                        hint: "紅試紙變藍 ＋ 紫高麗菜變藍綠 ＝ 鹼性！四個選項裡只有一個是鹼性水溶液喔！",
-                        explanation: "小蘇打水為鹼性水溶液，能使紅色石蕊試紙變藍、紫高麗菜汁呈藍綠色，且具有導電性。"
-                    },
-                    {
-                        topic: "BOSS 第二擊｜飽和溶液與結晶推理",
-                        text: "巨獸敲響結晶盾牌！在 30℃ 的 100 毫升水中加入 40 公克食鹽攪拌後，杯底還剩下 4 公克食鹽無法溶解。請問在 30℃ 時，這 100 毫升的水最多只能溶解多少公克食鹽？",
-                        options: ["36 公克（40 公克 － 無法溶解的 4 公克 ＝ 36 公克）", "40 公克", "44 公克", "4 公克"],
-                        answer: 0,
-                        hint: "總共放進去 40 公克，扣掉沉在杯底沒溶解的 4 公克，剩下的就是真正溶解在水裡的量！",
-                        explanation: "40 － 4 ＝ 36 公克，代表該溫度與水量下的飽和溶解上限為 36 公克。"
-                    },
-                    {
-                        topic: "BOSS 第三擊｜彈簧秤伸長量計算",
-                        text: "巨獸拉起巨大彈簧弓！一根原長 8 公分的彈簧，掛上 50 公克重物時伸長了 3 公分（總長 11 公分）。若在彈性限度內改掛「150 公克」重物，彈簧會「伸長」幾公分？",
-                        options: ["伸長 9 公分（重量變 3 倍，伸長量也變 3 倍：3 cm × 3 ＝ 9 cm）", "伸長 17 公分", "伸長 33 公分", "伸長 3 公分"],
-                        answer: 0,
-                        hint: "看清楚題目問的是「伸長」幾公分（不是總長度喔）！150 公克是 50 公克的 3 倍！",
-                        explanation: "150 ÷ 50 ＝ 3 倍，彈性限度內伸長量成正比，故伸長 3 × 3 ＝ 9 公分（總長度則為 8 ＋ 9 ＝ 17 公分）。"
-                    },
-                    {
-                        topic: "BOSS 第四擊｜摩擦力與面積迷思破解",
-                        text: "巨獸推出一個長方體大木箱！小美把同一個長方體木箱「平放（接觸面積大）」在木地板上拉動，測得摩擦力為 120 公克重；接著把木箱「直立側放（接觸面積變小）」在同一個木地板上拉動，請問摩擦力會變成多少？",
-                        options: ["依然是 120 公克重（摩擦力與接觸面積大小無關）", "變成 60 公克重（面積變一半所以摩擦力變一半）", "變成 240 公克重", "變成 0 公克重"],
-                        answer: 0,
-                        hint: "重要考點！同一個木箱重量沒變、地板粗糙程度也沒變，摩擦力大小跟接觸面積大小「沒有關係」喔！",
-                        explanation: "摩擦力大小只與「接觸面粗糙程度」和「物體重量」有關，與接觸面積大小無關，故仍為 120 公克重。"
-                    },
-                    {
-                        topic: "BOSS 最終必殺｜跨單元科學總決戰",
-                        text: "給予守護巨獸最後一擊！下列關於五年級自然科學的敘述，哪一項是「完全正確」的？",
-                        options: ["地球引力永遠指向地心；且使用導電檢測器測試不同水溶液前，須用純水洗淨並擦乾電極", "糖水與純水導電能力最強，可以用濕手拔插頭", "把生雞蛋煮熟是可逆變化，冰塊融化是不可逆變化", "相同距離賽跑時，花費秒數越多的人跑得越快"],
-                        answer: 0,
-                        hint: "仔細檢查每個選項的科學觀念，只有第一個選項完全符合實驗事實與安全規範！",
-                        explanation: "地球引力指向地心，測量導電性前清洗擦乾電極可避免交叉汙染。恭喜擊敗守護巨獸，榮獲「五年級自然小博士」！"
-                    }
-                ]
-            }
-        ];
-
-        // 12 款科學實驗主題 Q 版扭蛋徽章
-        const GACHA_BADGES = [
-            { id: 'b1', icon: '🧪', name: '神奇試管', rarity: '普通' },
-            { id: 'b2', icon: '🧂', name: '結晶食鹽瓶', rarity: '普通' },
-            { id: 'b3', icon: '🎨', name: '石蕊試紙大師', rarity: '普通' },
-            { id: 'b4', icon: '🥬', name: '酸鹼調配師', rarity: '普通' },
-            { id: 'b5', icon: '💡', name: '電路小博士', rarity: '稀有' },
-            { id: 'b6', icon: '🔋', name: '通路發電王', rarity: '稀有' },
-            { id: 'b7', icon: '🌍', name: '地球引力星', rarity: '稀有' },
-            { id: 'b8', icon: '⚖️', name: '彈簧秤達人', rarity: '史詩' },
-            { id: 'b9', icon: '🪢', name: '兩力平衡徽章', rarity: '史詩' },
-            { id: 'b10', icon: '👟', name: '摩擦力專家', rarity: '史詩' },
-            { id: 'b11', icon: '🍄', name: '叢林科學王', rarity: '傳說' },
-            { id: 'b12', icon: '🎓', name: '五年級自然博士', rarity: '傳說' }
-        ];
-
-        // 每日與里程碑科學任務定義
-        const DAILY_QUESTS = [
-            { id: 'q1', title: '實驗室初體驗：成功通關至少 1 座科學關卡', target: 1, getProgress: s => Object.keys(s.stageStars).length, rewardCoins: 30, rewardScore: 50 },
-            { id: 'q2', title: '連勝推理王：達成一次 5 連勝答對紀錄', target: 5, getProgress: s => s.maxCombo || 0, rewardCoins: 45, rewardScore: 80 },
-            { id: 'q3', title: '水溶液達人：通過第 5 關「神奇水溶液總挑戰」', target: 1, getProgress: s => (s.stageStars[5] ? 1 : 0), rewardCoins: 60, rewardScore: 100 },
-            { id: 'q4', title: '徽章收藏家：收集 4 個以上科學實驗徽章', target: 4, getProgress: s => s.ownedBadges.length, rewardCoins: 50, rewardScore: 100 },
-            { id: 'q5', title: '自然小博士：累積答對 20 題五年級自然題目', target: 20, getProgress: s => s.correctTotal, rewardCoins: 80, rewardScore: 150 }
-        ];
-
-        // ==========================================
-        // 3. 遊戲狀態管理與 LocalStorage 自動存檔 (Key: hanlin_g5_science_v1)
-        // ==========================================
-        const STORAGE_KEY = 'hanlin_g5_science_v1';
-
-        const DEFAULT_STATE = {
-            avatar: '🧪',
-            score: 0,
-            coins: 60, // 初始贈送 60 金幣體驗扭蛋
-            unlockedStage: 1,
-            selectedStage: 1,
-            stageStars: {},
-            correctTotal: 0,
-            maxCombo: 0,
-            wrongQuestions: [],
-            ownedBadges: ['b1'],
-            equippedBadge: '🧪',
-            claimedQuests: []
-        };
-
-        let gameState = loadState();
-
-        function loadState() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
-            } catch (e) {
-                console.warn('讀取進度失敗', e);
-            }
-            return { ...DEFAULT_STATE };
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
-            } catch (e) {
-                console.warn('儲存進度失敗', e);
-            }
-        }
-
-        function getPlayerRank(score) {
-            if (score >= 1300) return { lv: 4, title: 'Lv.4 叢林自然大博士', pct: 100 };
-            if (score >= 700)  return { lv: 3, title: 'Lv.3 力學實驗大師', pct: ((score - 700) / 600) * 100 };
-            if (score >= 250)  return { lv: 2, title: 'Lv.2 酸鹼魔法學徒', pct: ((score - 250) / 450) * 100 };
-            return { lv: 1, title: 'Lv.1 叢林見習生', pct: Math.max(12, (score / 250) * 100) };
-        }
-
-        // ==========================================
-        // 4. 畫面渲染 (HUD、浮空島關卡台座、底部預覽卡)
-        // ==========================================
-        function renderAll() {
-            renderHUD();
-            renderMapNodes();
-            renderBottomCard();
-        }
-
-        function renderHUD() {
-            const rank = getPlayerRank(gameState.score);
-            document.getElementById('hudAvatar').textContent = gameState.avatar;
-            document.getElementById('hudBadgeIcon').textContent = gameState.equippedBadge || '🧪';
-            document.getElementById('hudLevelText').textContent = rank.title;
-            document.getElementById('hudExpBar').style.width = `${Math.min(100, rank.pct)}%`;
-            document.getElementById('hudScore').textContent = gameState.score;
-            document.getElementById('hudCoins').textContent = gameState.coins;
-
-            const clearedCount = Object.keys(gameState.stageStars).length;
-            document.getElementById('hudProgressCount').textContent = `${clearedCount}/10`;
-
-            const wrongBadge = document.getElementById('wrongCountBadge');
-            if (gameState.wrongQuestions.length > 0) {
-                wrongBadge.textContent = gameState.wrongQuestions.length;
-                wrongBadge.classList.remove('hidden');
-            } else {
-                wrongBadge.classList.add('hidden');
-            }
-
-            const gachaDot = document.getElementById('gachaDot');
-            if (gameState.coins >= 50) {
-                gachaDot.classList.remove('hidden');
-            } else {
-                gachaDot.classList.add('hidden');
-            }
-
-            const hasClaimableQuest = DAILY_QUESTS.some(q => !gameState.claimedQuests.includes(q.id) && q.getProgress(gameState) >= q.target);
-            const questDot = document.getElementById('questDot');
-            if (hasClaimableQuest) {
-                questDot.classList.remove('hidden');
-            } else {
-                questDot.classList.add('hidden');
-            }
-        }
-
-        function renderMapNodes() {
-            const container = document.getElementById('nodesContainer');
-            container.innerHTML = '';
-
-            STAGES.forEach(stage => {
-                const isUnlocked = stage.id <= gameState.unlockedStage;
-                const stars = gameState.stageStars[stage.id] || 0;
-                const isCleared = stars > 0;
-                const isSelected = stage.id === gameState.selectedStage;
-                const isCurrentFrontier = stage.id === gameState.unlockedStage;
-
-                const nodeBtn = document.createElement('button');
-                nodeBtn.style.left = `${stage.x}%`;
-                nodeBtn.style.top = `${stage.y}%`;
-                nodeBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none transition-transform duration-200 ${isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'}`;
-
-                nodeBtn.onclick = () => {
-                    SoundFX.click();
-                    if (!isUnlocked) {
-                        showToast(`🔒 請先完成關卡 ${stage.id - 1}「${STAGES[stage.id - 2].title}」才能解鎖喔！`);
-                        return;
-                    }
-                    gameState.selectedStage = stage.id;
-                    saveState();
-                    renderMapNodes();
-                    renderBottomCard();
-                };
-
-                // Q版小自然探險家公仔站在當前選中關卡上方上下彈跳
-                let explorerHTML = '';
-                if (isSelected) {
-                    explorerHTML = `
-                        <div class="avatar-bounce -mb-1.5 z-20 flex flex-col items-center pointer-events-none">
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-emerald-600 shadow-md flex items-center justify-center text-lg sm:text-xl">
-                                ${gameState.avatar}
-                            </div>
-                            <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-emerald-600 -mt-0.5"></div>
-                        </div>
-                    `;
-                }
-
-                // 立體圓形關卡台座樣式
-                let discClass = '';
-                let innerContent = '';
-
-                if (!isUnlocked) {
-                    discClass = 'bg-slate-300 border-slate-400 shadow-[0_4px_0_#94a3b8] text-slate-500';
-                    innerContent = `<span class="text-xs sm:text-sm">🔒</span>`;
-                } else if (stage.isBoss) {
-                    discClass = `bg-gradient-to-b from-rose-500 to-purple-700 border-amber-200 shadow-[0_5px_0_#3b0764] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
-                    innerContent = `<span class="text-base sm:text-lg">🦖</span>`;
-                } else if (isCleared) {
-                    discClass = 'bg-gradient-to-b from-amber-300 to-amber-500 border-white shadow-[0_4px_0_#b45309] text-white';
-                    innerContent = `<span class="font-black text-xs sm:text-sm drop-shadow">✓${stage.id}</span>`;
-                } else {
-                    discClass = `bg-gradient-to-b from-emerald-400 to-teal-600 border-white shadow-[0_4px_0_#0f766e] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
-                    innerContent = `<span class="font-black text-xs sm:text-sm">${stage.id}</span>`;
-                }
-
-                const starLabel = isCleared
-                    ? `<div class="mt-0.5 bg-slate-800/85 text-amber-300 text-[9px] sm:text-[10px] px-1.5 rounded-full leading-tight">${'★'.repeat(stars)}</div>`
-                    : '';
-
-                nodeBtn.innerHTML = `
-                    ${explorerHTML}
-                    <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full border-[3px] flex items-center justify-center ${discClass}">
-                        ${innerContent}
-                    </div>
-                    ${starLabel}
-                `;
-
-                container.appendChild(nodeBtn);
-            });
-        }
-
-        function renderBottomCard() {
-            const stage = STAGES.find(s => s.id === gameState.selectedStage) || STAGES[0];
-            const stars = gameState.stageStars[stage.id] || 0;
-
-            const iconEl = document.getElementById('cardStageIcon');
-            iconEl.className = `w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${stage.color} text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0`;
-            iconEl.textContent = stage.icon;
-
-            document.getElementById('cardStageBadge').textContent = stage.isBoss ? '最終 BOSS 戰' : `關卡 ${stage.id}`;
-            document.getElementById('cardStageDifficulty').textContent = stage.difficulty;
-            document.getElementById('cardStageStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-            document.getElementById('cardStageTitle').textContent = stage.title;
-            document.getElementById('cardStageDesc').textContent = stage.unit;
-        }
-
-        // ==========================================
-        // 5. 闖關答題互動邏輯、單題重練、漂浮加分與彩帶特效
-        // ==========================================
-        let currentQuiz = {
-            stage: null,
-            questionsList: [],
-            isWrongRetryMode: false,
-            qIndex: 0,
-            hearts: 3,
-            combo: 0,
-            correctCount: 0,
-            scoreEarned: 0,
-            coinsEarned: 0,
-            answered: false
-        };
-
-        function triggerFloatingScore(pts, coins, combo) {
-            const layer = document.getElementById('floatingScoreLayer');
-            const badge = document.createElement('div');
-            badge.className = 'score-pop-anim absolute top-1/3 left-1/2 bg-amber-400 text-slate-900 font-black text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg border-2 border-white whitespace-nowrap';
-            const comboText = combo >= 2 ? ` (${combo}連勝!)` : '';
-            badge.textContent = `⭐ +${pts}分${comboText}  🪙 +${coins}金幣`;
-            layer.appendChild(badge);
-            setTimeout(() => badge.remove(), 1100);
-        }
-
-        function triggerConfetti() {
-            const layer = document.getElementById('confettiLayer');
-            layer.innerHTML = '';
-            const colors = ['#f59e0b', '#10b981', '#ef4444', '#3b82f6', '#ec4899', '#a855f7'];
-            for (let i = 0; i < 30; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
-                piece.style.left = `${Math.random() * 100}%`;
-                piece.style.backgroundColor = colors[i % colors.length];
-                piece.style.animationDelay = `${Math.random() * 0.45}s`;
-                layer.appendChild(piece);
-            }
-        }
-
-        function startSelectedStage() {
-            SoundFX.click();
-            const stage = STAGES.find(s => s.id === gameState.selectedStage);
-            if (!stage) return;
-
-            currentQuiz = {
-                stage: stage,
-                questionsList: stage.questions,
-                isWrongRetryMode: false,
-                qIndex: 0,
-                hearts: 3,
-                combo: 0,
-                correctCount: 0,
-                scoreEarned: 0,
-                coinsEarned: 0,
-                answered: false
-            };
-
-            document.getElementById('quizStageName').textContent = stage.title;
-            const bossBanner = document.getElementById('bossBanner');
-            if (stage.isBoss) {
-                bossBanner.classList.remove('hidden');
-                updateBossHP();
-            } else {
-                bossBanner.classList.add('hidden');
-            }
-
-            document.getElementById('quizModal').classList.remove('hidden');
-            renderQuestion();
-        }
-
-        // 單題「重練這題」功能
-        function retrySingleWrongQuestion(idx) {
-            const wq = gameState.wrongQuestions[idx];
-            if (!wq) return;
-            SoundFX.click();
-
-            let foundQuestion = null;
-            for (const st of STAGES) {
-                const found = st.questions.find(q => q.text === wq.text);
-                if (found) {
-                    foundQuestion = found;
-                    break;
-                }
-            }
-            if (!foundQuestion) return;
-
-            closeModal('wrongBookModal');
-            currentQuiz = {
-                stage: { id: 0, title: "單題重練挑戰", isBoss: false },
-                questionsList: [foundQuestion],
-                isWrongRetryMode: true,
-                qIndex: 0,
-                hearts: 3,
-                combo: 0,
-                correctCount: 0,
-                scoreEarned: 0,
-                coinsEarned: 0,
-                answered: false
-            };
-
-            document.getElementById('quizStageName').textContent = "🔁 重練錯題";
-            document.getElementById('bossBanner').classList.add('hidden');
-            document.getElementById('quizModal').classList.remove('hidden');
-            renderQuestion();
-        }
-
-        // 錯題本「全部重練」功能
-        function startWrongBookPractice() {
-            if (gameState.wrongQuestions.length === 0) return;
-            SoundFX.click();
-            closeModal('wrongBookModal');
-
-            const retryList = [];
-            gameState.wrongQuestions.forEach(wq => {
-                for (const st of STAGES) {
-                    const found = st.questions.find(q => q.text === wq.text);
-                    if (found) {
-                        retryList.push(found);
-                        break;
-                    }
-                }
-            });
-
-            if (retryList.length === 0) return;
-
-            currentQuiz = {
-                stage: { id: 0, title: "錯題複習特訓營", isBoss: false },
-                questionsList: retryList,
-                isWrongRetryMode: true,
-                qIndex: 0,
-                hearts: 3,
-                combo: 0,
-                correctCount: 0,
-                scoreEarned: 0,
-                coinsEarned: 0,
-                answered: false
-            };
-
-            document.getElementById('quizStageName').textContent = "📕 錯題特訓營";
-            document.getElementById('bossBanner').classList.add('hidden');
-            document.getElementById('quizModal').classList.remove('hidden');
-            renderQuestion();
-        }
-
-        function updateBossHP() {
-            const totalQ = currentQuiz.questionsList.length;
-            const remaining = Math.max(0, totalQ - currentQuiz.correctCount);
-            const hp = remaining * 100;
-            const maxHp = totalQ * 100;
-            document.getElementById('bossHpText').textContent = `${hp} / ${maxHp}`;
-            document.getElementById('bossHpBar').style.width = `${(hp / maxHp) * 100}%`;
-        }
-
-        function renderQuestion() {
-            const { questionsList, qIndex, hearts, combo } = currentQuiz;
-            const q = questionsList[qIndex];
-            const total = questionsList.length;
-            currentQuiz.answered = false;
-
-            document.getElementById('quizQuestionCounter').textContent = `第 ${qIndex + 1} / ${total} 題`;
-            document.getElementById('quizProgressBar').style.width = `${((qIndex + 1) / total) * 100}%`;
-            document.getElementById('quizHearts').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(3 - hearts);
-
-            const comboBadge = document.getElementById('quizComboBadge');
-            if (combo >= 2) {
-                comboBadge.textContent = `🔥 ${combo}連勝!`;
-                comboBadge.classList.remove('hidden');
-            } else {
-                comboBadge.classList.add('hidden');
-            }
-
-            document.getElementById('questionTopicTag').textContent = q.topic;
-            document.getElementById('questionText').innerHTML = q.text;
-            document.getElementById('hintText').innerHTML = q.hint;
-            document.getElementById('hintBox').classList.add('hidden');
-            document.getElementById('feedbackBox').classList.add('hidden');
-
-            const svgBox = document.getElementById('questionSvgBox');
-            if (q.svg) {
-                svgBox.innerHTML = q.svg;
-                svgBox.classList.remove('hidden');
-            } else {
-                svgBox.classList.add('hidden');
-                svgBox.innerHTML = '';
-            }
-
-            const grid = document.getElementById('optionsGrid');
-            grid.innerHTML = '';
-            const labels = ['A', 'B', 'C', 'D'];
-
-            q.options.forEach((optText, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn btn-3d bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-400 rounded-2xl p-3.5 text-left flex items-center gap-3 shadow-sm transition';
-                btn.innerHTML = `
-                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0 text-sm">${labels[idx]}</span>
-                    <span class="font-bold text-slate-800 text-sm sm:text-base">${optText}</span>
-                `;
-                btn.onclick = () => handleAnswer(idx);
-                grid.appendChild(btn);
-            });
-        }
-
-        function toggleHintBox() {
-            SoundFX.click();
-            document.getElementById('hintBox').classList.toggle('hidden');
-        }
-
-        function handleAnswer(selectedIndex) {
-            if (currentQuiz.answered) return;
-            currentQuiz.answered = true;
-
-            const q = currentQuiz.questionsList[currentQuiz.qIndex];
-            const isCorrect = selectedIndex === q.answer;
-            const allBtns = document.querySelectorAll('.option-btn');
-
-            allBtns.forEach((btn, idx) => {
-                btn.disabled = true;
-                if (idx === q.answer) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-300');
-                } else if (idx === selectedIndex && !isCorrect) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-rose-500', 'bg-rose-50');
-                }
-            });
-
-            const fbBox = document.getElementById('feedbackBox');
-            const fbTitle = document.getElementById('feedbackTitle');
-            const fbPoints = document.getElementById('feedbackPoints');
-            const fbExp = document.getElementById('feedbackExplanation');
-
-            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
-
-            if (isCorrect) {
-                SoundFX.correct();
-                currentQuiz.combo++;
-                currentQuiz.correctCount++;
-                gameState.correctTotal++;
-
-                if (currentQuiz.combo > (gameState.maxCombo || 0)) {
-                    gameState.maxCombo = currentQuiz.combo;
-                }
-
-                const comboBonus = currentQuiz.combo >= 2 ? Math.min(45, (currentQuiz.combo - 1) * 15) : 0;
-                const pts = 30 + comboBonus;
-                const coins = 8 + (currentQuiz.stage.isBoss ? 7 : 0);
-
-                currentQuiz.scoreEarned += pts;
-                currentQuiz.coinsEarned += coins;
-                gameState.score += pts;
-                gameState.coins += coins;
-
-                triggerFloatingScore(pts, coins, currentQuiz.combo);
-
-                // 若在錯題重練模式下答對，自動從錯題本中移除該題
-                if (currentQuiz.isWrongRetryMode) {
-                    gameState.wrongQuestions = gameState.wrongQuestions.filter(w => w.text !== q.text);
-                }
-
-                if (currentQuiz.stage.isBoss) {
-                    updateBossHP();
-                    const bossSprite = document.getElementById('bossSprite');
-                    bossSprite.classList.add('shake-anim');
-                    setTimeout(() => bossSprite.classList.remove('shake-anim'), 500);
-                }
-
-                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
-                fbTitle.innerHTML = `<span class="text-emerald-700">${currentQuiz.stage.isBoss ? '💥 暴擊命中叢林科學守護巨獸！' : '🎉 答對了！小自然探險家真棒！'}</span>`;
-                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
-                fbPoints.textContent = `+${pts} 積分  +${coins} 金幣`;
-            } else {
-                SoundFX.wrong();
-                currentQuiz.combo = 0;
-                currentQuiz.hearts = Math.max(0, currentQuiz.hearts - 1);
-                document.getElementById('quizHearts').textContent = '❤️'.repeat(currentQuiz.hearts) + '🖤'.repeat(3 - currentQuiz.hearts);
-
-                const quizCard = document.getElementById('quizCard');
-                quizCard.classList.add('shake-anim');
-                setTimeout(() => quizCard.classList.remove('shake-anim'), 500);
-
-                // 自動收錄進錯題本
-                const exists = gameState.wrongQuestions.some(w => w.text === q.text);
-                if (!exists) {
-                    gameState.wrongQuestions.unshift({
-                        stageTitle: currentQuiz.stage.title,
-                        topic: q.topic,
-                        text: q.text,
-                        explanation: q.explanation
-                    });
-                }
-
-                fbBox.classList.add('bg-rose-50', 'border-rose-300');
-                fbTitle.innerHTML = `<span class="text-rose-700">💡 再接再厲！已收錄至錯題本</span>`;
-                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-200 text-rose-900';
-                fbPoints.textContent = `生命 -1`;
-            }
-
-            fbExp.innerHTML = `<b>【科學原理解析】</b>${q.explanation}`;
-
-            const nextBtn = document.getElementById('nextQuestionBtn');
-            const isLast = currentQuiz.qIndex >= currentQuiz.questionsList.length - 1;
-            if (currentQuiz.hearts <= 0) {
-                nextBtn.textContent = '查看挑戰結果 ➔';
-            } else {
-                nextBtn.textContent = isLast ? '完成探索結算 🏆' : '下一題 ➔';
-            }
-
-            saveState();
-            renderHUD();
-        }
-
-        function nextQuestion() {
-            SoundFX.click();
-            const isLast = currentQuiz.qIndex >= currentQuiz.questionsList.length - 1;
-            if (currentQuiz.hearts <= 0 || isLast) {
-                finishStage();
-            } else {
-                currentQuiz.qIndex++;
-                renderQuestion();
-            }
-        }
-
-        function exitQuiz() {
-            SoundFX.click();
-            document.getElementById('quizModal').classList.add('hidden');
-            renderAll();
-        }
-
-        function finishStage() {
-            document.getElementById('quizModal').classList.add('hidden');
-            const { stage, hearts, correctCount, scoreEarned, coinsEarned, isWrongRetryMode, questionsList } = currentQuiz;
-            const passThreshold = isWrongRetryMode ? 1 : 3;
-            const passed = hearts > 0 && correctCount >= passThreshold;
-
-            const resultModal = document.getElementById('resultModal');
-            const unlockMsg = document.getElementById('resultUnlockMsg');
-            const nextStageBtn = document.getElementById('resultNextStageBtn');
-            const certBox = document.getElementById('doctorCertificate');
-
-            if (passed) {
-                SoundFX.victory();
-                triggerConfetti();
-                const earnedStars = hearts === 3 ? 3 : (hearts === 2 ? 2 : 1);
-
-                if (!isWrongRetryMode) {
-                    const prevStars = gameState.stageStars[stage.id] || 0;
-                    if (earnedStars > prevStars) {
-                        gameState.stageStars[stage.id] = earnedStars;
-                    }
-                }
-
-                const clearBonusCoins = stage.isBoss ? 100 : 25;
-                gameState.coins += clearBonusCoins;
-
-                let unlockedNew = false;
-                if (!isWrongRetryMode && stage.id === gameState.unlockedStage && stage.id < STAGES.length) {
-                    gameState.unlockedStage = stage.id + 1;
-                    gameState.selectedStage = stage.id + 1;
-                    unlockedNew = true;
-                }
-
-                // 擊敗最終 BOSS 頒發「五年級自然小博士」證書與傳說徽章
-                if (stage.isBoss) {
-                    certBox.classList.remove('hidden');
-                    if (!gameState.ownedBadges.includes('b12')) {
-                        gameState.ownedBadges.push('b12');
-                        gameState.equippedBadge = '🎓';
-                    }
-                } else {
-                    certBox.classList.add('hidden');
-                }
-
-                document.getElementById('resultEmoji').textContent = stage.isBoss ? '👑' : '🎉';
-                document.getElementById('resultTitle').textContent = isWrongRetryMode ? '錯題重練成功！' : (stage.isBoss ? '恭喜擊敗叢林科學守護巨獸！' : '關卡挑戰成功！');
-                document.getElementById('resultSubtitle').textContent = `答對 ${correctCount} / ${questionsList.length} 題，實驗表現太優秀了！`;
-                document.getElementById('resultStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
-                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
-                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned + clearBonusCoins}`;
-
-                if (unlockedNew) {
-                    unlockMsg.classList.remove('hidden');
-                } else {
-                    unlockMsg.classList.add('hidden');
-                }
-
-                if (!isWrongRetryMode && stage.id < STAGES.length) {
-                    nextStageBtn.classList.remove('hidden');
-                } else {
-                    nextStageBtn.classList.add('hidden');
-                }
-            } else {
-                SoundFX.wrong();
-                document.getElementById('confettiLayer').innerHTML = '';
-                certBox.classList.add('hidden');
-                document.getElementById('resultEmoji').textContent = '💪';
-                document.getElementById('resultTitle').textContent = '差一點就過關了！';
-                document.getElementById('resultSubtitle').textContent = '先去看看「自然筆記」或「錯題本」複習一下再來挑戰吧！';
-                document.getElementById('resultStars').textContent = '☆☆☆';
-                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
-                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned}`;
-                unlockMsg.classList.add('hidden');
-                nextStageBtn.classList.add('hidden');
-            }
-
-            saveState();
-            renderAll();
-            resultModal.classList.remove('hidden');
-        }
-
-        function closeResultModal() {
-            SoundFX.click();
-            document.getElementById('resultModal').classList.add('hidden');
-        }
-
-        function playNextStageFromResult() {
-            document.getElementById('resultModal').classList.add('hidden');
-            startSelectedStage();
-        }
-
-        // ==========================================
-        // 6. 五大底部互動功能視窗邏輯
-        // ==========================================
-        function closeModal(id) {
-            SoundFX.click();
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // 1. 任務
-        function openQuestModal() {
-            SoundFX.click();
-            const list = document.getElementById('questList');
-            list.innerHTML = DAILY_QUESTS.map(q => {
-                const current = Math.min(q.target, q.getProgress(gameState));
-                const isDone = current >= q.target;
-                const isClaimed = gameState.claimedQuests.includes(q.id);
-                const pct = Math.round((current / q.target) * 100);
-
-                let btnHTML = '';
-                if (isClaimed) {
-                    btnHTML = `<span class="text-xs font-black text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">已領取 ✓</span>`;
-                } else if (isDone) {
-                    btnHTML = `<button onclick="claimQuest('${q.id}')" class="btn-3d text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl shadow-[0_3px_0_#065f46] animate-pulse">領取獎勵</button>`;
-                } else {
-                    btnHTML = `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">進行中</span>`;
-                }
-
-                return `
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                        <div class="flex-1 min-w-0">
-                            <div class="font-black text-slate-800 text-sm">${q.title}</div>
-                            <div class="text-xs text-emerald-700 font-bold mt-0.5">獎勵：🪙 +${q.rewardCoins} 金幣 ｜ ⭐ +${q.rewardScore} 積分</div>
-                            <div class="mt-2 flex items-center gap-2">
-                                <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
-                                    <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
-                                </div>
-                                <span class="text-[11px] font-black text-slate-600">${current}/${q.target}</span>
-                            </div>
-                        </div>
-                        <div class="shrink-0">${btnHTML}</div>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('questModal').classList.remove('hidden');
-        }
-
-        function claimQuest(questId) {
-            const q = DAILY_QUESTS.find(item => item.id === questId);
-            if (!q || gameState.claimedQuests.includes(questId)) return;
-            SoundFX.victory();
-            gameState.claimedQuests.push(questId);
-            gameState.coins += q.rewardCoins;
-            gameState.score += q.rewardScore;
-            saveState();
-            renderHUD();
-            openQuestModal();
-            showToast(`🎉 領取任務獎勵：+${q.rewardCoins} 金幣、+${q.rewardScore} 積分！`);
-        }
-
-        // 2. 錯題本（含單題「重練這題」按鈕）
-        function openWrongBookModal() {
-            SoundFX.click();
-            const list = document.getElementById('wrongBookList');
-            const retryBtn = document.getElementById('retryAllWrongBtn');
-            const emptyHint = document.getElementById('wrongEmptyHint');
-
-            if (gameState.wrongQuestions.length === 0) {
-                retryBtn.classList.add('hidden');
-                emptyHint.classList.remove('hidden');
-                list.innerHTML = `
-                    <div class="text-center py-10 text-slate-400">
-                        <div class="text-5xl mb-2">✨</div>
-                        <div class="font-black text-base text-slate-600">太厲害了！目前沒有錯題紀錄</div>
-                        <div class="text-xs mt-1">繼續保持全對的完美實驗紀錄吧！</div>
-                    </div>
-                `;
-            } else {
-                retryBtn.classList.remove('hidden');
-                emptyHint.classList.add('hidden');
-                list.innerHTML = gameState.wrongQuestions.map((item, idx) => `
-                    <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
-                        <div class="flex justify-between items-center gap-2 mb-1.5 flex-wrap">
-                            <span class="text-[11px] font-black bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full">${item.stageTitle}｜${item.topic}</span>
-                            <div class="flex items-center gap-2">
-                                <button onclick="retrySingleWrongQuestion(${idx})" class="text-xs bg-rose-500 hover:bg-rose-600 text-white font-black px-2.5 py-1 rounded-lg shadow-sm transition">🔁 重練這題</button>
-                                <button onclick="removeWrongItem(${idx})" class="text-xs text-emerald-600 font-bold hover:underline">✓ 學會了</button>
-                            </div>
-                        </div>
-                        <div class="font-bold text-slate-800 text-sm my-1.5">${item.text}</div>
-                        <div class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-rose-100 leading-relaxed">
-                            <b>解析：</b>${item.explanation}
-                        </div>
-                    </div>
-                `).join('');
-            }
-            document.getElementById('wrongBookModal').classList.remove('hidden');
-        }
-
-        function removeWrongItem(idx) {
-            SoundFX.correct();
-            gameState.wrongQuestions.splice(idx, 1);
-            saveState();
-            renderHUD();
-            openWrongBookModal();
-        }
-
-        function clearWrongBook() {
-            SoundFX.click();
-            gameState.wrongQuestions = [];
-            saveState();
-            renderHUD();
-            openWrongBookModal();
-        }
-
-        // 3. 自然筆記
-        function openCheatSheetModal() {
-            SoundFX.click();
-            document.getElementById('cheatSheetModal').classList.remove('hidden');
-        }
-
-        // 4. 科學扭蛋機（12款徽章）
-        function openGachaModal() {
-            SoundFX.click();
-            renderGachaUI();
-            document.getElementById('gachaModal').classList.remove('hidden');
-        }
-
-        function renderGachaUI() {
-            document.getElementById('gachaCoinDisplay').textContent = gameState.coins;
-            document.getElementById('badgeCollectionCount').textContent = `${gameState.ownedBadges.length}/${GACHA_BADGES.length}`;
-
-            const grid = document.getElementById('badgeGrid');
-            grid.innerHTML = GACHA_BADGES.map(b => {
-                const owned = gameState.ownedBadges.includes(b.id);
-                const equipped = gameState.equippedBadge === b.icon;
-                return `
-                    <button onclick="equipBadge('${b.id}')" class="p-2 rounded-2xl border-2 flex flex-col items-center justify-center transition ${
-                        owned
-                            ? (equipped ? 'bg-purple-100 border-purple-500 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-purple-300')
-                            : 'bg-slate-100 border-slate-200 opacity-45 cursor-not-allowed'
-                    }">
-                        <span class="text-2xl">${owned ? b.icon : '❓'}</span>
-                        <span class="text-[10px] font-black text-slate-700 mt-1 truncate w-full">${owned ? b.name : '未解鎖'}</span>
-                        ${equipped ? '<span class="text-[9px] text-purple-600 font-black">裝備中</span>' : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function equipBadge(badgeId) {
-            const badge = GACHA_BADGES.find(b => b.id === badgeId);
-            if (!badge || !gameState.ownedBadges.includes(badgeId)) return;
-            SoundFX.click();
-            gameState.equippedBadge = badge.icon;
-            saveState();
-            renderHUD();
-            renderGachaUI();
-            showToast(`已裝備徽章：${badge.icon} ${badge.name}`);
-        }
-
-        function spinGacha() {
-            if (gameState.coins < 50) {
-                SoundFX.wrong();
-                showToast('🪙 科學金幣不足 50 枚，快去闖關或領任務獎勵吧！');
-                return;
-            }
-
-            SoundFX.gacha();
-            gameState.coins -= 50;
-            saveState();
-            renderHUD();
-            renderGachaUI();
-
-            const machine = document.getElementById('gachaMachine');
-            const resText = document.getElementById('gachaResultText');
-            const spinBtn = document.getElementById('spinGachaBtn');
-
-            spinBtn.disabled = true;
-            machine.classList.add('gacha-shaking');
-            resText.textContent = '✨ 扭蛋轉動中...會開出哪個五年級科學徽章呢？';
-
-            setTimeout(() => {
-                machine.classList.remove('gacha-shaking');
-                spinBtn.disabled = false;
-
-                const unowned = GACHA_BADGES.filter(b => !gameState.ownedBadges.includes(b.id));
-                const pool = unowned.length > 0 ? unowned : GACHA_BADGES;
-                const won = pool[Math.floor(Math.random() * pool.length)];
-
-                machine.textContent = won.icon;
-                if (!gameState.ownedBadges.includes(won.id)) {
-                    gameState.ownedBadges.push(won.id);
-                    gameState.equippedBadge = won.icon;
-                    SoundFX.victory();
-                    resText.innerHTML = `🎉 獲得新徽章【${won.rarity}】<b>${won.icon} ${won.name}</b>！`;
-                } else {
-                    gameState.coins += 20;
-                    SoundFX.correct();
-                    resText.innerHTML = `抽到重複的 <b>${won.icon} ${won.name}</b>，自動兌換 20 枚金幣！`;
-                }
-
-                saveState();
-                renderHUD();
-                renderGachaUI();
-            }, 680);
-        }
-
-        // 5. 榮譽榜與成就證書
-        function openRankModal() {
-            SoundFX.click();
-            const rank = getPlayerRank(gameState.score);
-            const totalStars = Object.values(gameState.stageStars).reduce((a, b) => a + b, 0);
-
-            document.getElementById('rankTitleDisplay').textContent = rank.title;
-            document.getElementById('rankScoreDisplay').textContent = `${gameState.score} 分`;
-            document.getElementById('rankStarsDisplay').textContent = `${totalStars} / 30 顆 ⭐`;
-            document.getElementById('rankClearedDisplay').textContent = `${Object.keys(gameState.stageStars).length} / 10 關`;
-
-            const diplomaStatus = document.getElementById('rankDiplomaStatus');
-            if (gameState.stageStars[10]) {
-                diplomaStatus.innerHTML = `<span class="text-rose-600 font-black">🏅 已榮獲「五年級自然小博士」最高榮譽證書！</span>`;
-            } else {
-                diplomaStatus.textContent = `尚未取得證書（通關第 10 關擊敗守護巨獸即可獲得「五年級自然小博士」證書！）`;
-            }
-
-            document.getElementById('showResetBtn').classList.remove('hidden');
-            document.getElementById('resetRealBtn').classList.add('hidden');
-            document.getElementById('rankModal').classList.remove('hidden');
-        }
-
-        function setPlayerAvatar(emoji) {
-            SoundFX.click();
-            gameState.avatar = emoji;
-            saveState();
-            renderAll();
-            showToast(`已更換小自然探險家造型為 ${emoji}`);
-        }
-
-        function resetAllProgress() {
-            SoundFX.wrong();
-            localStorage.removeItem(STORAGE_KEY);
-            gameState = {
-                ...DEFAULT_STATE,
-                stageStars: {},
-                wrongQuestions: [],
-                ownedBadges: ['b1'],
-                claimedQuests: []
-            };
-            saveState();
-            renderAll();
-            closeModal('rankModal');
-            showToast('🔄 已重置所有冒險進度！');
-        }
-
-        // 初始化渲染
-        window.addEventListener('DOMContentLoaded', () => {
-            renderAll();
-        });
-    </script>
+  `).join('');
+}
+
+function openCertModal() {
+  SoundFX.click();
+  const cleared = Object.keys(state.stars).length;
+  document.getElementById('certHeroName').textContent = state.name;
+  document.getElementById('certStatusText').textContent = cleared >= 10
+    ? '🎊 恭喜全數通關 10 大關卡！正式榮獲小博士榮譽！'
+    : `目前進度：已完成 ${cleared} / 10 關（全部通關即可正式加冕！）`;
+  document.getElementById('certModal').classList.remove('hidden');
+}
+
+function openProfileModal() {
+  SoundFX.click();
+  document.getElementById('nameInput').value = state.name;
+  const box = document.getElementById('avatarChoices');
+  box.innerHTML = AVATARS.map(av => `
+    <button onclick="selectAvatar('${av}')" class="p-2 rounded-xl border-2 ${state.avatar === av ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}">${av}</button>
+  `).join('');
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function selectAvatar(av) {
+  SoundFX.click();
+  state.avatar = av;
+  openProfileModal();
+}
+
+function saveProfile() {
+  const val = document.getElementById('nameInput').value.trim();
+  if (val) state.name = val;
+  saveState();
+  closeModal('profileModal');
+}
+
+loadState();
+updateHUD();
+</script>
 </body>
 </html>

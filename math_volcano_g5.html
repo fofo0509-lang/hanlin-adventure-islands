@@ -1,2057 +1,845 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>數字火山：五年級數學冒險島（翰林五上期末複習）</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        body {
-            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: linear-gradient(180deg, #b8dcff 0%, #dceeff 45%, #eef5fb 80%, #d8e6f3 100%);
-            height: 100dvh;
-            width: 100vw;
-        }
-
-        /* 雲朵飄動動畫 */
-        @keyframes floatCloud {
-            0% { transform: translateX(-15vw); }
-            100% { transform: translateX(115vw); }
-        }
-        .cloud-drift-1 { animation: floatCloud 48s linear infinite; }
-        .cloud-drift-2 { animation: floatCloud 65s linear infinite; animation-delay: -20s; }
-        .cloud-drift-3 { animation: floatCloud 55s linear infinite; animation-delay: -35s; }
-
-        /* 島嶼輕微上下浮動 */
-        @keyframes islandHover {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
-        }
-        .island-float {
-            animation: islandHover 4.5s ease-in-out infinite;
-        }
-        .island-float-delay {
-            animation: islandHover 5.2s ease-in-out infinite;
-            animation-delay: -2s;
-        }
-
-        /* 當前關卡角色跳動 */
-        @keyframes bounceAvatar {
-            0%, 100% { transform: translateY(0) scale(1, 1); }
-            40% { transform: translateY(-14px) scale(0.95, 1.05); }
-            60% { transform: translateY(-14px) scale(1.02, 0.98); }
-            85% { transform: translateY(2px) scale(1.06, 0.92); }
-        }
-        .avatar-bounce {
-            animation: bounceAvatar 1.3s ease-in-out infinite;
-        }
-
-        /* 發光脈衝環 */
-        @keyframes pulseRing {
-            0% { transform: scale(0.95); opacity: 0.9; }
-            70% { transform: scale(1.35); opacity: 0; }
-            100% { transform: scale(1.35); opacity: 0; }
-        }
-        .node-pulse::before {
-            content: '';
-            position: absolute;
-            inset: -6px;
-            border-radius: 9999px;
-            border: 4px solid #38bdf8;
-            animation: pulseRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-            pointer-events: none;
-        }
-
-        /* 巨龍呼吸動畫 */
-        @keyframes dragonBreathe {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(1.05) rotate(-2deg); }
-        }
-        .dragon-idle {
-            animation: dragonBreathe 2.8s ease-in-out infinite;
-            transform-origin: center bottom;
-        }
-
-        /* 受傷震動 */
-        @keyframes shakeHit {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-10px) rotate(-3deg); }
-            40% { transform: translateX(10px) rotate(3deg); }
-            60% { transform: translateX(-7px); }
-            80% { transform: translateX(7px); }
-        }
-        .shake-anim {
-            animation: shakeHit 0.45s ease-in-out;
-        }
-
-        /* 扭蛋搖晃 */
-        @keyframes gachaShake {
-            0%, 100% { transform: rotate(0deg) scale(1); }
-            20% { transform: rotate(-15deg) scale(1.08); }
-            40% { transform: rotate(15deg) scale(1.08); }
-            60% { transform: rotate(-12deg) scale(1.05); }
-            80% { transform: rotate(12deg) scale(1.05); }
-        }
-        .gacha-shaking {
-            animation: gachaShake 0.65s ease-in-out;
-        }
-
-        /* 3D 遊戲按鈕按壓效果 */
-        .btn-3d {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-
-        /* 自訂滾動條 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.04);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.5);
-            border-radius: 10px;
-        }
-
-        /* 分數直式排版樣式 */
-        .frac {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            vertical-align: middle;
-            margin: 0 3px;
-            line-height: 1.05;
-            font-weight: 800;
-        }
-        .frac-num {
-            border-bottom: 2.5px solid currentColor;
-            padding: 0 4px 2px;
-        }
-        .frac-den {
-            padding: 2px 4px 0;
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>數字火山・五年級數學冒險島</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+  body {
+    font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    overflow-x: hidden;
+  }
+  .btn-3d {
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+  }
+  .btn-3d:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+  }
+  .btn-3d:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22);
+  }
+  @keyframes floatIsland {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  .island-float {
+    animation: floatIsland 4.2s ease-in-out infinite;
+  }
+  @keyframes hopHero {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-10px) scale(1.06); }
+  }
+  .hero-hop {
+    animation: hopHero 1.1s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.8)); }
+    50% { filter: drop-shadow(0 0 12px rgba(250, 204, 21, 1)); }
+  }
+  .node-active {
+    animation: pulseGlow 1.6s infinite;
+  }
+  .option-card {
+    transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .option-card:hover:not(:disabled) {
+    transform: translateX(4px);
+  }
+</style>
 </head>
-<body class="relative flex flex-col justify-between select-none">
+<body class="min-h-screen bg-gradient-to-b from-sky-100 via-orange-50 to-amber-100 text-slate-800 pb-24">
 
-    <!-- ==================== 背景雲海層 ==================== -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <!-- 遠景柔光 -->
-        <div class="absolute top-12 left-1/2 -translate-x-1/2 w-[90vw] h-[45vh] bg-white/40 rounded-full blur-3xl"></div>
-
-        <!-- 飄動白雲 SVG -->
-        <svg class="absolute top-[12%] left-0 w-44 h-24 opacity-85 cloud-drift-1" viewBox="0 0 200 100">
-            <path d="M35,80 Q15,80 15,62 Q15,45 33,43 Q40,20 68,20 Q92,20 102,38 Q112,30 128,32 Q148,35 150,55 Q172,56 172,70 Q172,82 152,82 Z" fill="#ffffff"/>
-            <path d="M25,80 Q152,82 165,74 Q155,86 35,85 Z" fill="#dbeafe"/>
-        </svg>
-        <svg class="absolute top-[28%] left-0 w-56 h-28 opacity-75 cloud-drift-2" viewBox="0 0 200 100">
-            <path d="M30,82 Q12,82 12,65 Q12,48 30,46 Q38,22 66,22 Q90,22 100,40 Q112,32 130,34 Q150,37 152,57 Q175,58 175,72 Q175,84 155,84 Z" fill="#ffffff"/>
-        </svg>
-        <svg class="absolute bottom-[24%] left-0 w-64 h-32 opacity-90 cloud-drift-3" viewBox="0 0 220 110">
-            <path d="M35,90 Q14,90 14,70 Q14,50 35,48 Q45,22 76,22 Q104,22 115,42 Q128,33 148,36 Q170,39 172,62 Q198,63 198,78 Q198,92 175,92 Z" fill="#ffffff"/>
-            <path d="M22,88 Q175,92 190,82 Q178,96 35,95 Z" fill="#e0e7ff"/>
-        </svg>
-
-        <!-- 底部雲海裝飾 -->
-        <div class="absolute -bottom-8 -left-10 w-64 h-32 bg-white/90 rounded-full blur-sm"></div>
-        <div class="absolute -bottom-10 left-1/4 w-80 h-36 bg-white/95 rounded-full"></div>
-        <div class="absolute -bottom-8 right-1/4 w-72 h-32 bg-white/90 rounded-full"></div>
-        <div class="absolute -bottom-10 -right-10 w-64 h-36 bg-white/95 rounded-full"></div>
+<!-- Top HUD -->
+<header class="sticky top-0 z-30 px-3 pt-3 pb-2 pointer-events-none">
+  <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+      <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-sky-300 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
+        <span>🏝️</span>
+        <span class="hidden sm:inline">返回群島總大廳</span>
+        <span class="sm:hidden">總大廳</span>
+      </a>
+      <button onclick="openProfileModal()" class="btn-3d bg-white/95 border-2 border-sky-300 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-2 min-w-0">
+        <span id="hudAvatar" class="text-xl sm:text-2xl">🧭</span>
+        <div class="text-left min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="hudName" class="font-black text-xs sm:text-sm truncate max-w-[82px] sm:max-w-[120px]">冒險小勇者</span>
+            <span id="hudBadge" class="text-sm" title="裝備徽章"></span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+            <span class="bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-md">Lv.<span id="hudLevel">1</span></span>
+            <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="hudExpBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+      </button>
     </div>
 
-    <!-- ==================== 頂部 HUD 狀態列 ==================== -->
-    <header class="relative z-20 px-3 pt-2.5 sm:px-6 sm:pt-3.5 flex flex-col gap-2 pointer-events-none">
-        <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 pointer-events-auto">
-            <!-- 左側：玩家頭像與等級稱號 -->
-            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <a href="index.html" onclick="SoundFX.click()" class="btn-3d bg-white/95 border-sky-200 hover:bg-sky-50 text-slate-800 border-2 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl shadow-md flex items-center gap-1 text-xs sm:text-sm font-black shrink-0" title="返回學習冒險群島總大廳">
-                    <span>🏝️</span>
-                    <span class="hidden sm:inline">返回群島總大廳</span>
-                    <span class="sm:hidden">總大廳</span>
-                </a>
-                <button onclick="openProfileModal()" class="flex items-center gap-2.5 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-white hover:scale-[1.02] transition text-left">
-                <div id="hudAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow-inner border-2 border-white shrink-0">
-                    🧒
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span id="hudPlayerName" class="font-black text-slate-800 text-sm sm:text-base truncate">數學小勇者</span>
-                        <span id="hudBadgeIcon" class="text-sm" title="裝備徽章">🌟</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span id="hudLevelText" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md">Lv.1 算數新手</span>
-                        <div class="w-14 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
-                            <div id="hudExpBar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-500" style="width: 20%"></div>
-                        </div>
-                    </div>
-                </div>
-            </button>
-            </div>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="bg-white/95 border-2 border-amber-300 px-2.5 py-1.5 rounded-2xl shadow flex items-center gap-1 text-xs sm:text-sm font-black text-amber-700">
+        <span>⭐</span><span id="hudScore">0</span>
+      </div>
+      <div class="bg-white/95 border-2 border-yellow-300 px-2.5 py-1.5 rounded-2xl shadow flex items-center gap-1 text-xs sm:text-sm font-black text-yellow-700">
+        <span>🪙</span><span id="hudCoins">0</span>
+      </div>
+      <button onclick="toggleSound()" id="soundBtn" class="btn-3d bg-white/95 border-2 border-slate-200 p-2 rounded-2xl shadow text-sm sm:text-base" title="音效開關">🔊</button>
+    </div>
+  </div>
+</header>
 
-            <!-- 右側：累積積分、金幣與音效開關 -->
-            <div class="flex items-center gap-1.5 sm:gap-2.5">
-                <!-- 累積積分 (仿參考圖深色膠囊) -->
-                <div class="flex items-center gap-1.5 bg-slate-800/90 text-white px-3 py-1.5 rounded-full shadow-md border border-slate-600/60" title="累積冒險積分">
-                    <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-xs font-black">★</span>
-                    <span id="hudScore" class="font-black text-sm sm:text-base tracking-wide">0</span>
-                </div>
+<!-- Title Banner -->
+<section class="max-w-5xl mx-auto px-3 pt-1 pb-2 text-center">
+  <div class="inline-flex items-center gap-2 bg-white/90 backdrop-blur border-2 border-sky-300 px-4 py-1.5 rounded-full shadow-sm">
+    <span class="text-lg">🌋</span>
+    <h1 class="font-black text-sm sm:text-lg text-sky-800">數字火山・五年級數學冒險島</h1>
+    <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">翰林版五上數學第6～10單元</span>
+  </div>
+</section>
 
-                <!-- 金幣數量 (仿參考圖白色膠囊) -->
-                <div class="flex items-center gap-1.5 bg-white/95 text-slate-800 px-3 py-1.5 rounded-full shadow-md border-2 border-amber-200" title="冒險金幣（可用於扭蛋）">
-                    <span class="w-5 h-5 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 text-white flex items-center justify-center text-xs font-black shadow-sm">$</span>
-                    <span id="hudCoins" class="font-black text-sm sm:text-base text-amber-600">0</span>
-                </div>
+<!-- Main Isometric Island Map -->
+<main class="max-w-5xl mx-auto px-3">
+  <div class="relative bg-white/75 backdrop-blur-md border-4 border-white rounded-3xl shadow-xl p-2 sm:p-4 overflow-hidden">
+    <!-- Decorative Clouds -->
+    <div class="pointer-events-none select-none opacity-65 text-4xl sm:text-5xl absolute top-4 left-6">☁️</div>
+    <div class="pointer-events-none select-none opacity-55 text-3xl sm:text-4xl absolute top-10 right-8">☁️</div>
+    <div class="pointer-events-none select-none opacity-50 text-4xl absolute bottom-16 left-10">☁️</div>
 
-                <!-- 音效開關 -->
-                <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 shadow-md border-2 border-white flex items-center justify-center text-lg hover:bg-slate-50 active:scale-95 transition" title="切換音效">
-                    🔊
-                </button>
-            </div>
-        </div>
-
-        <!-- 第二排：範圍標籤與進度提示 -->
-        <div class="max-w-5xl w-full mx-auto flex items-center justify-center gap-2 pointer-events-auto">
-            <div class="bg-slate-800 text-white text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
-                <span>📘 翰林五上・第二次段考範圍</span>
-                <span class="text-amber-300 hidden sm:inline">（第6～10單元）</span>
-            </div>
-            <div id="dailyBonusBadge" class="bg-gradient-to-r from-rose-500 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1 animate-pulse">
-                <span>🔥 通關進度</span>
-                <span id="hudProgressCount">0/10</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== 中央浮空島嶼地圖區域 ==================== -->
-    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto flex flex-col items-center justify-center px-2 overflow-hidden">
+    <!-- Interactive Island SVG -->
+    <div class="w-full max-w-3xl mx-auto island-float">
+      <svg id="islandSvg" viewBox="0 0 800 500" class="w-full h-auto drop-shadow-xl">
         
-        <!-- 島嶼標題招牌 (仿參考圖藍色圓角外框白底大字) -->
-        <div class="relative z-20 -mb-3 sm:-mb-5 pointer-events-none flex flex-col items-center">
-            <div class="bg-white/95 border-4 border-sky-400 px-6 py-1.5 sm:px-8 sm:py-2 rounded-full shadow-lg">
-                <h1 class="text-xl sm:text-3xl font-black text-slate-800 tracking-wider flex items-center gap-2">
-                    <span>🌋 數字火山</span>
-                </h1>
-            </div>
-            <span class="text-xs sm:text-sm font-black text-sky-700 bg-white/80 px-2.5 py-0.5 rounded-full mt-1 shadow-sm">
-                數學冒險島
-            </span>
+  <defs>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient>
+    <linearGradient id="rockG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#92400e"/><stop offset="100%" stop-color="#451a03"/></linearGradient>
+    <linearGradient id="grassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#22c55e"/></linearGradient>
+  </defs>
+  <ellipse cx="400" cy="435" rx="310" ry="42" fill="rgba(14,116,144,0.16)"/>
+  <polygon points="105,310 400,455 695,310 640,395 400,485 160,395" fill="url(#rockG)"/>
+  <polygon points="105,310 400,175 695,310 400,455" fill="url(#grassG)" stroke="#16a34a" stroke-width="4"/>
+  <!-- Volcano Mountain -->
+  <polygon points="270,235 375,85 425,85 530,235" fill="#78350f"/>
+  <polygon points="365,98 375,85 425,85 435,98 415,112 398,100 382,114" fill="#ef4444"/>
+  <ellipse cx="400" cy="86" rx="26" ry="8" fill="#f97316"/>
+  <!-- Lava & Pine Trees -->
+  <path d="M 392 94 Q 382 135 398 165" stroke="#fb923c" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <polygon points="185,295 200,260 215,295" fill="#15803d"/>
+  <polygon points="605,280 620,245 635,280" fill="#15803d"/>
+  <polygon points="240,385 253,355 266,385" fill="#166534"/>
+
+        <!-- Path connecting 10 nodes -->
+        <path d="M 135 375 Q 205 395 265 360 T 395 335 T 535 350 T 655 300 T 580 225 T 445 235 T 310 210 T 215 150 T 395 105"
+              fill="none" stroke="#fef3c7" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 10" opacity="0.9"/>
+        <g id="stageNodesLayer"></g>
+        <g id="heroMarker" class="hero-hop" pointer-events="none">
+          <circle cx="0" cy="-34" r="18" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+          <text id="heroSvgEmoji" x="0" y="-27" text-anchor="middle" font-size="20">🧭</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Selected Stage Action Card -->
+    <div class="max-w-2xl mx-auto mt-2 bg-white/95 border-2 border-sky-300 rounded-2xl p-3.5 sm:p-4 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <div id="selStageBadge" class="w-12 h-12 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow">1</div>
+        <div>
+          <div class="flex items-center justify-center sm:justify-start gap-2">
+            <h2 id="selStageTitle" class="font-black text-base sm:text-lg text-slate-800">第 1 關</h2>
+            <span id="selStageStars" class="text-sm">☆☆☆</span>
+          </div>
+          <p id="selStageDesc" class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">準備好開始冒險了嗎？</p>
         </div>
+      </div>
+      <button onclick="startSelectedStage()" class="btn-3d bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black px-6 py-3 rounded-2xl text-sm sm:text-base shadow-md w-full sm:w-auto shrink-0 flex items-center justify-center gap-2">
+        <span>⚔️</span><span>開始闖關</span>
+      </button>
+    </div>
+  </div>
+</main>
 
-        <!-- 浮空島嶼互動畫布容器 -->
-        <div class="relative w-full h-full max-h-[540px] flex items-center justify-center">
-            
-            <!-- 遠景左側小浮空島裝飾 (幾何低多邊形風格) -->
-            <svg class="hidden md:block absolute left-2 top-1/4 w-44 h-44 island-float-delay pointer-events-none opacity-95" viewBox="0 0 200 200">
-                <!-- 岩石底部 -->
-                <polygon points="35,95 165,95 140,155 95,180 55,145" fill="#8b6f5c"/>
-                <polygon points="35,95 95,95 95,180 55,145" fill="#735a49"/>
-                <polygon points="95,95 165,95 140,155 95,180" fill="#9c7e69"/>
-                <!-- 草地頂層 -->
-                <ellipse cx="100" cy="95" rx="68" ry="26" fill="#86efac"/>
-                <ellipse cx="100" cy="92" rx="64" ry="22" fill="#4ade80"/>
-                <!-- 低多邊形小樹 -->
-                <rect x="62" y="65" width="6" height="22" fill="#78350f"/>
-                <polygon points="65,30 45,70 85,70" fill="#22c55e"/>
-                <polygon points="65,30 65,70 85,70" fill="#16a34a"/>
-                <rect x="122" y="70" width="5" height="18" fill="#78350f"/>
-                <polygon points="124,42 108,74 140,74" fill="#34d399"/>
-            </svg>
+<!-- Bottom Navigation Dock -->
+<nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t-2 border-slate-200 px-2 py-2 shadow-lg">
+  <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1.5 text-center">
+    <button onclick="openModal('questModal')" class="btn-3d bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">📋</span>
+      <span class="text-[11px] font-black text-amber-900">每日任務</span>
+    </button>
+    <button onclick="openMistakeModal()" class="btn-3d bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl py-1.5 px-1 flex flex-col items-center relative">
+      <span class="text-lg">📕</span>
+      <span class="text-[11px] font-black text-rose-900">錯題本</span>
+      <span id="mistakeCountBadge" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
+    </button>
+    <button onclick="openModal('cheatModal')" class="btn-3d bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">📜</span>
+      <span class="text-[11px] font-black text-sky-900">重點小抄</span>
+    </button>
+    <button onclick="openGachaModal()" class="btn-3d bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">🥚</span>
+      <span class="text-[11px] font-black text-purple-900">獎勵扭蛋</span>
+    </button>
+    <button onclick="openCertModal()" class="btn-3d bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl py-1.5 px-1 flex flex-col items-center">
+      <span class="text-lg">🏆</span>
+      <span class="text-[11px] font-black text-emerald-900">榮譽證書</span>
+    </button>
+  </div>
+</nav>
 
-            <!-- 遠景右側小浮空島裝飾 -->
-            <svg class="hidden md:block absolute right-2 bottom-16 w-40 h-40 island-float pointer-events-none opacity-95" viewBox="0 0 200 200">
-                <polygon points="40,90 160,90 135,150 98,170 60,140" fill="#8b6f5c"/>
-                <polygon points="40,90 98,90 98,170 60,140" fill="#6e5544"/>
-                <ellipse cx="100" cy="90" rx="62" ry="22" fill="#86efac"/>
-                <!-- 小蘑菇 -->
-                <rect x="85" y="68" width="8" height="16" rx="2" fill="#fef3c7"/>
-                <path d="M72,70 Q89,45 106,70 Z" fill="#f43f5e"/>
-                <circle cx="84" cy="60" r="3" fill="#fff"/>
-                <circle cx="95" cy="63" r="2.5" fill="#fff"/>
-            </svg>
+<!-- Quiz Modal -->
+<div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+  <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-sky-300 overflow-hidden my-auto">
+    <!-- Quiz Header -->
+    <div class="bg-gradient-to-r from-sky-500 to-indigo-600 text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span id="quizStageTag" class="bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-black">第 1 關</span>
+        <span id="quizProgressText" class="font-black text-sm">第 1 / 5 題</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="quizComboBadge" class="hidden bg-yellow-300 text-slate-900 px-2.5 py-0.5 rounded-full text-xs font-black">🔥 連勝 x2</span>
+        <button onclick="closeQuizModal()" class="bg-white/20 hover:bg-white/30 rounded-xl px-2.5 py-1 text-xs font-black">✕ 離開</button>
+      </div>
+    </div>
 
-            <!-- 中央主島：數字火山 + 關卡節點地圖 -->
-            <div id="islandStage" class="relative w-full max-w-[680px] aspect-[16/11] sm:aspect-[16/10] island-float">
-                
-                <!-- 島嶼基底 SVG (低多邊形立體火山 + 綠地 + 瀑布 + 路徑) -->
-                <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
-                    <defs>
-                        <linearGradient id="rockLeft" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#8d6e63"/>
-                            <stop offset="100%" stop-color="#5d4037"/>
-                        </linearGradient>
-                        <linearGradient id="rockRight" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#a1887f"/>
-                            <stop offset="100%" stop-color="#6d4c41"/>
-                        </linearGradient>
-                        <linearGradient id="grassTop" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#a7f3d0"/>
-                            <stop offset="40%" stop-color="#6ee7b7"/>
-                            <stop offset="100%" stop-color="#34d399"/>
-                        </linearGradient>
-                        <linearGradient id="volcanoBody" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#795548"/>
-                            <stop offset="100%" stop-color="#4e342e"/>
-                        </linearGradient>
-                        <linearGradient id="lavaGlow" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#fef08a"/>
-                            <stop offset="50%" stop-color="#f97316"/>
-                            <stop offset="100%" stop-color="#dc2626"/>
-                        </linearGradient>
-                    </defs>
-
-                    <!-- 島嶼下方浮空倒錐岩石群 (低多邊形刻面) -->
-                    <polygon points="75,275 240,275 210,395 140,360" fill="#6d4c41"/>
-                    <polygon points="240,275 400,275 400,465 210,395" fill="url(#rockLeft)"/>
-                    <polygon points="400,275 585,275 595,390 400,465" fill="url(#rockRight)"/>
-                    <polygon points="585,275 725,275 660,365 595,390" fill="#795548"/>
-                    <!-- 懸浮碎石 -->
-                    <polygon points="180,415 200,410 192,432" fill="#795548"/>
-                    <polygon points="580,420 605,415 595,440" fill="#8d6e63"/>
-                    <polygon points="390,472 412,470 402,492" fill="#5d4037"/>
-
-                    <!-- 島嶼草地厚度邊緣 -->
-                    <ellipse cx="400" cy="278" rx="330" ry="125" fill="#10b981"/>
-                    <!-- 島嶼主草地表面 -->
-                    <ellipse cx="400" cy="266" rx="328" ry="120" fill="url(#grassTop)"/>
-                    <!-- 草地內層高光區 -->
-                    <ellipse cx="400" cy="268" rx="285" ry="98" fill="#86efac" opacity="0.65"/>
-
-                    <!-- 右側藍色小瀑布與水池 (對應第2關異分母加減瀑布) -->
-                    <ellipse cx="255" cy="318" rx="44" ry="18" fill="#38bdf8" opacity="0.85"/>
-                    <path d="M235,325 Q245,365 240,405 L262,405 Q265,365 258,325 Z" fill="#7dd3fc" opacity="0.8"/>
-
-                    <!-- 後方主火山體 (仿參考圖右側大火山，移至中後方做為最終BOSS殿堂) -->
-                    <g transform="translate(495, 55)">
-                        <!-- 火山錐體 -->
-                        <polygon points="75,35 135,35 195,165 15,165" fill="url(#volcanoBody)"/>
-                        <polygon points="105,35 135,35 195,165 105,165" fill="#5d4037"/>
-                        <!-- 火山口熔岩 -->
-                        <ellipse cx="105" cy="35" rx="30" ry="9" fill="#3e2723"/>
-                        <ellipse cx="105" cy="35" rx="22" ry="6" fill="url(#lavaGlow)"/>
-                        <!-- 流下的岩漿 -->
-                        <path d="M92,41 Q88,65 96,82 Q102,68 106,88 Q112,66 118,41 Z" fill="url(#lavaGlow)"/>
-                        <!-- 火山煙霧 -->
-                        <circle cx="95" cy="15" r="8" fill="#ffffff" opacity="0.75"/>
-                        <circle cx="114" cy="6" r="11" fill="#ffffff" opacity="0.6"/>
-                    </g>
-
-                    <!-- 裝飾低多邊形松樹群 (仿參考圖幾何樹木) -->
-                    <g transform="translate(115, 195)">
-                        <rect x="16" y="38" width="8" height="18" fill="#78350f"/>
-                        <polygon points="20,5 0,42 40,42" fill="#16a34a"/>
-                        <polygon points="20,5 20,42 40,42" fill="#15803d"/>
-                    </g>
-                    <g transform="translate(155, 175)">
-                        <rect x="14" y="34" width="6" height="16" fill="#78350f"/>
-                        <polygon points="17,4 0,36 34,36" fill="#22c55e"/>
-                    </g>
-                    <g transform="translate(88, 240)">
-                        <rect x="13" y="30" width="6" height="15" fill="#78350f"/>
-                        <polygon points="16,2 0,32 32,32" fill="#4ade80"/>
-                    </g>
-                    <g transform="translate(665, 225)">
-                        <rect x="14" y="34" width="7" height="16" fill="#78350f"/>
-                        <polygon points="17,4 0,36 34,36" fill="#16a34a"/>
-                    </g>
-                    <g transform="translate(415, 165)">
-                        <rect x="12" y="28" width="6" height="14" fill="#78350f"/>
-                        <polygon points="15,2 0,30 30,30" fill="#22c55e"/>
-                    </g>
-
-                    <!-- 蜿蜒冒險石階路徑 (連接 10 個關卡座標) -->
-                    <path id="islandPathBg"
-                          d="M 150,315 Q 200,340 250,315 T 345,275 T 275,215 T 370,185 T 470,225 T 425,295 T 535,320 T 625,275 T 600,195"
-                          fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-                    <path id="islandPathDash"
-                          d="M 150,315 Q 200,340 250,315 T 345,275 T 275,215 T 370,185 T 470,225 T 425,295 T 535,320 T 625,275 T 600,195"
-                          fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
-                </svg>
-
-                <!-- 關卡節點按鈕容器 (由 JS 動態渲染並精準定位在百分比座標上) -->
-                <div id="nodesContainer" class="absolute inset-0"></div>
-            </div>
+    <!-- BOSS HP Bar (Stage 10 only) -->
+    <div id="bossBarWrap" class="hidden bg-slate-900 text-white px-4 py-2 flex items-center gap-3">
+      <span class="text-xl">🐉</span>
+      <div class="flex-1">
+        <div class="flex justify-between text-xs font-black text-amber-300 mb-1">
+          <span>火山算數巨龍王</span>
+          <span id="bossHpText">HP 5 / 5</span>
         </div>
-    </main>
+        <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+          <div id="bossHpBar" class="h-full bg-gradient-to-r from-red-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
 
-    <!-- ==================== 底部關卡資訊卡 & 快捷工具列 ==================== -->
-    <footer class="relative z-20 px-3 pb-3 sm:px-6 sm:pb-4 flex flex-col gap-2.5 max-w-2xl w-full mx-auto">
+    <!-- Question Body -->
+    <div class="p-4 sm:p-6">
+      <div id="quizSvgBox" class="hidden mb-4 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 flex justify-center"></div>
+      <h3 id="quizQuestionText" class="text-base sm:text-xl font-black text-slate-800 leading-relaxed mb-4">題目載入中...</h3>
+
+      <!-- Options A, B, C, D -->
+      <div id="quizOptionsBox" class="grid grid-cols-1 gap-2.5"></div>
+
+      <!-- Hint & Explanation Area -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="toggleHint()" id="hintBtn" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black">
+          🧚‍♀️ 小精靈提示
+        </button>
+        <span class="text-[11px] font-bold text-slate-400">選項順序已隨機排列，請仔細思考作答！</span>
+      </div>
+
+      <div id="hintBox" class="hidden mt-3 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-xs sm:text-sm text-amber-900 font-bold"></div>
+
+      <div id="feedbackBox" class="hidden mt-4 rounded-2xl p-4 border-2">
+        <div id="feedbackTitle" class="font-black text-base mb-1"></div>
+        <p id="feedbackExplain" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        <div class="mt-3 text-right">
+          <button onclick="nextQuestion()" id="nextQBtn" class="btn-3d bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black px-5 py-2 rounded-xl text-sm">下一題 ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stage Clear Modal -->
+<div id="clearModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-300">
+    <div id="clearEmoji" class="text-6xl mb-2">🎉</div>
+    <h3 id="clearTitle" class="text-2xl font-black text-slate-800">關卡挑戰完成！</h3>
+    <div id="clearStars" class="text-4xl my-3">⭐⭐⭐</div>
+    <p id="clearStats" class="text-sm font-bold text-slate-600 mb-4">答對 5 / 5 題！獲得 +100 積分、+50 金幣</p>
+    <button onclick="closeClearModal()" class="btn-3d bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black w-full py-3 rounded-2xl text-base">返回冒險地圖</button>
+  </div>
+</div>
+
+<!-- Mistake Notebook Modal -->
+<div id="mistakeModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-2xl rounded-3xl p-5 shadow-2xl border-4 border-rose-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-rose-700 flex items-center gap-2"><span>📕</span><span>我的專屬錯題筆記本</span></h3>
+      <div class="flex items-center gap-2">
+        <button onclick="retryAllMistakes()" id="retryAllBtn" class="hidden btn-3d bg-rose-600 text-white text-xs font-black px-3 py-1.5 rounded-xl">⚔️ 全部重練</button>
+        <button onclick="closeModal('mistakeModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+      </div>
+    </div>
+    <div id="mistakeList" class="overflow-y-auto py-3 space-y-3 flex-1"></div>
+  </div>
+</div>
+
+<!-- Cheat Sheet Modal -->
+<div id="cheatModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-2xl rounded-3xl p-5 shadow-2xl border-4 border-sky-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-sky-800 flex items-center gap-2"><span>📜</span><span>數字火山・五年級數學冒險島・精華重點小抄</span></h3>
+      <button onclick="closeModal('cheatModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="overflow-y-auto py-3 space-y-3 text-sm text-slate-700">
+      
+          <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200"><b>1. 面積三大公式：</b>平行四邊形 ＝ <b>底 × 高</b>；三角形 ＝ <b>底 × 高 ÷ 2</b>；梯形 ＝ <b>(上底 ＋ 下底) × 高 ÷ 2</b>。</div>
+          <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200"><b>2. 分配律與連除：</b>a × b ＋ a × c ＝ <b>a × (b ＋ c)</b>；a ÷ b ÷ c ＝ <b>a ÷ (b × c)</b>。</div>
+          <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200"><b>3. 對稱軸數量：</b>等腰三角形 1 條、長方形 2 條、正三角形 3 條、正方形 4 條、圓形無限多條。</div>
         
-        <!-- 關卡資訊白色圓角卡片 (仿參考圖「文字森林 -> 進入」卡片) -->
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 sm:p-4 shadow-xl border-2 border-white flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <!-- 關卡主題圖示方塊 -->
-                <div id="cardStageIcon" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-400 to-red-500 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
-                    🌲
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span id="cardStageBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">第 1 關</span>
-                        <span id="cardStageStars" class="text-xs text-amber-400 tracking-tighter">☆☆☆</span>
-                    </div>
-                    <h2 id="cardStageTitle" class="font-black text-slate-800 text-base sm:text-lg truncate mt-0.5">擴分與約分之森</h2>
-                    <p id="cardStageDesc" class="text-xs text-slate-500 truncate">第6單元｜異分母分數的加減（基礎）</p>
-                </div>
-            </div>
-
-            <!-- 進入闖關按鈕 (仿參考圖紅色大按鈕) -->
-            <button id="enterStageBtn" onclick="startSelectedStage()" class="btn-3d shrink-0 bg-gradient-to-b from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-sm sm:text-base px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-[0_4px_0_#9f1239] flex items-center gap-1.5">
-                <span>進入闖關</span>
-                <span>▶</span>
-            </button>
-        </div>
-
-        <!-- 底部功能導覽列 (仿參考圖底部白色功能列：錯題本、扭蛋、公式小抄、重設) -->
-        <nav class="bg-white/95 backdrop-blur-md rounded-2xl px-2 py-2 shadow-lg border border-white grid grid-cols-4 gap-1 text-center">
-            <button onclick="openWrongBookModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
-                <span class="text-xl">📕</span>
-                <span class="text-xs font-bold text-slate-700 mt-0.5">錯題本</span>
-                <span id="wrongCountBadge" class="hidden absolute top-0.5 right-4 sm:right-7 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">0</span>
-            </button>
-
-            <button onclick="openGachaModal()" class="relative flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
-                <span class="text-xl">🥚</span>
-                <span class="text-xs font-bold text-slate-700 mt-0.5">獎勵扭蛋</span>
-                <span id="gachaDot" class="hidden absolute top-1 right-5 sm:right-8 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
-            </button>
-
-            <button onclick="openFormulaModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
-                <span class="text-xl">📐</span>
-                <span class="text-xs font-bold text-slate-700 mt-0.5">公式小抄</span>
-            </button>
-
-            <button onclick="openProfileModal()" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-100 active:scale-95 transition">
-                <span class="text-xl">🏆</span>
-                <span class="text-xs font-bold text-slate-700 mt-0.5">勇者檔案</span>
-            </button>
-        </nav>
-    </footer>
-
-    <!-- ==================== 闖關答題全螢幕互動視窗 ==================== -->
-    <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-        <div id="quizCard" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-sky-200 overflow-hidden flex flex-col max-h-[94dvh]">
-            
-            <!-- 答題頂部狀態列 -->
-            <div class="bg-gradient-to-r from-sky-500 to-indigo-500 text-white px-4 py-3 flex items-center justify-between gap-2">
-                <button onclick="confirmExitQuiz()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold transition">
-                    ✕ 撤退
-                </button>
-
-                <div class="flex flex-col items-center flex-1 max-w-xs">
-                    <div class="flex items-center gap-2 text-xs font-bold mb-1">
-                        <span id="quizStageName">第1關</span>
-                        <span>•</span>
-                        <span id="quizQuestionCounter">第 1 / 5 題</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
-                        <div id="quizProgressBar" class="h-full bg-amber-300 transition-all duration-300 rounded-full" style="width: 20%"></div>
-                    </div>
-                </div>
-
-                <!-- 愛心生命值 & 連擊顯示 -->
-                <div class="flex items-center gap-2">
-                    <div id="quizComboBadge" class="hidden bg-amber-400 text-slate-900 text-xs font-black px-2 py-0.5 rounded-full animate-bounce">
-                        🔥 2連擊!
-                    </div>
-                    <div id="quizHearts" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️</div>
-                </div>
-            </div>
-
-            <!-- BOSS 戰專屬血條區塊 (僅第10關顯示) -->
-            <div id="bossBanner" class="hidden bg-gradient-to-r from-red-900 via-rose-800 to-orange-900 text-white px-4 py-2.5 flex items-center justify-between gap-3 border-b-2 border-amber-400">
-                <div class="flex items-center gap-2.5">
-                    <div id="bossSprite" class="text-3xl sm:text-4xl dragon-idle">🐉</div>
-                    <div>
-                        <div class="text-xs font-black text-amber-300">FINAL BOSS｜熔岩領主</div>
-                        <div class="text-sm font-black">火山算數巨龍王</div>
-                    </div>
-                </div>
-                <div class="flex-1 max-w-[200px]">
-                    <div class="flex justify-between text-[11px] font-bold mb-1">
-                        <span>巨龍 HP</span>
-                        <span id="bossHpText">500 / 500</span>
-                    </div>
-                    <div class="w-full h-3 bg-black/40 rounded-full overflow-hidden border border-amber-400/50">
-                        <div id="bossHpBar" class="h-full bg-gradient-to-r from-red-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 題目內容捲動區 -->
-            <div class="p-4 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
-                
-                <!-- 題目敘述與 SVG 幾何圖示框 -->
-                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border-2 border-slate-200/80">
-                    <div class="flex items-center justify-between mb-2">
-                        <span id="questionTopicTag" class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">
-                            單元觀念
-                        </span>
-                        <button onclick="toggleHintBox()" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-1 rounded-full flex items-center gap-1 transition">
-                            <span>🧚‍♀️ 小精靈提示</span>
-                        </button>
-                    </div>
-
-                    <!-- 題目文字 -->
-                    <div id="questionText" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
-                        題目載入中...
-                    </div>
-
-                    <!-- 幾何圖形/輔助圖示區 (SVG) -->
-                    <div id="questionSvgBox" class="hidden mt-3 flex justify-center items-center bg-white rounded-xl p-3 border border-slate-200">
-                    </div>
-
-                    <!-- 小精靈提示展開區 -->
-                    <div id="hintBox" class="hidden mt-3 bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl text-xs sm:text-sm text-amber-900 flex items-start gap-2">
-                        <span class="text-lg">🧚‍♀️</span>
-                        <div id="hintText" class="leading-relaxed font-medium"></div>
-                    </div>
-                </div>
-
-                <!-- 4 個選項按鈕網格 -->
-                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                </div>
-
-                <!-- 答題回饋與解析框 -->
-                <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 transition-all">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div id="feedbackTitle" class="font-black text-base sm:text-lg flex items-center gap-1.5"></div>
-                        <span id="feedbackPoints" class="text-xs font-black px-2.5 py-1 rounded-full"></span>
-                    </div>
-                    <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
-                    <div class="mt-3 flex justify-end">
-                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm px-5 py-2.5 rounded-xl shadow-[0_3px_0_#3730a3]">
-                            下一題 ➔
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
+  </div>
+</div>
 
-    <!-- ==================== 過關結算視窗 ==================== -->
-    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-300 relative overflow-hidden">
-            <div id="resultEmoji" class="text-6xl mb-2 animate-bounce">🎉</div>
-            <h3 id="resultTitle" class="text-2xl font-black text-slate-800">關卡挑戰成功！</h3>
-            <p id="resultSubtitle" class="text-sm text-slate-500 font-bold mt-1">你成功守護了數字火山的知識水晶！</p>
+<!-- Gacha Modal -->
+<div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl border-4 border-purple-200 max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-purple-800">🥚 冒險徽章扭蛋機（每次 50 🪙）</h3>
+      <button onclick="closeModal('gachaModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="py-4 text-center">
+      <button onclick="pullGacha()" class="btn-3d bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black px-6 py-3 rounded-2xl shadow-lg text-base">
+        🎲 花費 50 金幣抽一枚徽章！
+      </button>
+      <p id="gachaMsg" class="text-xs font-bold text-purple-700 mt-2 min-h-[18px]">點擊徽章可裝備在左上角頭像旁！</p>
+    </div>
+    <div id="badgeGrid" class="grid grid-cols-4 gap-2.5 overflow-y-auto p-1"></div>
+  </div>
+</div>
 
-            <!-- 星星評級 -->
-            <div id="resultStars" class="text-4xl my-3 tracking-widest text-amber-400">⭐⭐⭐</div>
+<!-- Quest Modal -->
+<div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border-4 border-amber-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-amber-800">📋 每日冒險任務</h3>
+      <button onclick="closeModal('questModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div id="questList" class="py-3 space-y-2.5 text-sm"></div>
+  </div>
+</div>
 
-            <!-- 獎勵統計卡片 -->
-            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 grid grid-cols-2 gap-3 my-4">
-                <div class="bg-white p-2.5 rounded-xl shadow-sm">
-                    <div class="text-xs text-slate-400 font-bold">獲得積分</div>
-                    <div id="resultScoreEarned" class="text-xl font-black text-indigo-600 mt-0.5">+150</div>
-                </div>
-                <div class="bg-white p-2.5 rounded-xl shadow-sm">
-                    <div class="text-xs text-slate-400 font-bold">獲得金幣</div>
-                    <div id="resultCoinsEarned" class="text-xl font-black text-amber-500 mt-0.5">+30</div>
-                </div>
-            </div>
+<!-- Certificate Modal -->
+<div id="certModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-gradient-to-b from-amber-50 to-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border-4 border-amber-400 text-center">
+    <div class="text-5xl mb-2">🎓</div>
+    <h3 class="text-xl font-black text-amber-900">五年級數學小博士榮譽證書</h3>
+    <p class="text-xs font-bold text-slate-500 mt-1">翰林版國小學習冒險群島認證</p>
+    <div class="my-4 bg-white border-2 border-amber-200 rounded-2xl p-4">
+      <p class="text-sm text-slate-600">茲證明小勇者</p>
+      <p id="certHeroName" class="text-2xl font-black text-slate-900 my-1">冒險小勇者</p>
+      <p id="certStatusText" class="text-xs sm:text-sm font-bold text-amber-700 mt-2">目前進度：已完成 0 / 10 關</p>
+    </div>
+    <button onclick="closeModal('certModal')" class="btn-3d bg-amber-500 text-white font-black px-6 py-2.5 rounded-2xl text-sm">太棒了！</button>
+  </div>
+</div>
 
-            <div id="resultUnlockMsg" class="hidden mb-4 bg-emerald-50 text-emerald-700 text-xs font-black py-2 px-3 rounded-xl border border-emerald-200">
-                🔓 已解鎖下一座冒險關卡！
-            </div>
+<!-- Profile Modal -->
+<div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border-4 border-slate-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <h3 class="text-lg font-black text-slate-800">🧑‍🚀 勇者檔案設定</h3>
+      <button onclick="closeModal('profileModal')" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-xl text-xs font-black">✕</button>
+    </div>
+    <div class="py-4 space-y-4">
+      <div>
+        <label class="block text-xs font-black text-slate-600 mb-1">勇者暱稱</label>
+        <input id="nameInput" type="text" maxlength="12" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm focus:outline-none focus:border-amber-500" placeholder="輸入你的名字" />
+      </div>
+      <div>
+        <label class="block text-xs font-black text-slate-600 mb-1">選擇頭像</label>
+        <div id="avatarChoices" class="grid grid-cols-6 gap-2 text-2xl"></div>
+      </div>
+      <button onclick="saveProfile()" class="btn-3d bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black w-full py-2.5 rounded-2xl text-sm">儲存設定</button>
+    </div>
+  </div>
+</div>
 
-            <div class="flex gap-2.5">
-                <button onclick="closeResultModal()" class="flex-1 btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 rounded-2xl">
-                    返回地圖
-                </button>
-                <button id="resultNextStageBtn" onclick="playNextStageFromResult()" class="flex-1 btn-3d bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#be123c]">
-                    挑戰下一關 ▶
-                </button>
-            </div>
+<script>
+const SAVE_KEYS = ["math_volcano_island_v1", "math_volcano_g5_v1"];
+const STAGES = [{"id": 1, "title": "擴分約分與通分", "desc": "最簡分數約分、異分母通分與大小比較"}, {"id": 2, "title": "異分母分數加減", "desc": "異分母帶分數進退位加減應用題"}, {"id": 3, "title": "平行四邊形與三角", "desc": "底與高的對應關係及面積公式計算"}, {"id": 4, "title": "梯形與複合面積", "desc": "梯形面積公式、已知面積反求高與切割法"}, {"id": 5, "title": "時間的乘除計算", "desc": "時、分、秒 60 進位與日、時 24 進位乘除"}, {"id": 6, "title": "多位小數與分配律", "desc": "三位小數加減對齊、乘法分配律與連除性質"}, {"id": 7, "title": "整數四則簡化計算", "desc": "拆數簡算、千分位認識與括號運算規則"}, {"id": 8, "title": "線對稱圖形奧祕", "desc": "常見幾何圖形對稱軸數量與垂直平分性質"}, {"id": 9, "title": "五上數學總複習", "desc": "跨單元綜合應用與易錯觀念大檢測"}, {"id": 10, "title": "火山算數巨龍王 BOSS", "desc": "最終試煉！挑戰火山算數巨龍王贏得榮譽"}];
+const QUESTIONS = [{"stage": 1, "q": "把 12/18 約分成最簡分數是多少？", "options": ["2/3", "3/4", "6/9", "4/6"], "ans": 0, "hint": "分子和分母同時除以最大公因數 6。", "explain": "12÷6 ＝ 2，18÷6 ＝ 3，所以是 2/3。"}, {"stage": 1, "q": "計算：1/3 ＋ 1/4 ＝ ？", "options": ["5/12", "1/12", "7/12", "2/7"], "ans": 2, "hint": "先通分，分母 3 和 4 的最小公倍數是 12。", "explain": "4/12 ＋ 3/12 ＝ 7/12。"}, {"stage": 1, "q": "計算：5/6 － 1/2 ＝ ？", "options": ["1/3", "2/3", "4/4", "1/4"], "ans": 0, "hint": "1/2 擴分成 3/6 再相減。", "explain": "5/6 － 3/6 ＝ 2/6 ＝ 1/3。"}, {"stage": 1, "q": "比較大小：3/4 和 5/7 哪一個比較大？", "options": ["無法比較", "3/4 比較大", "5/7 比較大", "一樣大"], "ans": 1, "hint": "通分成同分母 28：21/28 和 20/28。", "explain": "3/4 ＝ 21/28 ＞ 5/7 ＝ 20/28。"}, {"stage": 1, "q": "1/5 ＝ (  )/25，括號裡應該填多少？", "options": ["15", "5", "20", "10"], "ans": 1, "hint": "分母 5 乘以 5 變成 25，分子也要乘以 5。", "explain": "1 × 5 ＝ 5。"}, {"stage": 2, "q": "計算：1 又 2/3 ＋ 2 又 1/6 ＝ ？", "options": ["3 又 5/6", "3 又 1/2", "3 又 3/9", "4 又 1/6"], "ans": 0, "hint": "2/3 通分成 4/6 再相加。", "explain": "1 又 4/6 ＋ 2 又 1/6 ＝ 3 又 5/6。"}, {"stage": 2, "q": "計算：3 又 1/4 － 1 又 3/8 ＝ ？", "options": ["2 又 1/8", "1 又 5/8", "1 又 7/8", "2 又 2/4"], "ans": 2, "hint": "1/4 ＝ 2/8，不夠減 3/8，向整數借 1 變成 2 又 10/8。", "explain": "2 又 10/8 － 1 又 3/8 ＝ 1 又 7/8。"}, {"stage": 2, "q": "一條繩子長 2 又 1/2 公尺，剪去 3/5 公尺後，還剩多少公尺？", "options": ["1 又 4/5 公尺", "1 又 9/10 公尺", "2 又 1/10 公尺", "2 又 2/3 公尺"], "ans": 1, "hint": "通分成同分母 10：2 又 5/10 － 6/10。", "explain": "1 又 15/10 － 6/10 ＝ 1 又 9/10 公尺。"}, {"stage": 2, "q": "甲數是 5/8，乙數比甲數多 1/4，乙數是多少？", "options": ["1", "7/8", "3/4", "6/12"], "ans": 1, "hint": "1/4 ＝ 2/8。", "explain": "5/8 ＋ 2/8 ＝ 7/8。"}, {"stage": 2, "q": "計算：4 － 2 又 3/7 ＝ ？", "options": ["2 又 3/7", "2 又 4/7", "1 又 3/7", "1 又 4/7"], "ans": 3, "hint": "4 ＝ 3 又 7/7。", "explain": "3 又 7/7 － 2 又 3/7 ＝ 1 又 4/7。"}, {"stage": 3, "q": "一個平行四邊形的底是 12 公分，高是 8 公分，面積是多少平方公分？", "options": ["48 平方公分", "40 平方公分", "96 平方公分", "20 平方公分"], "ans": 2, "hint": "平行四邊形面積 ＝ 底 × 高。", "explain": "12 × 8 ＝ 96 平方公分。"}, {"stage": 3, "q": "一個三角形的底是 14 公分，高是 6 公分，面積是多少平方公分？", "options": ["42 平方公分", "20 平方公分", "28 平方公分", "84 平方公分"], "ans": 0, "hint": "三角形面積 ＝ 底 × 高 ÷ 2。", "explain": "14 × 6 ÷ 2 ＝ 42 平方公分。"}, {"stage": 3, "q": "一個梯形的上底是 5 公分，下底是 9 公分，高是 4 公分，面積是多少平方公分？", "options": ["18 平方公分", "56 平方公分", "36 平方公分", "28 平方公分"], "ans": 3, "hint": "梯形面積 ＝ (上底 ＋ 下底) × 高 ÷ 2。", "explain": "(5 ＋ 9) × 4 ÷ 2 ＝ 14 × 4 ÷ 2 ＝ 28 平方公分。"}, {"stage": 3, "q": "已知平行四邊形面積是 72 平方公分，底是 9 公分，高是多少公分？", "options": ["4 公分", "8 公分", "16 公分", "9 公分"], "ans": 1, "hint": "高 ＝ 面積 ÷ 底。", "explain": "72 ÷ 9 ＝ 8 公分。"}, {"stage": 3, "q": "兩個等底等高的三角形，它們的面積有什麼關係？", "options": ["形狀一定完全一樣", "周長一定相等", "無法比較", "面積一定相等"], "ans": 3, "hint": "三角形面積只和「底」與「高」有關。", "explain": "因為底和高都相等，所以 底×高÷2 的結果一定相等。"}, {"stage": 4, "q": "一個三角形面積是 30 平方公分，底是 10 公分，高是多少公分？", "options": ["15 公分", "3 公分", "6 公分", "12 公分"], "ans": 2, "hint": "高 ＝ 面積 × 2 ÷ 底。", "explain": "30 × 2 ÷ 10 ＝ 6 公分。"}, {"stage": 4, "q": "在平行四邊形中，底不變，高變成原來的 3 倍，面積會變成原來的幾倍？", "options": ["3 倍", "6 倍", "不變", "9 倍"], "ans": 0, "hint": "面積 ＝ 底 × 高。", "explain": "高變 3 倍，面積也變成原來的 3 倍。"}, {"stage": 4, "q": "一個梯形面積是 45 平方公分，上底 4 公分、下底 6 公分，高是多少公分？", "options": ["18 公分", "9 公分", "5 公分", "4.5 公分"], "ans": 1, "hint": "高 ＝ 面積 × 2 ÷ (上底 ＋ 下底)。", "explain": "45 × 2 ÷ (4 ＋ 6) ＝ 90 ÷ 10 ＝ 9 公分。"}, {"stage": 4, "q": "長 10 公分、寬 6 公分的長方形，從對角線剪開成兩個直角三角形，每個三角形面積是多少？", "options": ["30 平方公分", "16 平方公分", "60 平方公分", "15 平方公分"], "ans": 0, "hint": "長方形面積的一半。", "explain": "10 × 6 ÷ 2 ＝ 30 平方公分。"}, {"stage": 4, "q": "下列哪一個圖形的面積公式需要「除以 2」？", "options": ["正方形與平行四邊形", "平行四邊形與長方形", "只有長方形", "三角形與梯形"], "ans": 3, "hint": "兩個全等的三角形或梯形可以拼成平行四邊形。", "explain": "三角形和梯形公式最後都要除以 2。"}, {"stage": 5, "q": "計算：2 小時 35 分 × 3 ＝ ？", "options": ["8 小時 45 分", "6 小時 105 分", "7 小時 45 分", "7 小時 15 分"], "ans": 2, "hint": "35 分 × 3 ＝ 105 分 ＝ 1 小時 45 分。", "explain": "6 小時 ＋ 1 小時 45 分 ＝ 7 小時 45 分。"}, {"stage": 5, "q": "計算：10 分 20 秒 ÷ 4 ＝ ？", "options": ["3 分 5 秒", "2 分 5 秒", "2 分 30 秒", "2 分 35 秒"], "ans": 3, "hint": "10 分 ÷ 4 ＝ 2 分餘 2 分（120 秒），120＋20＝140 秒。", "explain": "140 秒 ÷ 4 ＝ 35 秒，所以是 2 分 35 秒。"}, {"stage": 5, "q": "製作 1 個蛋糕需要 1 小時 25 分，連續製作 4 個蛋糕共需要多少時間？", "options": ["5 小時 20 分", "5 小時 40 分", "4 小時 100 分", "6 小時 40 分"], "ans": 1, "hint": "25 分 × 4 ＝ 100 分 ＝ 1 小時 40 分。", "explain": "4 小時 ＋ 1 小時 40 分 ＝ 5 小時 40 分。"}, {"stage": 5, "q": "機器人工作 18 小時完成 4 件任務，平均每件任務需要幾小時幾分？", "options": ["3 小時 30 分", "4 小時 50 分", "4 小時 20 分", "4 小時 30 分"], "ans": 3, "hint": "18 ÷ 4 ＝ 4 餘 2 小時（120 分）。", "explain": "120 分 ÷ 4 ＝ 30 分，所以是 4 小時 30 分。"}, {"stage": 5, "q": "3 日 16 小時 ÷ 4 ＝ ？", "options": ["20 小時", "18 小時", "22 小時", "1 日 4 小時"], "ans": 2, "hint": "3 日 ＝ 72 小時，72 ＋ 16 ＝ 88 小時。", "explain": "88 小時 ÷ 4 ＝ 22 小時。"}, {"stage": 6, "q": "計算：3.456 ＋ 1.28 ＝ ？", "options": ["4.636", "4.726", "4.736", "3.584"], "ans": 2, "hint": "小數點對齊，1.28 可看成 1.280。", "explain": "3.456 ＋ 1.280 ＝ 4.736。"}, {"stage": 6, "q": "計算：5.2 － 2.375 ＝ ？", "options": ["3.175", "2.825", "2.835", "2.925"], "ans": 1, "hint": "5.2 補零寫成 5.200 再相減。", "explain": "5.200 － 2.375 ＝ 2.825。"}, {"stage": 6, "q": "利用分配律計算：38 × 99 ＋ 38 ＝ ？", "options": ["3899", "3900", "3762", "3800"], "ans": 3, "hint": "把 38 看成 38 × 1，提出公因數 38。", "explain": "38 × (99 ＋ 1) ＝ 38 × 100 ＝ 3800。"}, {"stage": 6, "q": "計算：25 × 17 × 4 ＝ ？", "options": ["1700", "170", "425", "1800"], "ans": 0, "hint": "利用乘法交換律，先算 25 × 4 ＝ 100。", "explain": "100 × 17 ＝ 1700。"}, {"stage": 6, "q": "計算：480 ÷ 16 ÷ 3 ＝ ？", "options": ["10", "16", "90", "30"], "ans": 0, "hint": "連除兩數等於除以兩數的積：480 ÷ (16 × 3)。", "explain": "480 ÷ 48 ＝ 10。"}, {"stage": 7, "q": "計算：720 ÷ (12 × 5) ＝ ？", "options": ["12", "300", "15", "60"], "ans": 0, "hint": "括號先算 12 × 5 ＝ 60。", "explain": "720 ÷ 60 ＝ 12。"}, {"stage": 7, "q": "計算：65 × 102 ＝ ？", "options": ["6602", "6630", "6520", "6530"], "ans": 1, "hint": "把 102 拆成 100 ＋ 2：65 × 100 ＋ 65 × 2。", "explain": "6500 ＋ 130 ＝ 6630。"}, {"stage": 7, "q": "12.045 中，千分位數字是多少？", "options": ["0", "2", "4", "5"], "ans": 3, "hint": "小數點後第三位是千分位。", "explain": "12.045 的千分位是 5。"}, {"stage": 7, "q": "計算：9.8 － 4.56 ＋ 0.76 ＝ ？", "options": ["6.2", "5.24", "6", "5.8"], "ans": 2, "hint": "由左而右計算，5.24 ＋ 0.76 ＝ 6.00。", "explain": "9.8 － 4.56 ＝ 5.24，5.24 ＋ 0.76 ＝ 6。"}, {"stage": 7, "q": "下列哪一個算式的答案和「450 ÷ 15 ÷ 3」一樣？", "options": ["450 ÷ (15 ÷ 3)", "450 ÷ (15 × 3)", "450 × 15 ÷ 3", "450 ÷ 15 × 3"], "ans": 1, "hint": "連除兩數等於除以兩數相乘。", "explain": "450 ÷ 15 ÷ 3 ＝ 30 ÷ 3 ＝ 10，450 ÷ 45 ＝ 10。"}, {"stage": 8, "q": "正方形一共有幾條對稱軸？", "options": ["2 條", "無限多條", "1 條", "4 條"], "ans": 3, "hint": "水平、垂直加上兩條對角線。", "explain": "正方形有 4 條對稱軸。"}, {"stage": 8, "q": "圓形一共有幾條對稱軸？", "options": ["無限多條", "4 條", "1 條", "2 條"], "ans": 0, "hint": "通過圓心的每一條直線都是圓的對稱軸。", "explain": "圓形有無限多條對稱軸。"}, {"stage": 8, "q": "長方形（非正方形）有幾條對稱軸？", "options": ["1 條", "0 條", "4 條", "2 條"], "ans": 3, "hint": "只有上下對摺和左右對摺兩條（對角線不是）。", "explain": "長方形有 2 條對稱軸。"}, {"stage": 8, "q": "在線對稱圖形中，對稱軸會如何平分兩個對稱點的連線？", "options": ["只垂直不平分", "只平分不垂直", "平行", "垂直平分"], "ans": 3, "hint": "對稱點到對稱軸的距離相等，且連線與對稱軸成 90 度。", "explain": "對稱軸垂直平分兩對稱點的連線。"}, {"stage": 8, "q": "正三角形有幾條對稱軸？", "options": ["1 條", "2 條", "3 條", "6 條"], "ans": 2, "hint": "三個頂點到對邊中點的連線都是對稱軸。", "explain": "正三角形有 3 條對稱軸。"}, {"stage": 9, "q": "計算：2/5 ＋ 3/10 ＝ ？", "options": ["4/5", "7/10", "5/15", "1/2"], "ans": 1, "hint": "2/5 ＝ 4/10。", "explain": "4/10 ＋ 3/10 ＝ 7/10。"}, {"stage": 9, "q": "一個平行四邊形底 15 公分、高 6 公分，和它等底等高的三角形面積是多少？", "options": ["30 平方公分", "45 平方公分", "90 平方公分", "180 平方公分"], "ans": 1, "hint": "等底等高的三角形面積是平行四邊形的一半。", "explain": "15 × 6 ÷ 2 ＝ 45 平方公分。"}, {"stage": 9, "q": "計算：1 小時 40 分 × 4 ＝ ？", "options": ["6 小時 40 分", "6 小時 20 分", "7 小時 40 分", "4 小時 160 分"], "ans": 0, "hint": "40 分 × 4 ＝ 160 分 ＝ 2 小時 40 分。", "explain": "4 小時 ＋ 2 小時 40 分 ＝ 6 小時 40 分。"}, {"stage": 9, "q": "等腰三角形（非正三角形）有幾條對稱軸？", "options": ["0 條", "3 條", "2 條", "1 條"], "ans": 3, "hint": "頂角到底邊中點的連線。", "explain": "等腰三角形有 1 條對稱軸。"}, {"stage": 9, "q": "計算：125 × 32 × 25 ＝ ？", "options": ["100000", "80000", "12500", "10000"], "ans": 0, "hint": "把 32 拆成 8 × 4，算 (125×8) × (4×25)。", "explain": "1000 × 100 ＝ 100000。"}, {"stage": 10, "q": "【巨龍王考驗 1】一瓶水有 1 又 3/4 公升，喝掉 5/6 公升後，還剩下多少公升？", "options": ["11/12 公升", "10/12 公升", "1 又 1/12 公升", "7/12 公升"], "ans": 0, "hint": "通分分母 12：1 又 9/12 － 10/12。", "explain": "21/12 － 10/12 ＝ 11/12 公升。"}, {"stage": 10, "q": "【巨龍王考驗 2】梯形公園上底 12 公尺、下底 18 公尺、高 10 公尺，中間開闢一條寬 2 公尺、長 10 公尺的直路，剩餘草地面積是多少？", "options": ["150 平方公尺", "110 平方公尺", "130 平方公尺", "280 平方公尺"], "ans": 2, "hint": "梯形面積減去平行四邊形小路面積。", "explain": "(12＋18)×10÷2 － 2×10 ＝ 150 － 20 ＝ 130 平方公尺。"}, {"stage": 10, "q": "【巨龍王考驗 3】工程師花 11 小時 15 分完成 5 個模組測試，平均每個模組花多少時間？", "options": ["2 小時 3 分", "1 小時 55 分", "2 小時 15 分", "2 小時 25 分"], "ans": 2, "hint": "11 小時 ÷ 5 ＝ 2 小時餘 1 小時（60 分），60＋15＝75 分。", "explain": "75 分 ÷ 5 ＝ 15 分，共 2 小時 15 分。"}, {"stage": 10, "q": "【巨龍王考驗 4】計算：47 × 68 ＋ 47 × 32 － 700 ＝ ？", "options": ["4100", "4000", "4700", "3300"], "ans": 1, "hint": "先用分配律算 47 × (68 ＋ 32) ＝ 4700。", "explain": "4700 － 700 ＝ 4000。"}, {"stage": 10, "q": "【巨龍王終極試煉】下列哪一個英文字母「同時」具有水平對稱軸與垂直對稱軸？", "options": ["S", "E", "H", "A"], "ans": 2, "hint": "上下對摺和左右對摺都能完全重合的字母。", "explain": "H 上下、左右皆對稱（A 僅垂直、E 僅水平、S 無線對稱軸）。"}];
+const BADGES = [{"icon": "🍕", "name": "通分達人"}, {"icon": "📐", "name": "幾何建築師"}, {"icon": "⏳", "name": "時間掌控者"}, {"icon": "🦋", "name": "對稱蝴蝶"}, {"icon": "🧮", "name": "分配律大師"}, {"icon": "🌋", "name": "火山征服者"}, {"icon": "💠", "name": "菱形水晶"}, {"icon": "🔢", "name": "千分位精靈"}, {"icon": "⚡", "name": "速算閃電"}, {"icon": "🐉", "name": "巨龍克星"}, {"icon": "🏅", "name": "五上資優生"}, {"icon": "👑", "name": "數學小博士"}];
+const AVATARS = ['🧭','🦊','🐱','🐶','🦁','🐼','🐸','🦄','🚀','🧙‍♂️','🧚‍♀️','🐲'];
+const NODE_COORDS = [
+  [135, 375], [265, 360], [395, 335], [535, 350], [655, 300],
+  [580, 225], [445, 235], [310, 210], [215, 150], [395, 105]
+];
+
+const SoundFX = {
+  enabled: true,
+  ctx: null,
+  play(freq, type = 'sine', dur = 0.12) {
+    if (!this.enabled) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  click() { this.play(520, 'triangle', 0.07); },
+  correct() { this.play(660, 'sine', 0.1); setTimeout(() => this.play(880, 'sine', 0.16), 90); },
+  wrong() { this.play(220, 'sawtooth', 0.18); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.play(f, 'triangle', 0.16), i * 100)); }
+};
+
+let state = {
+  name: '冒險小勇者',
+  avatar: '🧭',
+  score: 0,
+  coins: 50,
+  exp: 0,
+  level: 1,
+  stars: {},       // stageId -> 1..3
+  mistakes: [],    // array of question indices
+  badges: ['🏅'],
+  equippedBadge: '🏅',
+  answeredCount: 0,
+  certificate: false
+};
+
+function loadState() {
+  for (const k of SAVE_KEYS) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+        break;
+      }
+    } catch (e) {}
+  }
+}
+
+function saveState() {
+  state.level = Math.floor(state.exp / 100) + 1;
+  if (Object.keys(state.stars).length >= 10) state.certificate = true;
+  const serialized = JSON.stringify(state);
+  for (const k of SAVE_KEYS) {
+    try { localStorage.setItem(k, serialized); } catch (e) {}
+  }
+  updateHUD();
+}
+
+function toggleSound() {
+  SoundFX.enabled = !SoundFX.enabled;
+  document.getElementById('soundBtn').textContent = SoundFX.enabled ? '🔊' : '🔇';
+  if (SoundFX.enabled) SoundFX.click();
+}
+
+let selectedStage = 1;
+let quizQueue = [];
+let quizIdx = 0;
+let quizCorrectCount = 0;
+let combo = 0;
+let isMistakePractice = false;
+let currentShuffledOptions = [];
+let currentCorrectLetterIdx = 0;
+let answeredCurrent = false;
+
+function fisherYatesShuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function updateHUD() {
+  document.getElementById('hudName').textContent = state.name;
+  document.getElementById('hudAvatar').textContent = state.avatar;
+  document.getElementById('heroSvgEmoji').textContent = state.avatar;
+  document.getElementById('hudBadge').textContent = state.equippedBadge || '';
+  document.getElementById('hudLevel').textContent = state.level;
+  document.getElementById('hudExpBar').style.width = `${state.exp % 100}%`;
+  document.getElementById('hudScore').textContent = state.score;
+  document.getElementById('hudCoins').textContent = state.coins;
+
+  const mBadge = document.getElementById('mistakeCountBadge');
+  if (state.mistakes.length > 0) {
+    mBadge.textContent = state.mistakes.length;
+    mBadge.classList.remove('hidden');
+  } else {
+    mBadge.classList.add('hidden');
+  }
+  renderMapNodes();
+  selectStage(selectedStage, false);
+}
+
+function renderMapNodes() {
+  const layer = document.getElementById('stageNodesLayer');
+  layer.innerHTML = '';
+  STAGES.forEach((st, idx) => {
+    const [cx, cy] = NODE_COORDS[idx];
+    const stars = state.stars[st.id] || 0;
+    const isBoss = st.id === 10;
+    const isSelected = selectedStage === st.id;
+    const fill = stars > 0 ? '#10b981' : (isBoss ? '#ef4444' : '#f59e0b');
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${cx}, ${cy})`);
+    g.setAttribute('class', `cursor-pointer ${isSelected ? 'node-active' : ''}`);
+    g.onclick = () => { SoundFX.click(); selectStage(st.id, true); };
+
+    g.innerHTML = `
+      <ellipse cx="0" cy="8" rx="${isBoss ? 28 : 22}" ry="${isBoss ? 16 : 13}" fill="rgba(15,23,42,0.28)" />
+      <circle cx="0" cy="0" r="${isBoss ? 24 : 19}" fill="${fill}" stroke="#ffffff" stroke-width="3.5" />
+      <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="${isBoss ? 16 : 14}">${isBoss ? '🐉' : st.id}</text>
+      <text x="0" y="29" text-anchor="middle" font-size="11" font-weight="900" fill="#1e293b">${stars > 0 ? '⭐'.repeat(stars) : ''}</text>
+    `;
+    layer.appendChild(g);
+  });
+}
+
+function selectStage(stageId, moveHero = true) {
+  selectedStage = stageId;
+  const st = STAGES.find(s => s.id === stageId) || STAGES[0];
+  const stars = state.stars[stageId] || 0;
+  document.getElementById('selStageBadge').textContent = stageId === 10 ? '🐉' : stageId;
+  document.getElementById('selStageTitle').textContent = `第 ${stageId} 關：${st.title}`;
+  document.getElementById('selStageDesc').textContent = st.desc;
+  document.getElementById('selStageStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+  const [hx, hy] = NODE_COORDS[stageId - 1];
+  document.getElementById('heroMarker').setAttribute('transform', `translate(${hx}, ${hy})`);
+  if (moveHero) renderMapNodes();
+}
+
+function startSelectedStage() {
+  SoundFX.click();
+  isMistakePractice = false;
+  const stageQuestions = QUESTIONS
+    .map((q, idx) => ({ ...q, _globalIdx: idx }))
+    .filter(q => q.stage === selectedStage);
+  quizQueue = fisherYatesShuffle(stageQuestions);
+  quizIdx = 0;
+  quizCorrectCount = 0;
+  combo = 0;
+  document.getElementById('quizModal').classList.remove('hidden');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  answeredCurrent = false;
+  const q = quizQueue[quizIdx];
+  const total = quizQueue.length;
+  document.getElementById('quizStageTag').textContent = isMistakePractice ? '📕 錯題重練' : `第 ${selectedStage} 關`;
+  document.getElementById('quizProgressText').textContent = `第 ${quizIdx + 1} / ${total} 題`;
+
+  const comboEl = document.getElementById('quizComboBadge');
+  if (combo >= 2) {
+    comboEl.textContent = `🔥 連勝 x${combo}`;
+    comboEl.classList.remove('hidden');
+  } else {
+    comboEl.classList.add('hidden');
+  }
+
+  // Boss HP bar
+  const bossWrap = document.getElementById('bossBarWrap');
+  if (!isMistakePractice && selectedStage === 10) {
+    bossWrap.classList.remove('hidden');
+    const hpLeft = Math.max(0, total - quizCorrectCount);
+    document.getElementById('bossHpText').textContent = `HP ${hpLeft} / ${total}`;
+    document.getElementById('bossHpBar').style.width = `${(hpLeft / total) * 100}%`;
+  } else {
+    bossWrap.classList.add('hidden');
+  }
+
+  // Optional SVG diagram
+  const svgBox = document.getElementById('quizSvgBox');
+  if (q.svg) {
+    svgBox.innerHTML = q.svg;
+    svgBox.classList.remove('hidden');
+  } else {
+    svgBox.innerHTML = '';
+    svgBox.classList.add('hidden');
+  }
+
+  document.getElementById('quizQuestionText').textContent = q.q;
+  document.getElementById('hintBox').classList.add('hidden');
+  document.getElementById('hintBox').textContent = `🧚‍♀️ 小精靈提示：${q.hint}`;
+  document.getElementById('feedbackBox').classList.add('hidden');
+
+  // Dynamically shuffle options A, B, C, D every time so answer position is genuinely randomized!
+  const indexedOpts = q.options.map((text, idx) => ({
+    text,
+    isCorrect: idx === q.ans
+  }));
+  currentShuffledOptions = fisherYatesShuffle(indexedOpts);
+  currentCorrectLetterIdx = currentShuffledOptions.findIndex(o => o.isCorrect);
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optBox = document.getElementById('quizOptionsBox');
+  optBox.innerHTML = '';
+  currentShuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-card w-full text-left bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 rounded-2xl p-3.5 flex items-center gap-3 font-bold text-sm sm:text-base text-slate-800';
+    btn.innerHTML = `
+      <span class="w-8 h-8 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center font-black text-slate-700 shrink-0">${letters[i]}</span>
+      <span class="flex-1">${opt.text}</span>
+    `;
+    btn.onclick = () => submitAnswer(i, btn);
+    optBox.appendChild(btn);
+  });
+}
+
+function toggleHint() {
+  SoundFX.click();
+  document.getElementById('hintBox').classList.toggle('hidden');
+}
+
+function submitAnswer(chosenIdx, clickedBtn) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+  const q = quizQueue[quizIdx];
+  const letters = ['A', 'B', 'C', 'D'];
+  const allBtns = document.querySelectorAll('#quizOptionsBox button');
+  allBtns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === currentCorrectLetterIdx) {
+      b.classList.remove('bg-slate-50', 'border-slate-200');
+      b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+    } else if (idx === chosenIdx) {
+      b.classList.remove('bg-slate-50', 'border-slate-200');
+      b.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+    }
+  });
+
+  const fbBox = document.getElementById('feedbackBox');
+  const fbTitle = document.getElementById('feedbackTitle');
+  const fbExplain = document.getElementById('feedbackExplain');
+  fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+  state.answeredCount += 1;
+
+  if (chosenIdx === currentCorrectLetterIdx) {
+    SoundFX.correct();
+    quizCorrectCount += 1;
+    combo += 1;
+    const bonus = combo >= 2 ? 10 : 0;
+    state.score += 20 + bonus;
+    state.coins += 10;
+    state.exp += 20;
+
+    // Remove from mistakes if mastered
+    state.mistakes = state.mistakes.filter(mIdx => mIdx !== q._globalIdx);
+
+    fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+    fbTitle.className = 'font-black text-base mb-1 text-emerald-800';
+    fbTitle.textContent = `🎉 答對了！（正解：${letters[currentCorrectLetterIdx]}） +${20 + bonus} 積分`;
+  } else {
+    SoundFX.wrong();
+    combo = 0;
+    if (!state.mistakes.includes(q._globalIdx)) {
+      state.mistakes.push(q._globalIdx);
+    }
+    fbBox.classList.add('bg-rose-50', 'border-rose-300');
+    fbTitle.className = 'font-black text-base mb-1 text-rose-800';
+    fbTitle.textContent = `💡 再接再厲！正確答案是 (${letters[currentCorrectLetterIdx]}) ${currentShuffledOptions[currentCorrectLetterIdx].text}`;
+  }
+
+  fbExplain.textContent = `解析：${q.explain}`;
+  document.getElementById('nextQBtn').textContent = quizIdx + 1 < quizQueue.length ? '下一題 ➔' : '查看結算 🏆';
+  saveState();
+}
+
+function nextQuestion() {
+  SoundFX.click();
+  quizIdx += 1;
+  if (quizIdx < quizQueue.length) {
+    renderQuizQuestion();
+  } else {
+    finishStage();
+  }
+}
+
+function finishStage() {
+  document.getElementById('quizModal').classList.add('hidden');
+  SoundFX.win();
+  const total = quizQueue.length;
+  const ratio = quizCorrectCount / total;
+  const earnedStars = ratio === 1 ? 3 : (ratio >= 0.6 ? 2 : (quizCorrectCount > 0 ? 1 : 0));
+
+  if (!isMistakePractice && earnedStars > 0) {
+    const prev = state.stars[selectedStage] || 0;
+    if (earnedStars > prev) state.stars[selectedStage] = earnedStars;
+    state.coins += 20;
+    saveState();
+  }
+
+  document.getElementById('clearEmoji').textContent = earnedStars === 3 ? '🏆' : (earnedStars >= 1 ? '🎉' : '💪');
+  document.getElementById('clearTitle').textContent = isMistakePractice ? '錯題重練完成！' : `第 ${selectedStage} 關挑戰結束！`;
+  document.getElementById('clearStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+  document.getElementById('clearStats').textContent = `本次答對 ${quizCorrectCount} / ${total} 題！累積總積分：${state.score} 分`;
+  document.getElementById('clearModal').classList.remove('hidden');
+}
+
+function closeClearModal() {
+  SoundFX.click();
+  document.getElementById('clearModal').classList.add('hidden');
+  if (!isMistakePractice && selectedStage < 10 && (state.stars[selectedStage] || 0) > 0) {
+    selectStage(selectedStage + 1, true);
+  }
+}
+
+function closeQuizModal() {
+  SoundFX.click();
+  document.getElementById('quizModal').classList.add('hidden');
+}
+
+function openModal(id) {
+  SoundFX.click();
+  if (id === 'questModal') renderQuests();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  SoundFX.click();
+  document.getElementById(id).classList.add('hidden');
+}
+
+function openMistakeModal() {
+  SoundFX.click();
+  const list = document.getElementById('mistakeList');
+  const retryBtn = document.getElementById('retryAllBtn');
+  if (state.mistakes.length === 0) {
+    retryBtn.classList.add('hidden');
+    list.innerHTML = '<div class="text-center py-10 text-slate-400 font-bold">目前沒有錯題紀錄，繼續保持滿分表現！🌟</div>';
+  } else {
+    retryBtn.classList.remove('hidden');
+    list.innerHTML = state.mistakes.map(gIdx => {
+      const q = QUESTIONS[gIdx];
+      return `
+        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
+          <div class="text-xs font-black text-rose-600 mb-1">第 ${q.stage} 關題目</div>
+          <div class="font-bold text-sm text-slate-800 mb-1">${q.q}</div>
+          <div class="text-xs font-black text-emerald-700">✔ 正確答案：${q.options[q.ans]}</div>
+          <div class="text-xs text-slate-600 mt-1">${q.explain}</div>
         </div>
+      `;
+    }).join('');
+  }
+  document.getElementById('mistakeModal').classList.remove('hidden');
+}
+
+function retryAllMistakes() {
+  SoundFX.click();
+  document.getElementById('mistakeModal').classList.add('hidden');
+  isMistakePractice = true;
+  quizQueue = fisherYatesShuffle(state.mistakes.map(idx => ({ ...QUESTIONS[idx], _globalIdx: idx })));
+  quizIdx = 0;
+  quizCorrectCount = 0;
+  combo = 0;
+  document.getElementById('quizModal').classList.remove('hidden');
+  renderQuizQuestion();
+}
+
+function openGachaModal() {
+  SoundFX.click();
+  renderBadges();
+  document.getElementById('gachaModal').classList.remove('hidden');
+}
+
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  grid.innerHTML = BADGES.map(b => {
+    const owned = state.badges.includes(b.icon);
+    const equipped = state.equippedBadge === b.icon;
+    return `
+      <button onclick="equipBadge('${b.icon}')" ${owned ? '' : 'disabled'}
+        class="p-2.5 rounded-2xl border-2 text-center transition ${equipped ? 'border-purple-500 bg-purple-100' : (owned ? 'border-slate-200 bg-white hover:bg-purple-50' : 'border-slate-100 bg-slate-100 opacity-45')}">
+        <div class="text-2xl">${owned ? b.icon : '❓'}</div>
+        <div class="text-[11px] font-black mt-1 truncate">${owned ? b.name : '未解鎖'}</div>
+      </button>
+    `;
+  }).join('');
+}
+
+function equipBadge(icon) {
+  if (!state.badges.includes(icon)) return;
+  SoundFX.click();
+  state.equippedBadge = icon;
+  saveState();
+  renderBadges();
+  document.getElementById('gachaMsg').textContent = `已裝備徽章：${icon}`;
+}
+
+function pullGacha() {
+  if (state.coins < 50) {
+    SoundFX.wrong();
+    document.getElementById('gachaMsg').textContent = '🪙 金幣不足 50 枚，快去闖關賺金幣吧！';
+    return;
+  }
+  SoundFX.win();
+  state.coins -= 50;
+  const pick = BADGES[Math.floor(Math.random() * BADGES.length)];
+  const isNew = !state.badges.includes(pick.icon);
+  if (isNew) state.badges.push(pick.icon);
+  state.equippedBadge = pick.icon;
+  saveState();
+  renderBadges();
+  document.getElementById('gachaMsg').textContent = isNew
+    ? `🎊 恭喜抽到全新徽章「${pick.icon} ${pick.name}」！`
+    : `✨ 抽到「${pick.icon} ${pick.name}」（已自動裝備）！`;
+}
+
+function renderQuests() {
+  const cleared = Object.keys(state.stars).length;
+  const quests = [
+    { title: '初試身手：完成任意 1 個關卡', done: cleared >= 1, reward: '+30 🪙' },
+    { title: '勤學小勇者：累積答題達 15 題', done: state.answeredCount >= 15, reward: '+50 🪙' },
+    { title: '半程征服者：通過第 5 關挑戰', done: (state.stars[5] || 0) >= 1, reward: '+80 🪙' },
+    { title: '終極守護者：擊敗第 10 關 BOSS', done: (state.stars[10] || 0) >= 1, reward: '小博士證書 🎓' }
+  ];
+  document.getElementById('questList').innerHTML = quests.map(q => `
+    <div class="flex items-center justify-between p-3 rounded-2xl border ${q.done ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
+      <div class="font-bold text-xs sm:text-sm ${q.done ? 'text-emerald-900' : 'text-slate-700'}">${q.done ? '✅' : '⬜'} ${q.title}</div>
+      <span class="text-xs font-black px-2 py-0.5 rounded-lg ${q.done ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-100 text-amber-800'}">${q.reward}</span>
     </div>
-
-    <!-- ==================== 錯題本視窗 ==================== -->
-    <div id="wrongBookModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-rose-200 flex flex-col max-h-[88dvh] overflow-hidden">
-            <div class="bg-rose-500 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📕</span>
-                    <h3 class="font-black text-lg">冒險錯題筆記本</h3>
-                </div>
-                <button onclick="closeModal('wrongBookModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div id="wrongBookList" class="p-4 overflow-y-auto flex-1 space-y-3">
-                <!-- 由 JS 動態填充 -->
-            </div>
-            <div class="p-3 bg-slate-50 border-t flex justify-between items-center">
-                <span class="text-xs text-slate-500 font-bold">答錯的題目會自動記錄在這裡複習喔！</span>
-                <button onclick="clearWrongBook()" class="text-xs font-bold text-rose-600 hover:underline px-2 py-1">清空紀錄</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 獎勵扭蛋機視窗 ==================== -->
-    <div id="gachaModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col max-h-[90dvh] overflow-hidden">
-            <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">🥚</span>
-                    <h3 class="font-black text-lg">勇者徽章扭蛋機</h3>
-                </div>
-                <button onclick="closeModal('gachaModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-
-            <div class="p-5 overflow-y-auto flex-1 flex flex-col items-center text-center">
-                <div class="text-xs font-bold text-slate-500 mb-3">
-                    目前擁有金幣：<span id="gachaCoinDisplay" class="text-amber-600 font-black text-base">0</span> 枚（每次抽獎需 50 金幣）
-                </div>
-
-                <!-- 扭蛋機圖示 -->
-                <div id="gachaMachine" class="w-36 h-36 rounded-full bg-gradient-to-b from-sky-100 to-amber-100 border-4 border-amber-400 flex items-center justify-center text-7xl shadow-inner mb-3 relative">
-                    🔮
-                </div>
-
-                <div id="gachaResultText" class="min-h-[44px] flex items-center justify-center text-sm font-black text-indigo-700 bg-indigo-50 px-4 py-2 rounded-xl w-full mb-3">
-                    點擊下方按鈕轉動扭蛋，收集可愛數學徽章！
-                </div>
-
-                <button id="spinGachaBtn" onclick="spinGacha()" class="btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#c2410c] text-base mb-4">
-                    🎲 花費 50 金幣抽扭蛋！
-                </button>
-
-                <!-- 已收集徽章牆 -->
-                <div class="w-full text-left">
-                    <div class="text-xs font-black text-slate-600 mb-2 flex justify-between">
-                        <span>我的徽章收藏冊（點擊可裝備在頭像旁）</span>
-                        <span id="badgeCollectionCount">0/8</span>
-                    </div>
-                    <div id="badgeGrid" class="grid grid-cols-4 gap-2"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 公式小抄視窗 ==================== -->
-    <div id="formulaModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-emerald-200 flex flex-col max-h-[88dvh] overflow-hidden">
-            <div class="bg-emerald-500 text-white px-5 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📐</span>
-                    <h3 class="font-black text-lg">翰林五上期末必勝公式小抄</h3>
-                </div>
-                <button onclick="closeModal('formulaModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
-            </div>
-            <div class="p-4 overflow-y-auto space-y-3 text-sm">
-                <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
-                    <div class="font-black text-sky-800 mb-1">📘 第6單元：異分母分數的加減</div>
-                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
-                        <li><b>擴分</b>：分子和分母同乘以一個大於 1 的整數，分數大小不變。</li>
-                        <li><b>約分</b>：分子和分母同除以它們的公因數，分數大小不變。</li>
-                        <li><b>通分</b>：找分母的「最小公倍數」當公分母，再進行分子相加減。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
-                    <div class="font-black text-emerald-800 mb-1">📐 第7單元：平行四邊形、三角形與梯形面積</div>
-                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
-                        <li><b>平行四邊形面積</b> ＝ 底 × 高</li>
-                        <li><b>三角形面積</b> ＝ 底 × 高 ÷ 2 （記得要除以 2 喔！）</li>
-                        <li><b>梯形面積</b> ＝（上底 ＋ 下底）× 高 ÷ 2</li>
-                        <li><b>重要觀念</b>：等底等高的平行四邊形（或三角形），面積都相等！</li>
-                    </ul>
-                </div>
-
-                <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
-                    <div class="font-black text-amber-800 mb-1">⏰ 第8單元：時間的乘除</div>
-                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
-                        <li><b>60進位換算</b>：1 日＝24 時、1 時＝60 分、1 分＝60 秒。</li>
-                        <li>計算時間乘法時，滿 60 秒要進位成 1 分，滿 60 分進位成 1 時。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200">
-                    <div class="font-black text-orange-800 mb-1">🔢 第9單元：小數的加減 & 整數四則運算</div>
-                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
-                        <li><b>小數加減</b>：直式計算時，「小數點」一定要對齊！</li>
-                        <li><b>四則運算順序</b>：( ) 括號內先算 ➔ 先乘除、後加減 ➔ 由左而右算。</li>
-                        <li><b>分配律</b>：A × C ＋ B × C ＝ (A ＋ B) × C</li>
-                    </ul>
-                </div>
-
-                <div class="bg-purple-50 p-3.5 rounded-2xl border border-purple-200">
-                    <div class="font-black text-purple-800 mb-1">🦋 第10單元：線對稱圖形</div>
-                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
-                        <li>沿著<b>對稱軸</b>對摺後，兩邊會完全重疊。</li>
-                        <li><b>對稱邊</b>等長、<b>對稱角</b>相等；對稱點連線會「垂直平分」對稱軸。</li>
-                        <li>常見對稱軸數量：正方形(4條)、長方形(2條)、正三角形(3條)、圓形(無限多條)。</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 勇者檔案與進度設定視窗 ==================== -->
-    <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-indigo-200 p-5 text-center">
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="font-black text-lg text-slate-800">🏆 數學勇者冒險檔案</h3>
-                <button onclick="closeModal('profileModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-            </div>
-
-            <!-- 選擇角色頭像 -->
-            <div class="text-xs font-bold text-slate-500 mb-2">點擊選擇你的冒險造型</div>
-            <div class="flex justify-center gap-3 mb-4">
-                <button onclick="setPlayerAvatar('🧒')" class="w-12 h-12 rounded-2xl bg-amber-100 hover:bg-amber-200 text-2xl border-2 border-amber-300">🧒</button>
-                <button onclick="setPlayerAvatar('👧')" class="w-12 h-12 rounded-2xl bg-pink-100 hover:bg-pink-200 text-2xl border-2 border-pink-300">👧</button>
-                <button onclick="setPlayerAvatar('🦊')" class="w-12 h-12 rounded-2xl bg-orange-100 hover:bg-orange-200 text-2xl border-2 border-orange-300">🦊</button>
-                <button onclick="setPlayerAvatar('🤖')" class="w-12 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 text-2xl border-2 border-sky-300">🤖</button>
-            </div>
-
-            <!-- 數據統計 -->
-            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2 text-sm mb-4">
-                <div class="flex justify-between">
-                    <span class="text-slate-500 font-bold">目前勇者稱號</span>
-                    <span id="profileRankTitle" class="font-black text-indigo-600">Lv.1 算數新手</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500 font-bold">累積總積分</span>
-                    <span id="profileTotalScore" class="font-black text-slate-800">0 分</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500 font-bold">累積答對題數</span>
-                    <span id="profileCorrectTotal" class="font-black text-emerald-600">0 題</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500 font-bold">已通關關卡數</span>
-                    <span id="profileClearedStages" class="font-black text-amber-600">0 / 10 關</span>
-                </div>
-            </div>
-
-            <div id="resetConfirmArea" class="pt-2 border-t border-slate-100">
-                <button id="showResetBtn" onclick="document.getElementById('resetRealBtn').classList.remove('hidden'); this.classList.add('hidden');" class="text-xs text-slate-400 hover:text-rose-500 font-bold underline">
-                    重置所有遊戲進度
-                </button>
-                <button id="resetRealBtn" onclick="resetAllProgress()" class="hidden bg-rose-500 text-white text-xs font-black px-4 py-2 rounded-xl">
-                    ⚠️ 確定要清空所有積分與關卡紀錄嗎？（點此確認）
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 漂浮提示 Toast -->
-    <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-300">
-        提示訊息
-    </div>
-
-    <script>
-        // ==========================================
-        // 1. Web Audio API 音效合成器 (無需外部音檔)
-        // ==========================================
-        const SoundFX = {
-            ctx: null,
-            muted: false,
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            },
-            playTone(freq, type, duration, delay = 0, vol = 0.15) {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(this.ctx.currentTime + delay);
-                osc.stop(this.ctx.currentTime + delay + duration);
-            },
-            click() {
-                this.playTone(620, 'sine', 0.08, 0, 0.12);
-            },
-            correct() {
-                this.playTone(523.25, 'triangle', 0.12, 0, 0.18);    // C5
-                this.playTone(659.25, 'triangle', 0.12, 0.09, 0.18); // E5
-                this.playTone(783.99, 'triangle', 0.22, 0.18, 0.2);  // G5
-            },
-            wrong() {
-                this.playTone(260, 'sawtooth', 0.16, 0, 0.12);
-                this.playTone(195, 'sawtooth', 0.24, 0.14, 0.12);
-            },
-            victory() {
-                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-                const times = [0, 0.11, 0.22, 0.34, 0.5, 0.64];
-                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, times[i], 0.2));
-            },
-            gacha() {
-                for (let i = 0; i < 6; i++) {
-                    this.playTone(400 + i * 90, 'sine', 0.08, i * 0.08, 0.14);
-                }
-            }
-        };
-
-        function toggleSound() {
-            SoundFX.muted = !SoundFX.muted;
-            document.getElementById('soundToggleBtn').textContent = SoundFX.muted ? '🔇' : '🔊';
-            if (!SoundFX.muted) SoundFX.click();
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toastMsg');
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
-        }
-
-        // ==========================================
-        // 2. 翰林版五上（第6～10單元）關卡與完整題庫
-        // ==========================================
-        // 分數 HTML 輔助函數
-        const f = (num, den) => `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
-
-        const STAGES = [
-            {
-                id: 1,
-                title: "擴分與約分之森",
-                unit: "第6單元｜異分母分數的加減（基礎）",
-                icon: "🌲",
-                color: "from-emerald-400 to-green-600",
-                x: 18.75, y: 63.0, // 對應 SVG 座標 (150, 315)
-                questions: [
-                    {
-                        topic: "擴分與等值分數",
-                        text: `把 ${f(3, 4)} 擴分成分母是 20 的分數，分子應該變成多少？`,
-                        options: ["12", "15", "16", "9"],
-                        answer: 1,
-                        hint: "分母從 4 變成 20 是乘以 5，分子 3 也要一起乘以 5 喔！",
-                        explanation: `分母 4 × 5 ＝ 20，為了保持分數大小不變，分子 3 也要乘以 5，3 × 5 ＝ 15，所以是 ${f(15, 20)}。`
-                    },
-                    {
-                        topic: "約分與最簡分數",
-                        text: `將 ${f(18, 24)} 約分後，哪一個選項是正確的等值分數？`,
-                        options: [`${f(2, 3)}`, `${f(3, 4)}`, `${f(4, 5)}`, `${f(6, 9)}`],
-                        answer: 1,
-                        hint: "找找看 18 和 24 的最大公因數（提示：它們都是 6 的倍數）。",
-                        explanation: `18 和 24 同除以最大公因數 6，18 ÷ 6 ＝ 3，24 ÷ 6 ＝ 4，所以約分後是 ${f(3, 4)}。`
-                    },
-                    {
-                        topic: "通分找公分母",
-                        text: `要計算 ${f(1, 6)} ＋ ${f(3, 8)} 時，用哪一個數當「公分母」通分最方便？`,
-                        options: ["14", "18", "24", "36"],
-                        answer: 2,
-                        hint: "找分母 6 和 8 的「最小公倍數」。",
-                        explanation: `6 的倍數有 6, 12, 18, 24...；8 的倍數有 8, 16, 24...，所以最小公倍數 24 是最適合的公分母。`
-                    },
-                    {
-                        topic: "異分母分數比大小",
-                        text: `比較 ${f(5, 6)} 和 ${f(7, 9)} 的大小，哪一個分數比較大？`,
-                        options: [`${f(5, 6)} 比較大`, `${f(7, 9)} 比較大`, "兩個一樣大", "無法比較"],
-                        answer: 0,
-                        hint: "把兩個分數都通分成分母是 18 再比分子大小！",
-                        explanation: `${f(5, 6)} ＝ ${f(15, 18)}，${f(7, 9)} ＝ ${f(14, 18)}，因為 15 ＞ 14，所以 ${f(5, 6)} 比較大。`
-                    },
-                    {
-                        topic: "等值分數判斷",
-                        text: `下列哪一個分數和 ${f(2, 5)} 「不相等」？`,
-                        options: [`${f(4, 10)}`, `${f(6, 15)}`, `${f(8, 25)}`, `${f(10, 25)}`],
-                        answer: 2,
-                        hint: "檢查分子和分母有沒有乘以「相同的數字」。",
-                        explanation: `2 變成 8 是乘以 4，但 5 乘以 4 應該是 20 而不是 25，所以 ${f(8, 25)} 不相等。`
-                    }
-                ]
-            },
-            {
-                id: 2,
-                title: "異分母加減瀑布",
-                unit: "第6單元｜異分母分數的加減（計算與應用）",
-                icon: "🌊",
-                color: "from-sky-400 to-blue-600",
-                x: 31.25, y: 63.0,
-                questions: [
-                    {
-                        topic: "異分母分數加法",
-                        text: `計算 ${f(1, 3)} ＋ ${f(1, 4)} ＝ ？`,
-                        options: [`${f(2, 7)}`, `${f(7, 12)}`, `${f(5, 12)}`, `${f(1, 12)}`],
-                        answer: 1,
-                        hint: "先通分成分母 12：${f(1, 3)} 變成 ${f(4, 12)}，${f(1, 4)} 變成 ${f(3, 12)}。",
-                        explanation: `通分後：${f(4, 12)} ＋ ${f(3, 12)} ＝ ${f(7, 12)}。（切記：分母不能直接相加！）`
-                    },
-                    {
-                        topic: "異分母分數減法",
-                        text: `計算 ${f(5, 6)} － ${f(1, 2)} ＝ ？`,
-                        options: [`${f(1, 3)}`, `${f(4, 4)}`, `${f(2, 3)}`, `${f(1, 6)}`],
-                        answer: 0,
-                        hint: `把 ${f(1, 2)} 擴分成分母是 6 的分數再相減，最後記得約分喔！`,
-                        explanation: `${f(5, 6)} － ${f(3, 6)} ＝ ${f(2, 6)}，分子分母同除以 2 約分後得到 ${f(1, 3)}。`
-                    },
-                    {
-                        topic: "生活應用題",
-                        text: `小華喝了 ${f(3, 5)} 公升的果汁，妹妹喝了 ${f(1, 2)} 公升，兩人一共喝了多少公升？`,
-                        options: [`${f(4, 7)} 公升`, `1 ${f(1, 10)} 公升`, `${f(9, 10)} 公升`, `1 ${f(1, 5)} 公升`],
-                        answer: 1,
-                        hint: `通分成分母 10：${f(3, 5)} ＝ ${f(6, 10)}，${f(1, 2)} ＝ ${f(5, 10)}。`,
-                        explanation: `${f(6, 10)} ＋ ${f(5, 10)} ＝ ${f(11, 10)} ＝ 1 ${f(1, 10)} 公升。`
-                    },
-                    {
-                        topic: "帶分數減法（借位）",
-                        text: `計算 2 ${f(1, 4)} － ${f(3, 4)} ＝ ？`,
-                        options: [`2 ${f(2, 4)}`, `1 ${f(1, 2)}`, `1 ${f(3, 4)}`, `1 ${f(1, 4)}`],
-                        answer: 1,
-                        hint: `分子 1 不夠減 3，從整數 2 借 1 換成 ${f(4, 4)}，變成 1 ${f(5, 4)} 再減！`,
-                        explanation: `2 ${f(1, 4)} ＝ 1 ${f(5, 4)}；1 ${f(5, 4)} － ${f(3, 4)} ＝ 1 ${f(2, 4)} ＝ 1 ${f(1, 2)}。`
-                    },
-                    {
-                        topic: "相差多少應用",
-                        text: `紅緞帶長 ${f(7, 8)} 公尺，藍緞帶長 ${f(3, 4)} 公尺，紅緞帶比藍緞帶長幾公尺？`,
-                        options: [`${f(1, 8)} 公尺`, `${f(4, 4)} 公尺`, `${f(1, 4)} 公尺`, `${f(3, 8)} 公尺`],
-                        answer: 0,
-                        hint: `把藍緞帶的 ${f(3, 4)} 擴分成分母 8。`,
-                        explanation: `${f(3, 4)} ＝ ${f(6, 8)}，${f(7, 8)} － ${f(6, 8)} ＝ ${f(1, 8)} 公尺。`
-                    }
-                ]
-            },
-            {
-                id: 3,
-                title: "平行四邊形高原",
-                unit: "第7單元｜面積（平行四邊形）",
-                icon: "▱",
-                color: "from-lime-500 to-emerald-600",
-                x: 43.1, y: 55.0,
-                questions: [
-                    {
-                        topic: "平行四邊形面積公式",
-                        text: "觀察下圖的平行四邊形，它的面積是多少平方公分？",
-                        svg: `<svg width="240" height="125" viewBox="0 0 240 125">
-                                <polygon points="60,20 200,20 165,95 25,95" fill="#bbf7d0" stroke="#16a34a" stroke-width="3"/>
-                                <line x1="60" y1="20" x2="60" y2="95" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,4"/>
-                                <polyline points="60,85 70,85 70,95" fill="none" stroke="#ef4444" stroke-width="2"/>
-                                <text x="66" y="62" fill="#dc2626" font-size="14" font-weight="bold">高 6 cm</text>
-                                <text x="85" y="114" fill="#15803d" font-size="14" font-weight="bold">底 10 cm</text>
-                              </svg>`,
-                        options: ["30 平方公分", "60 平方公分", "32 平方公分", "16 平方公分"],
-                        answer: 1,
-                        hint: "平行四邊形面積 ＝ 底 × 高（注意：平行四邊形不用除以 2 喔！）",
-                        explanation: "平行四邊形面積 ＝ 底 × 高 ＝ 10 × 6 ＝ 60 平方公分。"
-                    },
-                    {
-                        topic: "底與高的對應關係",
-                        text: "下圖平行四邊形中，虛線標示的「高 8 cm」所對應的「底」是哪一條邊？",
-                        svg: `<svg width="240" height="130" viewBox="0 0 240 130">
-                                <polygon points="75,20 195,20 155,95 35,95" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
-                                <line x1="75" y1="20" x2="75" y2="95" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,4"/>
-                                <polyline points="75,85 85,85 85,95" fill="none" stroke="#ef4444" stroke-width="2"/>
-                                <text x="80" y="60" fill="#dc2626" font-size="13" font-weight="bold">高 8 cm</text>
-                                <text x="85" y="114" fill="#0369a1" font-size="13" font-weight="bold">底邊 A = 12 cm</text>
-                                <text x="180" y="65" fill="#475569" font-size="13" font-weight="bold">斜邊 B = 9 cm</text>
-                              </svg>`,
-                        options: ["斜邊 B (9 cm)", "底邊 A (12 cm)", "兩條都可以", "8 cm"],
-                        answer: 1,
-                        hint: "看看紅色虛線的高和哪一條邊形成「直角（垂直）」！",
-                        explanation: "高必須與底邊互相垂直，紅色虛線垂直於底邊 A (12 cm)，所以面積是 12 × 8 ＝ 96 平方公分。"
-                    },
-                    {
-                        topic: "已知面積反求高",
-                        text: "一個平行四邊形的面積是 72 平方公尺，已知它的底是 9 公尺，那麼高是多少公尺？",
-                        options: ["6 公尺", "8 公尺", "9 公尺", "16 公尺"],
-                        answer: 1,
-                        hint: "因為 底 × 高 ＝ 面積，所以 高 ＝ 面積 ÷ 底。",
-                        explanation: "72 ÷ 9 ＝ 8 公尺。"
-                    },
-                    {
-                        topic: "等底等高觀念",
-                        text: "甲、乙兩個平行四邊形的「底」都是 10 公分，「高」都是 5 公分，但乙長得比較斜，誰的面積比較大？",
-                        options: ["甲比較大", "乙比較大", "一樣大", "無法比較"],
-                        answer: 2,
-                        hint: "面積只跟「底」和「高」有關，跟斜不斜無關喔！",
-                        explanation: "甲面積 ＝ 10 × 5 ＝ 50，乙面積 ＝ 10 × 5 ＝ 50，等底等高的平行四邊形面積相等！"
-                    },
-                    {
-                        topic: "面積變化倍數",
-                        text: "平行四邊形的底不變，如果「高變成原來的 3 倍」，面積會變成原來的幾倍？",
-                        options: ["不變", "3 倍", "6 倍", "9 倍"],
-                        answer: 1,
-                        hint: "舉例算算看：原本底 4、高 2（面積 8）；現在底 4、高 6（面積 24）。",
-                        explanation: "底不變，高變成 3 倍，面積也會跟著變成原來的 3 倍。"
-                    }
-                ]
-            },
-            {
-                id: 4,
-                title: "三角形與梯形峽谷",
-                unit: "第7單元｜面積（三角形、梯形與複合圖形）",
-                icon: "📐",
-                color: "from-teal-500 to-cyan-600",
-                x: 34.4, y: 43.0,
-                questions: [
-                    {
-                        topic: "三角形面積計算",
-                        text: "計算下圖三角形的面積是多少平方公分？",
-                        svg: `<svg width="230" height="125" viewBox="0 0 230 125">
-                                <polygon points="115,18 35,98 195,98" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
-                                <line x1="115" y1="18" x2="115" y2="98" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,4"/>
-                                <polyline points="115,88 125,88 125,98" fill="none" stroke="#ef4444" stroke-width="2"/>
-                                <text x="120" y="65" fill="#dc2626" font-size="13" font-weight="bold">高 7 cm</text>
-                                <text x="88" y="116" fill="#a16207" font-size="13" font-weight="bold">底 12 cm</text>
-                              </svg>`,
-                        options: ["84 平方公分", "42 平方公分", "19 平方公分", "21 平方公分"],
-                        answer: 1,
-                        hint: "三角形面積 ＝ 底 × 高 ÷ 2（千萬別忘記除以 2！）",
-                        explanation: "12 × 7 ÷ 2 ＝ 84 ÷ 2 ＝ 42 平方公分。"
-                    },
-                    {
-                        topic: "梯形面積計算",
-                        text: "計算下圖梯形的面積是多少平方公分？",
-                        svg: `<svg width="240" height="125" viewBox="0 0 240 125">
-                                <polygon points="75,22 155,22 195,96 35,96" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/>
-                                <line x1="75" y1="22" x2="75" y2="96" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,4"/>
-                                <polyline points="75,86 85,86 85,96" fill="none" stroke="#ef4444" stroke-width="2"/>
-                                <text x="90" y="16" fill="#c2410c" font-size="13" font-weight="bold">上底 6 cm</text>
-                                <text x="80" y="64" fill="#dc2626" font-size="13" font-weight="bold">高 5 cm</text>
-                                <text x="85" y="115" fill="#c2410c" font-size="13" font-weight="bold">下底 10 cm</text>
-                              </svg>`,
-                        options: ["80 平方公分", "40 平方公分", "30 平方公分", "50 平方公分"],
-                        answer: 1,
-                        hint: "梯形面積 ＝（上底 ＋ 下底）× 高 ÷ 2。",
-                        explanation: "（6 ＋ 10）× 5 ÷ 2 ＝ 16 × 5 ÷ 2 ＝ 80 ÷ 2 ＝ 40 平方公分。"
-                    },
-                    {
-                        topic: "鈍角三角形的高",
-                        text: "畫鈍角三角形的高時，高有可能會落在三角形的哪裡？",
-                        options: ["只能在三角形裡面", "可能會落在三角形外面（底邊的延長線上）", "一定跟斜邊一樣長", "鈍角三角形沒有高"],
-                        answer: 1,
-                        hint: "把底邊用虛線往外延長，從頂點垂直畫下來就是高！",
-                        explanation: "鈍角三角形的兩條高會落在三角形外部（底邊的延長線上）。"
-                    },
-                    {
-                        topic: "平行四邊形與三角形關係",
-                        text: "一個平行四邊形的面積是 48 平方公分，和它「等底等高」的三角形面積是多少？",
-                        options: ["96 平方公分", "48 平方公分", "24 平方公分", "12 平方公分"],
-                        answer: 2,
-                        hint: "等底等高的三角形，面積剛好是平行四邊形的一半！",
-                        explanation: "48 ÷ 2 ＝ 24 平方公分。"
-                    },
-                    {
-                        topic: "梯形反求高",
-                        text: "一個梯形的上底是 4 公分、下底是 8 公分，面積是 36 平方公分，高是多少公分？",
-                        options: ["3 公分", "6 公分", "12 公分", "9 公分"],
-                        answer: 1,
-                        hint: "先把面積 × 2 還原成平行四邊形（36 × 2 ＝ 72），再除以上下底的和（4 ＋ 8 ＝ 12）。",
-                        explanation: "36 × 2 ÷（4 ＋ 8）＝ 72 ÷ 12 ＝ 6 公分。"
-                    }
-                ]
-            },
-            {
-                id: 5,
-                title: "時間的乘除鐘樓",
-                unit: "第8單元｜時間的乘除",
-                icon: "⏰",
-                color: "from-amber-400 to-yellow-600",
-                x: 46.25, y: 37.0,
-                questions: [
-                    {
-                        topic: "時間的乘法（分與秒）",
-                        text: "機器人組裝 1 個零件需要 2 分 25 秒，組裝 4 個相同的零件共需要幾分幾秒？",
-                        options: ["8 分 100 秒", "9 分 40 秒", "9 分 20 秒", "8 分 40 秒"],
-                        answer: 1,
-                        hint: "2 分 × 4 ＝ 8 分；25 秒 × 4 ＝ 100 秒，100 秒滿 60 秒要進位 1 分喔！",
-                        explanation: "25 秒 × 4 ＝ 100 秒 ＝ 1 分 40 秒；加上 8 分，共 9 分 40 秒。"
-                    },
-                    {
-                        topic: "時間的乘法（時與分）",
-                        text: "小美每天練鋼琴 1 小時 35 分，一星期（7 天）共練了幾小時幾分？",
-                        options: ["10 小時 5 分", "11 小時 5 分", "10 小時 45 分", "11 小時 15 分"],
-                        answer: 1,
-                        hint: "35 分 × 7 ＝ 245 分，245 ÷ 60 ＝ 4 小時餘 5 分。",
-                        explanation: "1 時 × 7 ＝ 7 時；35 分 × 7 ＝ 245 分 ＝ 4 時 5 分；合計 11 小時 5 分。"
-                    },
-                    {
-                        topic: "時間的除法（平分時間）",
-                        text: "馬拉松接力賽全長 4 名隊員平分跑完，總共花了 5 小時 20 分，平均每人跑幾小時幾分？",
-                        options: ["1 小時 20 分", "1 小時 30 分", "1 小時 5 分", "1 小時 15 分"],
-                        answer: 0,
-                        hint: "5 小時 ÷ 4 ＝ 1 小時，剩下的 1 小時換成 60 分，加上 20 分變成 80 分再除以 4！",
-                        explanation: "5 時 ÷ 4 ＝ 1 時...1 時；1 時 20 分 ＝ 80 分；80 分 ÷ 4 ＝ 20 分，所以是 1 小時 20 分。"
-                    },
-                    {
-                        topic: "時間的除法（包含除）",
-                        text: "烤一盤餅乾需要 18 分鐘，2 小時 6 分鐘最多可以烤幾盤餅乾？",
-                        options: ["6 盤", "7 盤", "8 盤", "9 盤"],
-                        answer: 1,
-                        hint: "先把 2 小時 6 分鐘全部換成「分鐘」再除以 18！",
-                        explanation: "2 小時 6 分 ＝ 126 分；126 ÷ 18 ＝ 7 盤。"
-                    },
-                    {
-                        topic: "日與時的乘除",
-                        text: "太空船繞行軌道 1 圈需要 1 日 8 小時，繞行 3 圈共需要幾日幾小時？",
-                        options: ["3 日 24 小時", "4 日 0 小時", "4 日 8 小時", "3 日 8 小時"],
-                        answer: 1,
-                        hint: "1 日有 24 小時！8 小時 × 3 ＝ 24 小時，剛好進位成 1 日。",
-                        explanation: "1 日 × 3 ＝ 3 日；8 時 × 3 ＝ 24 時 ＝ 1 日；共 4 日 0 小時。"
-                    }
-                ]
-            },
-            {
-                id: 6,
-                title: "小數點火山口",
-                unit: "第9單元｜小數的加減",
-                icon: "🌋",
-                color: "from-orange-500 to-red-600",
-                x: 58.75, y: 45.0,
-                questions: [
-                    {
-                        topic: "多位小數的位值",
-                        text: "在「3.485」這個小數中，數字「8」所在的位值名稱是什麼？",
-                        options: ["十分位", "百分位", "千分位", "十位"],
-                        answer: 1,
-                        hint: "小數點右邊第一位是十分位，第二位是百分位，第三位是千分位。",
-                        explanation: "3 是個位，4 是十分位，8 是百分位（代表 0.08），5 是千分位。"
-                    },
-                    {
-                        topic: "小數加法對齊",
-                        text: "計算 4.65 ＋ 2.8 ＝ ？",
-                        options: ["4.93", "7.45", "6.45", "7.35"],
-                        answer: 1,
-                        hint: "直式計算時「小數點要對齊」，2.8 可以看成 2.80！",
-                        explanation: "4.65 ＋ 2.80 ＝ 7.45。（不要把 8 對齊到 5 喔！）"
-                    },
-                    {
-                        topic: "小數減法借位",
-                        text: "計算 5 － 1.36 ＝ ？",
-                        options: ["4.36", "3.64", "3.74", "4.64"],
-                        answer: 1,
-                        hint: "把整數 5 寫成 5.00，再列直式減去 1.36。",
-                        explanation: "5.00 － 1.36 ＝ 3.64。"
-                    },
-                    {
-                        topic: "三位小數加減應用",
-                        text: "甲水桶有 2.458 公升的水，乙水桶有 1.75 公升的水，兩桶水相差多少公升？",
-                        options: ["0.708 公升", "1.308 公升", "0.753 公升", "2.283 公升"],
-                        answer: 0,
-                        hint: "把 1.75 補 0 寫成 1.750，再用 2.458 － 1.750。",
-                        explanation: "2.458 － 1.750 ＝ 0.708 公升。"
-                    },
-                    {
-                        topic: "小數加減估算與組合",
-                        text: "爸爸買了一瓶 1.25 公升的牛奶和一瓶 0.85 公升的豆漿，共有幾公升？",
-                        options: ["2 公升", "2.1 公升", "1.9 公升", "2.05 公升"],
-                        answer: 1,
-                        hint: "1.25 ＋ 0.85 ＝ 2.10，小數末尾的 0 可以省略。",
-                        explanation: "1.25 ＋ 0.85 ＝ 2.10 ＝ 2.1 公升。"
-                    }
-                ]
-            },
-            {
-                id: 7,
-                title: "四則運算熔岩橋",
-                unit: "第9單元｜整數四則運算與分配律",
-                icon: "🔥",
-                color: "from-rose-500 to-pink-600",
-                x: 53.1, y: 59.0,
-                questions: [
-                    {
-                        topic: "先乘除後加減",
-                        text: "計算 45 － 15 × 2 ＋ 10 ＝ ？",
-                        options: ["70", "25", "5", "40"],
-                        answer: 1,
-                        hint: "沒有括號時，一定要「先算乘法 15 × 2」，再從左到右算加減！",
-                        explanation: "先算 15 × 2 ＝ 30；再算 45 － 30 ＋ 10 ＝ 15 ＋ 10 ＝ 25。"
-                    },
-                    {
-                        topic: "有括號先算",
-                        text: "計算 120 ÷（15 － 9）× 3 ＝ ？",
-                        options: ["60", "20", "15", "2"],
-                        answer: 0,
-                        hint: "先算括號裡的（15 － 9 ＝ 6），接著乘除由左到右依序計算！",
-                        explanation: "120 ÷ 6 × 3 ＝ 20 × 3 ＝ 60。"
-                    },
-                    {
-                        topic: "乘法對加法的分配律",
-                        text: "利用分配律簡化計算：37 × 68 ＋ 37 × 32 ＝ ？",
-                        options: ["370", "3700", "3768", "7400"],
-                        answer: 1,
-                        hint: "兩邊都有「37 ×」，把 37 提出來，變成 37 ×（68 ＋ 32）！",
-                        explanation: "37 ×（68 ＋ 32）＝ 37 × 100 ＝ 3700。"
-                    },
-                    {
-                        topic: "乘法對減法的分配律",
-                        text: "計算 99 × 25 時，下列哪一種算法最快速又正確？",
-                        options: ["100 × 25 － 1", "100 × 25 － 25", "90 × 25 ＋ 9", "100 × 25 ＋ 25"],
-                        answer: 1,
-                        hint: "99 個 25 ＝ 100 個 25 減掉 1 個 25！",
-                        explanation: "99 × 25 ＝（100 － 1）× 25 ＝ 100 × 25 － 1 × 25 ＝ 2500 － 25 ＝ 2475。"
-                    },
-                    {
-                        topic: "連除的性質",
-                        text: "計算 480 ÷ 8 ÷ 6 ＝ ？",
-                        options: ["360", "10", "60", "1"],
-                        answer: 1,
-                        hint: "連續除以兩個數，等於除以這兩個數的積：480 ÷（8 × 6）。",
-                        explanation: "480 ÷（8 × 6）＝ 480 ÷ 48 ＝ 10。"
-                    }
-                ]
-            },
-            {
-                id: 8,
-                title: "線對稱圖形神殿",
-                unit: "第10單元｜線對稱圖形",
-                icon: "🦋",
-                color: "from-purple-500 to-indigo-600",
-                x: 66.8, y: 64.0,
-                questions: [
-                    {
-                        topic: "正多邊形的對稱軸",
-                        text: "觀察下圖的「正方形」，它總共有幾條對稱軸？",
-                        svg: `<svg width="140" height="120" viewBox="0 0 140 120">
-                                <rect x="30" y="20" width="80" height="80" fill="#e9d5ff" stroke="#7e22ce" stroke-width="3"/>
-                                <line x1="70" y1="10" x2="70" y2="110" stroke="#ec4899" stroke-width="2" stroke-dasharray="4,4"/>
-                                <line x1="20" y1="60" x2="120" y2="60" stroke="#ec4899" stroke-width="2" stroke-dasharray="4,4"/>
-                                <line x1="22" y1="12" x2="118" y2="108" stroke="#ec4899" stroke-width="2" stroke-dasharray="4,4"/>
-                                <line x1="118" y1="12" x2="22" y2="108" stroke="#ec4899" stroke-width="2" stroke-dasharray="4,4"/>
-                              </svg>`,
-                        options: ["2 條", "4 條", "6 條", "8 條"],
-                        answer: 1,
-                        hint: "正幾邊形就有幾條對稱軸（橫的、直的加上兩條對角線）！",
-                        explanation: "正方形有上下、左右以及兩條對角線，共 4 條對稱軸。"
-                    },
-                    {
-                        topic: "常見四邊形判斷",
-                        text: "下列哪一種圖形「不是」線對稱圖形？",
-                        options: ["長方形", "等腰梯形", "一般的平行四邊形（非菱形、非長方形）", "菱形"],
-                        answer: 2,
-                        hint: "拿一張一般的平行四邊形紙張對摺看看，兩邊會完全重疊嗎？",
-                        explanation: "一般的平行四邊形無論怎麼對摺，兩邊都無法完全重合，所以不是線對稱圖形（0 條對稱軸）。"
-                    },
-                    {
-                        topic: "對稱軸與對稱點連線",
-                        text: "在線對稱圖形中，連接兩個「對稱點」的線段，會與對稱軸形成什麼關係？",
-                        options: ["互相平行", "互相垂直，且被對稱軸平分", "長度一定等於對稱軸", "沒有關係"],
-                        answer: 1,
-                        hint: "對摺後兩個對稱點會疊在一起，代表它們到對稱軸的距離一樣，而且夾角是 90 度！",
-                        explanation: "對稱點的連線會「垂直平分」對稱軸。"
-                    },
-                    {
-                        topic: "對稱邊與對稱角",
-                        text: "下圖是一個線對稱圖形，虛線為對稱軸。如果左邊的 ∠A 是 65 度，那麼它的對稱角 ∠B 是幾度？",
-                        svg: `<svg width="200" height="120" viewBox="0 0 200 120">
-                                <polygon points="100,15 35,95 100,80 165,95" fill="#ddd6fe" stroke="#6d28d9" stroke-width="3"/>
-                                <line x1="100" y1="8" x2="100" y2="112" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,4"/>
-                                <text x="48" y="88" fill="#4c1d95" font-size="13" font-weight="bold">∠A=65°</text>
-                                <text x="122" y="88" fill="#dc2626" font-size="13" font-weight="bold">∠B=?</text>
-                              </svg>`,
-                        options: ["25 度", "65 度", "115 度", "130 度"],
-                        answer: 1,
-                        hint: "線對稱圖形中，對稱角會完全重合，所以角度一樣大！",
-                        explanation: "對稱角相等，所以 ∠B 也是 65 度。"
-                    },
-                    {
-                        topic: "英文字母的對稱軸",
-                        text: "大寫英文字母「H」總共有幾條對稱軸？",
-                        options: ["1 條", "2 條", "3 條", "4 條"],
-                        answer: 1,
-                        hint: "「H」可以左右對摺，也可以上下對摺喔！",
-                        explanation: "字母 H 有垂直和水平共 2 條對稱軸。"
-                    }
-                ]
-            },
-            {
-                id: 9,
-                title: "期末總複習試煉",
-                unit: "第6～10單元｜跨單元綜合應用",
-                icon: "⚔️",
-                color: "from-indigo-500 to-blue-700",
-                x: 78.1, y: 55.0,
-                questions: [
-                    {
-                        topic: "複合圖形面積",
-                        text: "一塊長 12 公尺、寬 8 公尺的長方形草地，中間開了一條底 2 公尺的平行四邊形小路（如下圖），剩下的草地面積是多少？",
-                        svg: `<svg width="240" height="120" viewBox="0 0 240 120">
-                                <rect x="30" y="20" width="180" height="80" fill="#86efac" stroke="#15803d" stroke-width="3"/>
-                                <polygon points="95,20 125,20 145,100 115,100" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-                                <text x="95" y="15" fill="#15803d" font-size="12" font-weight="bold">長 12m</text>
-                                <text x="2" y="65" fill="#15803d" font-size="12" font-weight="bold">寬8m</text>
-                                <text x="103" y="65" fill="#b45309" font-size="11" font-weight="bold">路寬2m</text>
-                              </svg>`,
-                        options: ["96 平方公尺", "80 平方公尺", "16 平方公尺", "76 平方公尺"],
-                        answer: 1,
-                        hint: "小路的「高」就是長方形的寬 8 公尺！把兩塊草地往中間拼起來，寬度會變成 12 － 2 ＝ 10 公尺。",
-                        explanation: "草地總面積 ＝ 12 × 8 － 2 × 8 ＝（12 － 2）× 8 ＝ 10 × 8 ＝ 80 平方公尺。"
-                    },
-                    {
-                        topic: "分數與生活時間",
-                        text: `哥哥寫數學作業花了 ${f(3, 4)} 小時，寫國語作業花了 ${f(2, 3)} 小時，寫哪一科作業花的時間比較久？多幾小時？`,
-                        options: [`數學比較久，多 ${f(1, 12)} 小時`, `國語比較久，多 ${f(1, 12)} 小時`, `數學比較久，多 ${f(1, 7)} 小時`, "兩科一樣久"],
-                        answer: 0,
-                        hint: `通分成分母 12：${f(3, 4)} ＝ ${f(9, 12)}，${f(2, 3)} ＝ ${f(8, 12)}。`,
-                        explanation: `${f(9, 12)} ＞ ${f(8, 12)}，數學比較久，相差 ${f(9, 12)} － ${f(8, 12)} ＝ ${f(1, 12)} 小時。`
-                    },
-                    {
-                        topic: "小數四則購物題",
-                        text: "一瓶果汁 35.5 元，一塊麵包 24.75 元，媽媽拿 100 元各買一個，應該找回多少元？",
-                        options: ["60.25 元", "39.75 元", "40.25 元", "39.25 元"],
-                        answer: 1,
-                        hint: "先算總共花多少錢：35.50 ＋ 24.75 ＝ 60.25 元，再用 100.00 減去總花費！",
-                        explanation: "100.00 －（35.50 ＋ 24.75）＝ 100.00 － 60.25 ＝ 39.75 元。"
-                    },
-                    {
-                        topic: "時間除法應用",
-                        text: "工廠機器連續運作 13 小時 30 分鐘，總共生產了 9 批零件，平均生產 1 批零件要花幾小時幾分？",
-                        options: ["1 小時 30 分", "1 小時 20 分", "1 小時 45 分", "1 小時 15 分"],
-                        answer: 0,
-                        hint: "13 小時 30 分 ＝ 810 分鐘，810 ÷ 9 ＝ 90 分鐘。",
-                        explanation: "90 分鐘 ＝ 1 小時 30 分鐘。"
-                    },
-                    {
-                        topic: "四則運算分配律應用",
-                        text: "每張遊樂園門票 250 元，五年甲班有 24 人，五年乙班有 26 人，兩班一起買門票共要多少元？",
-                        options: ["1250 元", "12500 元", "10500 元", "15000 元"],
-                        answer: 1,
-                        hint: "先算兩班總共有幾人（24 ＋ 26），再乘以票價 250 元！",
-                        explanation: "250 ×（24 ＋ 26）＝ 250 × 50 ＝ 12500 元。"
-                    }
-                ]
-            },
-            {
-                id: 10,
-                title: "🔥 火山算數巨龍王",
-                unit: "最終 BOSS 戰｜全面大考驗",
-                icon: "🐉",
-                color: "from-red-600 to-amber-600",
-                isBoss: true,
-                x: 75.0, y: 39.0,
-                questions: [
-                    {
-                        topic: "BOSS 第一擊｜分數加減",
-                        text: `巨龍噴出火球！快算出 3 ${f(1, 6)} － 1 ${f(2, 3)} 來防禦！`,
-                        options: [`2 ${f(1, 2)}`, `1 ${f(1, 2)}`, `2 ${f(1, 6)}`, `1 ${f(5, 6)}`],
-                        answer: 1,
-                        hint: `先把 ${f(2, 3)} 通分成 ${f(4, 6)}，因為 ${f(1, 6)} 不夠減 ${f(4, 6)}，向 3 借 1 變成 2 ${f(7, 6)}！`,
-                        explanation: `2 ${f(7, 6)} － 1 ${f(4, 6)} ＝ 1 ${f(3, 6)} ＝ 1 ${f(1, 2)}。成功擋下火球！`
-                    },
-                    {
-                        topic: "BOSS 第二擊｜梯形面積",
-                        text: "巨龍展開雙翼（形狀像梯形），上底 12 公尺、下底 18 公尺、高 10 公尺，巨龍雙翼面積是多少？",
-                        options: ["300 平方公尺", "150 平方公尺", "120 平方公尺", "180 平方公尺"],
-                        answer: 1,
-                        hint: "梯形面積 ＝（上底 ＋ 下底）× 高 ÷ 2。",
-                        explanation: "（12 ＋ 18）× 10 ÷ 2 ＝ 30 × 10 ÷ 2 ＝ 150 平方公尺。命中要害！"
-                    },
-                    {
-                        topic: "BOSS 第三擊｜時間乘法",
-                        text: "巨龍每 3 分 45 秒會集氣一次，集氣 4 次總共經過幾分鐘？",
-                        options: ["12 分鐘", "14 分鐘", "15 分鐘", "16 分鐘"],
-                        answer: 2,
-                        hint: "45 秒 × 4 ＝ 180 秒 ＝ 3 分鐘！",
-                        explanation: "3 分 × 4 ＋ 45 秒 × 4 ＝ 12 分 ＋ 3 分 ＝ 15 分鐘。"
-                    },
-                    {
-                        topic: "BOSS 第四擊｜分配律神技",
-                        text: "啟動神聖護盾！計算 125 × 88 最快的拆解法是？",
-                        options: ["125 × 80 ＋ 8", "125 × 8 × 11", "125 × 80 × 8", "100 × 88 ＋ 25"],
-                        answer: 1,
-                        hint: "看到 125 就要想到好朋友「8」（125 × 8 ＝ 1000），把 88 拆成 8 × 11！",
-                        explanation: "125 × 8 × 11 ＝ 1000 × 11 ＝ 11000。護盾能量全滿！"
-                    },
-                    {
-                        topic: "BOSS 最終必殺｜線對稱奧義",
-                        text: "給巨龍最後一擊！下列關於「線對稱圖形」的敘述，哪一個是「錯誤」的？",
-                        options: ["圓形有無限多條對稱軸", "正五邊形有 5 條對稱軸", "對稱邊的長度一定相等", "長方形有 4 條對稱軸"],
-                        answer: 3,
-                        hint: "長方形沿著「對角線」對摺時，兩個角不會重疊喔！",
-                        explanation: "長方形只有上下、左右共 2 條對稱軸（對角線不是對稱軸）。恭喜擊敗火山巨龍王！"
-                    }
-                ]
-            }
-        ];
-
-        // 扭蛋徽章收藏品清單
-        const GACHA_BADGES = [
-            { id: 'b1', icon: '🌟', name: '算數小星星', rarity: '普通' },
-            { id: 'b2', icon: '📐', name: '三角尺大師', rarity: '普通' },
-            { id: 'b3', icon: '⏰', name: '時間守護者', rarity: '普通' },
-            { id: 'b4', icon: '🦋', name: '對稱魔術師', rarity: '稀有' },
-            { id: 'b5', icon: '🦊', name: '聰明小狐狸', rarity: '稀有' },
-            { id: 'b6', icon: '🚀', name: '數學火箭隊', rarity: '史詩' },
-            { id: 'b7', icon: '👑', name: '五上段考學霸', rarity: '史詩' },
-            { id: 'b8', icon: '🐉', name: '屠龍算數王者', rarity: '傳說' }
-        ];
-
-        // ==========================================
-        // 3. 遊戲狀態管理與 LocalStorage 儲存
-        // ==========================================
-        const DEFAULT_STATE = {
-            avatar: '🧒',
-            score: 0,
-            coins: 60, // 初始贈送 60 金幣讓孩子體驗扭蛋
-            unlockedStage: 1,
-            selectedStage: 1,
-            stageStars: {}, // { 1: 3, 2: 2 ... }
-            correctTotal: 0,
-            wrongQuestions: [], // [{ stageTitle, topic, text, explanation }]
-            ownedBadges: ['b1'],
-            equippedBadge: '🌟'
-        };
-
-        let gameState = loadState();
-
-        function loadState() {
-            try {
-                const saved = localStorage.getItem('math_volcano_g5_v1');
-                if (saved) {
-                    return { ...DEFAULT_STATE, ...JSON.parse(saved) };
-                }
-            } catch (e) {
-                console.warn('讀取存檔失敗', e);
-            }
-            return { ...DEFAULT_STATE };
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem('math_volcano_g5_v1', JSON.stringify(gameState));
-            } catch (e) {
-                console.warn('儲存進度失敗', e);
-            }
-        }
-
-        // 計算等級與稱號
-        function getPlayerRank(score) {
-            if (score >= 1500) return { lv: 5, title: 'Lv.5 火山算數王', pct: 100 };
-            if (score >= 1000) return { lv: 4, title: 'Lv.4 數學大勇者', pct: ((score - 1000) / 500) * 100 };
-            if (score >= 550)  return { lv: 3, title: 'Lv.3 幾何探險家', pct: ((score - 550) / 450) * 100 };
-            if (score >= 200)  return { lv: 2, title: 'Lv.2 分數見習生', pct: ((score - 200) / 350) * 100 };
-            return { lv: 1, title: 'Lv.1 算數新手', pct: Math.max(12, (score / 200) * 100) };
-        }
-
-        // ==========================================
-        // 4. 介面渲染 (地圖節點、HUD、底部卡片)
-        // ==========================================
-        function renderAll() {
-            renderHUD();
-            renderMapNodes();
-            renderBottomCard();
-        }
-
-        function renderHUD() {
-            const rank = getPlayerRank(gameState.score);
-            document.getElementById('hudAvatar').textContent = gameState.avatar;
-            document.getElementById('hudBadgeIcon').textContent = gameState.equippedBadge || '🌟';
-            document.getElementById('hudLevelText').textContent = rank.title;
-            document.getElementById('hudExpBar').style.width = `${Math.min(100, rank.pct)}%`;
-            document.getElementById('hudScore').textContent = gameState.score;
-            document.getElementById('hudCoins').textContent = gameState.coins;
-
-            const clearedCount = Object.keys(gameState.stageStars).length;
-            document.getElementById('hudProgressCount').textContent = `${clearedCount}/10`;
-
-            // 錯題本紅點數量
-            const wrongBadge = document.getElementById('wrongCountBadge');
-            if (gameState.wrongQuestions.length > 0) {
-                wrongBadge.textContent = gameState.wrongQuestions.length;
-                wrongBadge.classList.remove('hidden');
-            } else {
-                wrongBadge.classList.add('hidden');
-            }
-
-            // 金幣夠抽扭蛋時顯示提示點
-            const gachaDot = document.getElementById('gachaDot');
-            if (gameState.coins >= 50) {
-                gachaDot.classList.remove('hidden');
-            } else {
-                gachaDot.classList.add('hidden');
-            }
-        }
-
-        function renderMapNodes() {
-            const container = document.getElementById('nodesContainer');
-            container.innerHTML = '';
-
-            STAGES.forEach(stage => {
-                const isUnlocked = stage.id <= gameState.unlockedStage;
-                const stars = gameState.stageStars[stage.id] || 0;
-                const isCleared = stars > 0;
-                const isSelected = stage.id === gameState.selectedStage;
-                const isCurrentFrontier = stage.id === gameState.unlockedStage;
-
-                const nodeBtn = document.createElement('button');
-                nodeBtn.style.left = `${stage.x}%`;
-                nodeBtn.style.top = `${stage.y}%`;
-                nodeBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group focus:outline-none transition-transform duration-200 ${isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'}`;
-
-                nodeBtn.onclick = () => {
-                    SoundFX.click();
-                    if (!isUnlocked) {
-                        showToast(`🔒 請先通過第 ${stage.id - 1} 關才能解鎖喔！`);
-                        return;
-                    }
-                    gameState.selectedStage = stage.id;
-                    saveState();
-                    renderMapNodes();
-                    renderBottomCard();
-                };
-
-                // 角色小公仔站在當前選中關卡上方
-                let avatarHTML = '';
-                if (isSelected) {
-                    avatarHTML = `
-                        <div class="avatar-bounce -mb-1.5 z-20 flex flex-col items-center pointer-events-none">
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-rose-500 shadow-md flex items-center justify-center text-lg sm:text-xl">
-                                ${gameState.avatar}
-                            </div>
-                            <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-rose-500 -mt-0.5"></div>
-                        </div>
-                    `;
-                }
-
-                // 關卡圓盤樣式 (仿參考圖立體圓形台座)
-                let discClass = '';
-                let innerContent = '';
-
-                if (!isUnlocked) {
-                    discClass = 'bg-slate-300 border-slate-400 shadow-[0_4px_0_#94a3b8] text-slate-500';
-                    innerContent = `<span class="text-xs sm:text-sm">🔒</span>`;
-                } else if (stage.isBoss) {
-                    discClass = `bg-gradient-to-b from-red-500 to-amber-600 border-amber-200 shadow-[0_5px_0_#7f1d1d] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
-                    innerContent = `<span class="text-base sm:text-lg">🐉</span>`;
-                } else if (isCleared) {
-                    discClass = 'bg-gradient-to-b from-amber-300 to-amber-500 border-white shadow-[0_4px_0_#b45309] text-white';
-                    innerContent = `<span class="font-black text-xs sm:text-sm drop-shadow">${stage.id}</span>`;
-                } else {
-                    discClass = `bg-gradient-to-b from-sky-400 to-blue-600 border-white shadow-[0_4px_0_#1d4ed8] text-white ${isCurrentFrontier ? 'node-pulse' : ''}`;
-                    innerContent = `<span class="font-black text-xs sm:text-sm">${stage.id}</span>`;
-                }
-
-                // 星星小標籤
-                const starLabel = isCleared
-                    ? `<div class="mt-0.5 bg-slate-800/85 text-amber-300 text-[9px] sm:text-[10px] px-1.5 rounded-full leading-tight">${'★'.repeat(stars)}</div>`
-                    : '';
-
-                nodeBtn.innerHTML = `
-                    ${avatarHTML}
-                    <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full border-[3px] flex items-center justify-center ${discClass}">
-                        ${innerContent}
-                    </div>
-                    ${starLabel}
-                `;
-
-                container.appendChild(nodeBtn);
-            });
-        }
-
-        function renderBottomCard() {
-            const stage = STAGES.find(s => s.id === gameState.selectedStage) || STAGES[0];
-            const stars = gameState.stageStars[stage.id] || 0;
-
-            const iconEl = document.getElementById('cardStageIcon');
-            iconEl.className = `w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${stage.color} text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0`;
-            iconEl.textContent = stage.icon;
-
-            document.getElementById('cardStageBadge').textContent = stage.isBoss ? '最終 BOSS 關' : `第 ${stage.id} 關`;
-            document.getElementById('cardStageStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-            document.getElementById('cardStageTitle').textContent = stage.title;
-            document.getElementById('cardStageDesc').textContent = stage.unit;
-        }
-
-        // ==========================================
-        // 5. 闖關答題核心邏輯
-        // ==========================================
-        let currentQuiz = {
-            stage: null,
-            qIndex: 0,
-            hearts: 3,
-            combo: 0,
-            correctCount: 0,
-            scoreEarned: 0,
-            coinsEarned: 0,
-            answered: false
-        };
-
-        function startSelectedStage() {
-            SoundFX.click();
-            const stage = STAGES.find(s => s.id === gameState.selectedStage);
-            if (!stage) return;
-
-            currentQuiz = {
-                stage: stage,
-                qIndex: 0,
-                hearts: 3,
-                combo: 0,
-                correctCount: 0,
-                scoreEarned: 0,
-                coinsEarned: 0,
-                answered: false
-            };
-
-            document.getElementById('quizStageName').textContent = stage.title;
-            const bossBanner = document.getElementById('bossBanner');
-            if (stage.isBoss) {
-                bossBanner.classList.remove('hidden');
-                updateBossHP();
-            } else {
-                bossBanner.classList.add('hidden');
-            }
-
-            document.getElementById('quizModal').classList.remove('hidden');
-            renderQuestion();
-        }
-
-        function updateBossHP() {
-            const totalQ = currentQuiz.stage.questions.length;
-            const remaining = Math.max(0, totalQ - currentQuiz.correctCount);
-            const hp = remaining * 100;
-            const maxHp = totalQ * 100;
-            document.getElementById('bossHpText').textContent = `${hp} / ${maxHp}`;
-            document.getElementById('bossHpBar').style.width = `${(hp / maxHp) * 100}%`;
-        }
-
-        function renderQuestion() {
-            const { stage, qIndex, hearts, combo } = currentQuiz;
-            const q = stage.questions[qIndex];
-            const total = stage.questions.length;
-            currentQuiz.answered = false;
-
-            // 更新頂部進度與愛心
-            document.getElementById('quizQuestionCounter').textContent = `第 ${qIndex + 1} / ${total} 題`;
-            document.getElementById('quizProgressBar').style.width = `${((qIndex + 1) / total) * 100}%`;
-            document.getElementById('quizHearts').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(3 - hearts);
-
-            const comboBadge = document.getElementById('quizComboBadge');
-            if (combo >= 2) {
-                comboBadge.textContent = `🔥 ${combo}連擊!`;
-                comboBadge.classList.remove('hidden');
-            } else {
-                comboBadge.classList.add('hidden');
-            }
-
-            // 題目文字與提示
-            document.getElementById('questionTopicTag').textContent = q.topic;
-            document.getElementById('questionText').innerHTML = q.text;
-            document.getElementById('hintText').innerHTML = q.hint;
-            document.getElementById('hintBox').classList.add('hidden');
-            document.getElementById('feedbackBox').classList.add('hidden');
-
-            // SVG 圖形區
-            const svgBox = document.getElementById('questionSvgBox');
-            if (q.svg) {
-                svgBox.innerHTML = q.svg;
-                svgBox.classList.remove('hidden');
-            } else {
-                svgBox.classList.add('hidden');
-                svgBox.innerHTML = '';
-            }
-
-            // 渲染 4 個選項
-            const grid = document.getElementById('optionsGrid');
-            grid.innerHTML = '';
-            const labels = ['A', 'B', 'C', 'D'];
-
-            q.options.forEach((optText, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn btn-3d bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 rounded-2xl p-3.5 text-left flex items-center gap-3 shadow-sm transition';
-                btn.innerHTML = `
-                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0 text-sm">${labels[idx]}</span>
-                    <span class="font-bold text-slate-800 text-sm sm:text-base">${optText}</span>
-                `;
-                btn.onclick = () => handleAnswer(idx, btn);
-                grid.appendChild(btn);
-            });
-        }
-
-        function toggleHintBox() {
-            SoundFX.click();
-            document.getElementById('hintBox').classList.toggle('hidden');
-        }
-
-        function handleAnswer(selectedIndex, clickedBtn) {
-            if (currentQuiz.answered) return;
-            currentQuiz.answered = true;
-
-            const q = currentQuiz.stage.questions[currentQuiz.qIndex];
-            const isCorrect = selectedIndex === q.answer;
-            const allBtns = document.querySelectorAll('.option-btn');
-
-            allBtns.forEach((btn, idx) => {
-                btn.disabled = true;
-                if (idx === q.answer) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-300');
-                } else if (idx === selectedIndex && !isCorrect) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-rose-500', 'bg-rose-50');
-                }
-            });
-
-            const fbBox = document.getElementById('feedbackBox');
-            const fbTitle = document.getElementById('feedbackTitle');
-            const fbPoints = document.getElementById('feedbackPoints');
-            const fbExp = document.getElementById('feedbackExplanation');
-
-            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
-
-            if (isCorrect) {
-                SoundFX.correct();
-                currentQuiz.combo++;
-                currentQuiz.correctCount++;
-                gameState.correctTotal++;
-
-                const bonus = currentQuiz.combo >= 2 ? 15 : 0;
-                const pts = 30 + bonus;
-                const coins = 8 + (currentQuiz.stage.isBoss ? 7 : 0);
-
-                currentQuiz.scoreEarned += pts;
-                currentQuiz.coinsEarned += coins;
-                gameState.score += pts;
-                gameState.coins += coins;
-
-                if (currentQuiz.stage.isBoss) {
-                    updateBossHP();
-                    const bossSprite = document.getElementById('bossSprite');
-                    bossSprite.classList.add('shake-anim');
-                    setTimeout(() => bossSprite.classList.remove('shake-anim'), 500);
-                }
-
-                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
-                fbTitle.innerHTML = `<span class="text-emerald-700">🎉 答對了！太棒了！</span>`;
-                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
-                fbPoints.textContent = `+${pts} 積分  +${coins} 金幣`;
-            } else {
-                SoundFX.wrong();
-                currentQuiz.combo = 0;
-                currentQuiz.hearts = Math.max(0, currentQuiz.hearts - 1);
-                document.getElementById('quizHearts').textContent = '❤️'.repeat(currentQuiz.hearts) + '🖤'.repeat(3 - currentQuiz.hearts);
-
-                const quizCard = document.getElementById('quizCard');
-                quizCard.classList.add('shake-anim');
-                setTimeout(() => quizCard.classList.remove('shake-anim'), 500);
-
-                // 加入錯題本 (避免完全重複)
-                const exists = gameState.wrongQuestions.some(w => w.text === q.text);
-                if (!exists) {
-                    gameState.wrongQuestions.unshift({
-                        stageTitle: currentQuiz.stage.title,
-                        topic: q.topic,
-                        text: q.text,
-                        explanation: q.explanation
-                    });
-                }
-
-                fbBox.classList.add('bg-rose-50', 'border-rose-300');
-                fbTitle.innerHTML = `<span class="text-rose-700">💡 差一點點！已收入錯題本</span>`;
-                fbPoints.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-200 text-rose-900';
-                fbPoints.textContent = `生命 -1`;
-            }
-
-            fbExp.innerHTML = `<b>【解析】</b>${q.explanation}`;
-
-            // 更新按鈕文字
-            const nextBtn = document.getElementById('nextQuestionBtn');
-            const isLast = currentQuiz.qIndex >= currentQuiz.stage.questions.length - 1;
-            if (currentQuiz.hearts <= 0) {
-                nextBtn.textContent = '查看挑戰結果 ➔';
-            } else {
-                nextBtn.textContent = isLast ? '完成闖關結算 🏆' : '下一題 ➔';
-            }
-
-            saveState();
-            renderHUD();
-        }
-
-        function nextQuestion() {
-            SoundFX.click();
-            const isLast = currentQuiz.qIndex >= currentQuiz.stage.questions.length - 1;
-            if (currentQuiz.hearts <= 0 || isLast) {
-                finishStage();
-            } else {
-                currentQuiz.qIndex++;
-                renderQuestion();
-            }
-        }
-
-        function confirmExitQuiz() {
-            SoundFX.click();
-            document.getElementById('quizModal').classList.add('hidden');
-            renderAll();
-        }
-
-        function finishStage() {
-            document.getElementById('quizModal').classList.add('hidden');
-            const { stage, hearts, correctCount, scoreEarned, coinsEarned } = currentQuiz;
-            const passed = hearts > 0 && correctCount >= 3;
-
-            const resultModal = document.getElementById('resultModal');
-            const unlockMsg = document.getElementById('resultUnlockMsg');
-            const nextStageBtn = document.getElementById('resultNextStageBtn');
-
-            if (passed) {
-                SoundFX.victory();
-                // 計算星星數 (滿血3星、2血2星、1血1星)
-                const earnedStars = hearts === 3 ? 3 : (hearts === 2 ? 2 : 1);
-                const prevStars = gameState.stageStars[stage.id] || 0;
-                if (earnedStars > prevStars) {
-                    gameState.stageStars[stage.id] = earnedStars;
-                }
-
-                // 過關額外獎勵
-                const clearBonusCoins = stage.isBoss ? 80 : 20;
-                gameState.coins += clearBonusCoins;
-
-                let unlockedNew = false;
-                if (stage.id === gameState.unlockedStage && stage.id < STAGES.length) {
-                    gameState.unlockedStage = stage.id + 1;
-                    gameState.selectedStage = stage.id + 1;
-                    unlockedNew = true;
-                }
-
-                // 若擊敗第10關巨龍，自動贈送傳說徽章
-                if (stage.isBoss && !gameState.ownedBadges.includes('b8')) {
-                    gameState.ownedBadges.push('b8');
-                    gameState.equippedBadge = '🐉';
-                }
-
-                document.getElementById('resultEmoji').textContent = stage.isBoss ? '👑' : '🎉';
-                document.getElementById('resultTitle').textContent = stage.isBoss ? '恭喜擊敗火山算數巨龍王！' : '關卡挑戰成功！';
-                document.getElementById('resultSubtitle').textContent = `答對 ${correctCount} / ${stage.questions.length} 題，太厲害了！`;
-                document.getElementById('resultStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
-                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
-                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned + clearBonusCoins}`;
-
-                if (unlockedNew) {
-                    unlockMsg.classList.remove('hidden');
-                } else {
-                    unlockMsg.classList.add('hidden');
-                }
-
-                if (stage.id < STAGES.length) {
-                    nextStageBtn.classList.remove('hidden');
-                } else {
-                    nextStageBtn.classList.add('hidden');
-                }
-            } else {
-                SoundFX.wrong();
-                document.getElementById('resultEmoji').textContent = '💪';
-                document.getElementById('resultTitle').textContent = '差一點就過關了！';
-                document.getElementById('resultSubtitle').textContent = '別氣餒，去看看錯題本或公式小抄再挑戰一次吧！';
-                document.getElementById('resultStars').textContent = '☆☆☆';
-                document.getElementById('resultScoreEarned').textContent = `+${scoreEarned}`;
-                document.getElementById('resultCoinsEarned').textContent = `+${coinsEarned}`;
-                unlockMsg.classList.add('hidden');
-                nextStageBtn.classList.add('hidden');
-            }
-
-            saveState();
-            renderAll();
-            resultModal.classList.remove('hidden');
-        }
-
-        function closeResultModal() {
-            SoundFX.click();
-            document.getElementById('resultModal').classList.add('hidden');
-        }
-
-        function playNextStageFromResult() {
-            document.getElementById('resultModal').classList.add('hidden');
-            startSelectedStage();
-        }
-
-        // ==========================================
-        // 6. 錯題本、扭蛋機、公式小抄、勇者檔案
-        // ==========================================
-        function closeModal(id) {
-            SoundFX.click();
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // 錯題本
-        function openWrongBookModal() {
-            SoundFX.click();
-            const list = document.getElementById('wrongBookList');
-            if (gameState.wrongQuestions.length === 0) {
-                list.innerHTML = `
-                    <div class="text-center py-10 text-slate-400">
-                        <div class="text-5xl mb-2">✨</div>
-                        <div class="font-black text-base text-slate-600">太棒了！目前沒有錯題紀錄</div>
-                        <div class="text-xs mt-1">繼續保持全對的完美紀錄吧！</div>
-                    </div>
-                `;
-            } else {
-                list.innerHTML = gameState.wrongQuestions.map((item, idx) => `
-                    <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5">
-                        <div class="flex justify-between items-center mb-1">
-                            <span class="text-[11px] font-black bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full">${item.stageTitle}｜${item.topic}</span>
-                            <button onclick="removeWrongItem(${idx})" class="text-xs text-emerald-600 font-bold hover:underline">✓ 我學會了</button>
-                        </div>
-                        <div class="font-bold text-slate-800 text-sm my-1.5">${item.text}</div>
-                        <div class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-rose-100 leading-relaxed">
-                            <b>解析：</b>${item.explanation}
-                        </div>
-                    </div>
-                `).join('');
-            }
-            document.getElementById('wrongBookModal').classList.remove('hidden');
-        }
-
-        function removeWrongItem(idx) {
-            SoundFX.correct();
-            gameState.wrongQuestions.splice(idx, 1);
-            saveState();
-            renderHUD();
-            openWrongBookModal();
-        }
-
-        function clearWrongBook() {
-            SoundFX.click();
-            gameState.wrongQuestions = [];
-            saveState();
-            renderHUD();
-            openWrongBookModal();
-        }
-
-        // 獎勵扭蛋機
-        function openGachaModal() {
-            SoundFX.click();
-            renderGachaUI();
-            document.getElementById('gachaModal').classList.remove('hidden');
-        }
-
-        function renderGachaUI() {
-            document.getElementById('gachaCoinDisplay').textContent = gameState.coins;
-            document.getElementById('badgeCollectionCount').textContent = `${gameState.ownedBadges.length}/${GACHA_BADGES.length}`;
-
-            const grid = document.getElementById('badgeGrid');
-            grid.innerHTML = GACHA_BADGES.map(b => {
-                const owned = gameState.ownedBadges.includes(b.id);
-                const equipped = gameState.equippedBadge === b.icon;
-                return `
-                    <button onclick="equipBadge('${b.id}')" class="p-2 rounded-2xl border-2 flex flex-col items-center justify-center transition ${
-                        owned
-                            ? (equipped ? 'bg-amber-100 border-amber-500 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-amber-300')
-                            : 'bg-slate-100 border-slate-200 opacity-45 cursor-not-allowed'
-                    }">
-                        <span class="text-2xl">${owned ? b.icon : '❓'}</span>
-                        <span class="text-[10px] font-black text-slate-700 mt-1 truncate w-full">${owned ? b.name : '未解鎖'}</span>
-                        ${equipped ? '<span class="text-[9px] text-amber-600 font-black">使用中</span>' : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function equipBadge(badgeId) {
-            const badge = GACHA_BADGES.find(b => b.id === badgeId);
-            if (!badge || !gameState.ownedBadges.includes(badgeId)) return;
-            SoundFX.click();
-            gameState.equippedBadge = badge.icon;
-            saveState();
-            renderHUD();
-            renderGachaUI();
-            showToast(`已裝備徽章：${badge.icon} ${badge.name}`);
-        }
-
-        function spinGacha() {
-            if (gameState.coins < 50) {
-                SoundFX.wrong();
-                showToast('💰 金幣不足 50 枚，快去闖關賺金幣吧！');
-                return;
-            }
-
-            SoundFX.gacha();
-            gameState.coins -= 50;
-            saveState();
-            renderHUD();
-            renderGachaUI();
-
-            const machine = document.getElementById('gachaMachine');
-            const resText = document.getElementById('gachaResultText');
-            const spinBtn = document.getElementById('spinGachaBtn');
-
-            spinBtn.disabled = true;
-            machine.classList.add('gacha-shaking');
-            resText.textContent = '✨ 扭蛋轉動中...會開出什麼呢？';
-
-            setTimeout(() => {
-                machine.classList.remove('gacha-shaking');
-                spinBtn.disabled = false;
-
-                // 優先抽尚未擁有的徽章
-                const unowned = GACHA_BADGES.filter(b => !gameState.ownedBadges.includes(b.id));
-                const pool = unowned.length > 0 ? unowned : GACHA_BADGES;
-                const won = pool[Math.floor(Math.random() * pool.length)];
-
-                machine.textContent = won.icon;
-                if (!gameState.ownedBadges.includes(won.id)) {
-                    gameState.ownedBadges.push(won.id);
-                    gameState.equippedBadge = won.icon;
-                    SoundFX.victory();
-                    resText.innerHTML = `🎉 獲得新徽章【${won.rarity}】<b>${won.icon} ${won.name}</b>！`;
-                } else {
-                    gameState.coins += 20; // 重複退還 20 金幣
-                    SoundFX.correct();
-                    resText.innerHTML = `抽到重複的 <b>${won.icon} ${won.name}</b>，自動轉換為 20 金幣！`;
-                }
-
-                saveState();
-                renderHUD();
-                renderGachaUI();
-            }, 680);
-        }
-
-        // 公式小抄
-        function openFormulaModal() {
-            SoundFX.click();
-            document.getElementById('formulaModal').classList.remove('hidden');
-        }
-
-        // 勇者檔案
-        function openProfileModal() {
-            SoundFX.click();
-            const rank = getPlayerRank(gameState.score);
-            document.getElementById('profileRankTitle').textContent = rank.title;
-            document.getElementById('profileTotalScore').textContent = `${gameState.score} 分`;
-            document.getElementById('profileCorrectTotal').textContent = `${gameState.correctTotal} 題`;
-            document.getElementById('profileClearedStages').textContent = `${Object.keys(gameState.stageStars).length} / 10 關`;
-
-            document.getElementById('showResetBtn').classList.remove('hidden');
-            document.getElementById('resetRealBtn').classList.add('hidden');
-            document.getElementById('profileModal').classList.remove('hidden');
-        }
-
-        function setPlayerAvatar(emoji) {
-            SoundFX.click();
-            gameState.avatar = emoji;
-            saveState();
-            renderAll();
-            showToast(`已更換勇者造型為 ${emoji}`);
-        }
-
-        function resetAllProgress() {
-            SoundFX.wrong();
-            localStorage.removeItem('math_volcano_g5_v1');
-            gameState = { ...DEFAULT_STATE, stageStars: {}, wrongQuestions: [], ownedBadges: ['b1'] };
-            saveState();
-            renderAll();
-            closeModal('profileModal');
-            showToast('🔄 已重置所有冒險進度！');
-        }
-
-        // 頁面載入完成後初始化渲染
-        window.addEventListener('DOMContentLoaded', () => {
-            renderAll();
-        });
-    </script>
+  `).join('');
+}
+
+function openCertModal() {
+  SoundFX.click();
+  const cleared = Object.keys(state.stars).length;
+  document.getElementById('certHeroName').textContent = state.name;
+  document.getElementById('certStatusText').textContent = cleared >= 10
+    ? '🎊 恭喜全數通關 10 大關卡！正式榮獲小博士榮譽！'
+    : `目前進度：已完成 ${cleared} / 10 關（全部通關即可正式加冕！）`;
+  document.getElementById('certModal').classList.remove('hidden');
+}
+
+function openProfileModal() {
+  SoundFX.click();
+  document.getElementById('nameInput').value = state.name;
+  const box = document.getElementById('avatarChoices');
+  box.innerHTML = AVATARS.map(av => `
+    <button onclick="selectAvatar('${av}')" class="p-2 rounded-xl border-2 ${state.avatar === av ? 'border-amber-500 bg-amber-50' : 'border-slate-200'}">${av}</button>
+  `).join('');
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function selectAvatar(av) {
+  SoundFX.click();
+  state.avatar = av;
+  openProfileModal();
+}
+
+function saveProfile() {
+  const val = document.getElementById('nameInput').value.trim();
+  if (val) state.name = val;
+  saveState();
+  closeModal('profileModal');
+}
+
+loadState();
+updateHUD();
+</script>
 </body>
 </html>
